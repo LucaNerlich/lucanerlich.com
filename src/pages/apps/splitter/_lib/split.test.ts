@@ -16,7 +16,7 @@ import {
 import {demoState} from './demo';
 import {exportCsv, exportJson, importJson} from './io';
 import type {AppState, Expense, Split} from './types';
-import {emptyState, equalSplit, transferKey} from './types';
+import {MAX_EXPENSES, MAX_PEOPLE, emptyState, equalSplit, transferKey} from './types';
 
 describe('allocateEqual', () => {
     it('distributes remainder cents to first sorted ids', () => {
@@ -544,6 +544,25 @@ describe('model', () => {
             {mode: 'percent', percents: {[a]: 60, [b]: 40}},
         );
 
+        // A person id that collides with Object.prototype must not read as an
+        // entry of an unrelated split either.
+        const proto: AppState = {
+            ...state,
+            people: [...state.people, {id: '__proto__', name: 'Proto'}],
+            expenses: [{
+                id: 'p5',
+                description: 'Exact',
+                cents: 10000,
+                paidBy: a,
+                participants: [a, b],
+                split: {mode: 'exact', amounts: {[a]: 6000, [b]: 4000}},
+            }],
+        };
+        assert.deepEqual(
+            applyAction(proto, {type: 'REMOVE_PERSON', id: '__proto__'}).expenses[0].split,
+            {mode: 'exact', amounts: {[a]: 6000, [b]: 4000}},
+        );
+
         // A hand-built state whose kept split no longer validates falls back
         // to equal instead of dropping the expense.
         const invalid: AppState = {
@@ -639,13 +658,30 @@ describe('model', () => {
 });
 
 describe('session files', () => {
-    it('imports edits to exported state ahead of stale encoded data', async () => {
+    it('imports edits to the exported state object', async () => {
         const state = demoState();
         const data = JSON.parse(await exportJson(state));
         data.state.people[0].name = 'Edited name';
         assert.deepEqual(await importJson(JSON.stringify(data)), data.state);
-        assert.deepEqual(await importJson(JSON.stringify({encoded: data.encoded})), state);
         assert.deepEqual(await importJson(JSON.stringify(state)), state);
+    });
+
+    it('imports the editable state from a previous-version file', async () => {
+        const state = demoState();
+        const legacy = {
+            format: 'lucanerlich.splitter',
+            version: 2,
+            encoded: await encodeState(state),
+            state: {
+                ...state,
+                paidTransferKeys: undefined,
+                people: state.people.map((person, index) =>
+                    index === 0 ? {...person, name: 'Edited name'} : person),
+            },
+        };
+        const imported = await importJson(JSON.stringify(legacy));
+        assert.equal(imported?.people[0].name, 'Edited name');
+        assert.deepEqual(imported?.paidTransferKeys, []);
     });
 
     it('rejects malformed state instead of silently restoring encoded data', async () => {
@@ -714,5 +750,40 @@ describe('validateSplit error format', () => {
         );
         assert.equal(error?.key, 'errorExactSum');
         assert.deepEqual(error?.params, {total: '10.00 EUR', got: '9.50 EUR'});
+    });
+});
+
+describe('session row caps', () => {
+    it('refuses to create more rows than the decoder accepts', () => {
+        const peopleState = {
+            ...emptyState(),
+            people: Array.from({length: MAX_PEOPLE}, (_, i) => ({id: `p${i}`, name: `P${i}`})),
+        };
+        assert.equal(
+            applyAction(peopleState, {type: 'ADD_PERSON', name: 'Extra'}).people.length,
+            MAX_PEOPLE,
+        );
+
+        const base = demoState();
+        const expenses = Array.from({length: MAX_EXPENSES}, (_, i) => ({
+            ...base.expenses[0],
+            id: `e${i}`,
+        }));
+        const full = {...base, expenses};
+        assert.equal(
+            applyAction(full, {type: 'DUPLICATE_EXPENSE', id: 'e0'}).expenses.length,
+            MAX_EXPENSES,
+        );
+        const input = {
+            description: 'Extra',
+            cents: 100,
+            paidBy: base.people[0].id,
+            participants: [base.people[0].id],
+            split: equalSplit(),
+        };
+        assert.equal(
+            applyAction(full, {type: 'ADD_EXPENSE', expense: input}).expenses.length,
+            MAX_EXPENSES,
+        );
     });
 });

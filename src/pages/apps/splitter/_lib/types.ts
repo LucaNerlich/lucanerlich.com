@@ -74,6 +74,13 @@ export type Action =
     | {type: 'SET_CURRENCY'; currency: Currency}
     | {type: 'TOGGLE_TRANSFER_PAID'; key: string};
 
+// Bounds on what a session may contain: the lists render every row, and a
+// crafted share link must not be able to freeze the tab. Enforced when
+// decoding and when the app creates rows, so a session the app builds is
+// always one it can read back.
+export const MAX_PEOPLE = 200;
+export const MAX_EXPENSES = 2000;
+
 export const emptyState = (): AppState => ({
     v: 2,
     currency: 'EUR',
@@ -89,6 +96,11 @@ export const newId = (): string =>
 // "missing", so a person id must be a non-empty string free of the delimiter.
 export const isWireSafePersonId = (id: string): boolean =>
     typeof id === 'string' && id.length > 0 && !id.includes('|');
+
+// Ids can be any wire-safe string, including `__proto__`. A plain `{}` would
+// then drop an assignment and read back `Object.prototype`, so id-keyed maps
+// are created without a prototype.
+export const idRecord = <T>(): Record<string, T> => Object.create(null);
 
 export const transferKey = (from: string, to: string, cents: number): string =>
     `${from}|${to}|${cents}`;

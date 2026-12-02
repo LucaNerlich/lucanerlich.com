@@ -117,13 +117,14 @@
 }
 
 .buttonPrimary {
-    background: var(--ifm-color-primary);
-    border-color: var(--ifm-color-primary);
-    color: var(--ifm-color-primary-contrast-background);
+    background: var(--ifm-color-primary-dark);
+    border-color: var(--ifm-color-primary-dark);
+    color: #fff;
 }
 
 .checkboxLabel {
     display: flex;
+    flex-direction: row;
     align-items: center;
     gap: 0.4rem;
     font-size: 0.85rem;

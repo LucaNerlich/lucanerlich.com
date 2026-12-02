@@ -3,7 +3,7 @@
 // reducer is a thin adapter and the rules are testable through one interface.
 
 import type {Action, AppState, Expense, ExpenseInput} from './types';
-import {equalSplit, newId} from './types';
+import {MAX_EXPENSES, MAX_PEOPLE, equalSplit, newId} from './types';
 import {validateSplit} from './split';
 
 /**
@@ -64,7 +64,7 @@ const stripPersonFromExpenses = (expenses: Expense[], personId: string): Expense
                 // A zero share can simply go; a non-zero one breaks the total,
                 // and an invalid kept split falls back like any other change.
                 const percents = {...e.split.percents};
-                if ((percents[personId] ?? 0) === 0) {
+                if ((Object.hasOwn(percents, personId) ? percents[personId] : 0) === 0) {
                     delete percents[personId];
                     const next = {...e, participants, split: {mode: 'percent' as const, percents}};
                     return validateSplit(next.split, participants, next.cents)
@@ -75,7 +75,7 @@ const stripPersonFromExpenses = (expenses: Expense[], personId: string): Expense
             }
             // Same for exact amounts: a zero entry leaves the rest summing to the total.
             const amounts = {...e.split.amounts};
-            if ((amounts[personId] ?? 0) === 0) {
+            if ((Object.hasOwn(amounts, personId) ? amounts[personId] : 0) === 0) {
                 delete amounts[personId];
                 const next = {...e, participants, split: {mode: 'exact' as const, amounts}};
                 return validateSplit(next.split, participants, next.cents)
@@ -98,6 +98,7 @@ export const applyAction = (state: AppState, action: Action): AppState => {
         case 'HYDRATE':
             return action.state;
         case 'ADD_PERSON': {
+            if (state.people.length >= MAX_PEOPLE) return state;
             const name = action.name.trim();
             if (!name) return state;
             const lower = name.toLocaleLowerCase();
@@ -128,6 +129,7 @@ export const applyAction = (state: AppState, action: Action): AppState => {
             };
         }
         case 'ADD_EXPENSE': {
+            if (state.expenses.length >= MAX_EXPENSES) return state;
             const normalized = normalizeExpenseInput(state, action.expense);
             if (!normalized) return state;
             return withoutPaidMarks({
@@ -151,6 +153,7 @@ export const applyAction = (state: AppState, action: Action): AppState => {
                 expenses: state.expenses.filter(e => e.id !== action.id),
             });
         case 'DUPLICATE_EXPENSE': {
+            if (state.expenses.length >= MAX_EXPENSES) return state;
             const source = state.expenses.find(e => e.id === action.id);
             if (!source) return state;
             const copy: Expense = {
