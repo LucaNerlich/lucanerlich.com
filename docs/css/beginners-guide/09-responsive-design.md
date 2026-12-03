@@ -79,7 +79,7 @@ Modern media queries can use comparison operators instead of `min-` / `max-` pre
 | `(min-width: 768px) and (max-width: 1023px)` | `(768px <= width < 1024px)` |
 
 Both styles work in current evergreen browsers. Prefer range syntax in new code for readability. Component-level
-responsiveness still belongs in [container queries](../container-queries.mdx) (including style / range queries on
+responsiveness still belongs in [container queries](../container-queries.md) (including style / range queries on
 containers), not only in viewport media queries.
 
 ### Syntax
@@ -473,7 +473,7 @@ slot (for example a card in a sidebar versus the main column), use **container q
 the viewport width matches the available space.
 
 You will meet them briefly in [Modern CSS Features](./15-modern-css-features.md). For interactive demos and a
-full comparison with media queries, see [CSS Container Queries](../container-queries.mdx).
+full comparison with media queries, see [CSS Container Queries](../container-queries.md).
 
 ## What you learned
 

@@ -9,6 +9,7 @@ keywords:
     - qwen3-coder
     - gemma 4 local
     - ollama context length
+order: 34
 ---
 
 # How to set up a local & offline coding assistant

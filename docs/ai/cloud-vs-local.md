@@ -9,6 +9,7 @@ keywords:
     - ollama lm studio llama.cpp
     - open weights models
     - local llm
+order: 31
 ---
 
 # Cloud vs Local Models

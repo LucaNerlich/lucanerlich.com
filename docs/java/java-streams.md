@@ -4,6 +4,7 @@ sidebar_label: "Streams and Collectors"
 sidebar_position: 1
 description: "Java Streams API guide: filter, map, flatMap, reduce, collect, groupingBy, parallel streams, and common pitfalls with practical examples."
 tags: [java, streams, functional, collections]
+order: 2
 ---
 
 # Streams and Collectors

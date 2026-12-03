@@ -3,6 +3,7 @@ title: "Data Import, Export, and Migration"
 sidebar_position: 17
 description: "Strapi data operations: strapi transfer, CSV/JSON import, database migrations, content seeding, environment synchronization, and backup strategies."
 tags: [strapi, import, export, migration, data, backup]
+order: 4
 ---
 
 # Data Import, Export, and Migration

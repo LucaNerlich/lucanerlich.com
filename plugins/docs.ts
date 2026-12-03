@@ -1,0 +1,870 @@
+import { promises as fs } from 'node:fs'
+import path from 'node:path'
+import matter from 'gray-matter'
+import GithubSlugger from 'github-slugger'
+import { toString as mdastToString } from 'mdast-util-to-string'
+import { render as renderMermaid } from 'pele'
+import rehypeHighlight from 'rehype-highlight'
+import rehypeRaw from 'rehype-raw'
+import rehypeSlug from 'rehype-slug'
+import rehypeStringify from 'rehype-stringify'
+import remarkGfm from 'remark-gfm'
+import remarkParse from 'remark-parse'
+import remarkRehype from 'remark-rehype'
+import { unified } from 'unified'
+import { visit } from 'unist-util-visit'
+import { parse as parseYaml } from 'yaml'
+import type { Element, Root as HastRoot } from 'hast'
+import type { Code, Heading, Html, Root } from 'mdast'
+import type { Logger, Plugin } from 'vite'
+import type {
+  Breadcrumb,
+  DocsPage,
+  NavFolder,
+  NavNode,
+  SearchIndex,
+  SearchItem,
+  SiteConfig,
+  TocHeading,
+} from '../src/lib/content.ts'
+import { redirects as siteRedirects } from '../redirects.ts'
+import { knownDemoNames, remarkDemoShortcodes } from './demo-shortcode.ts'
+import {
+  renderNginxRedirects,
+  validateRedirects,
+  type FlatRedirect,
+} from './redirects.ts'
+import { normalizeRoute, routeFromFilePath } from './routes.ts'
+
+type DocsLogger = Pick<Logger, 'warn'>
+
+const VIRTUAL_ID = 'virtual:docs'
+const RESOLVED_ID = '\0virtual:docs'
+
+interface DocsPluginOptions {
+  docsDir?: string
+  siteTitle?: string
+}
+
+interface FolderConfig {
+  title?: string
+  description?: string
+  order?: number
+  draft?: boolean
+  hidden?: boolean
+}
+
+interface Frontmatter extends FolderConfig {
+  slug?: string
+}
+
+interface RawPage {
+  absPath: string
+  rel: string
+  route: string
+  segments: string[]
+  folderSegments: string[]
+  isIndex: boolean
+  title: string
+  description: string
+  order: number
+  draft: boolean
+  hidden: boolean
+  body: string
+}
+
+interface SearchChunk {
+  section: string
+  slug?: string
+  text: string
+}
+
+interface RenderedPage {
+  raw: RawPage
+  html: string
+  headings: TocHeading[]
+  chunks: SearchChunk[]
+  breadcrumb: Breadcrumb[]
+  description: string
+}
+
+interface BuiltDocs {
+  site: SiteConfig
+  nav: NavNode[]
+  pageMap: Record<string, DocsPage>
+  search: SearchItem[]
+  redirects: FlatRedirect[]
+}
+
+type InternalFolder = {
+  kind: 'folder'
+  segments: string[]
+  title: string
+  order: number
+  children: InternalNavNode[]
+}
+
+type InternalNavNode = InternalFolder | { kind: 'page'; page: RawPage }
+
+export function docsPlugin(options: DocsPluginOptions = {}): Plugin {
+  let docsRoot = path.resolve(process.cwd(), 'docs')
+  let logger: DocsLogger = { warn: (message) => console.warn(message) }
+  let isSsr = false
+  let modelPromise: Promise<BuiltDocs> | null = null
+
+  const getModel = () => {
+    modelPromise ??= buildDocs(docsRoot, options, logger)
+    return modelPromise
+  }
+
+  return {
+    name: 'docs-renderer',
+    enforce: 'pre',
+
+    configResolved(config) {
+      docsRoot = path.resolve(config.root, options.docsDir ?? 'docs')
+      logger = config.logger
+      isSsr = Boolean(config.build.ssr)
+    },
+
+    resolveId(id) {
+      if (id === VIRTUAL_ID) return RESOLVED_ID
+      return null
+    },
+
+    async load(id) {
+      if (id !== RESOLVED_ID) return null
+      const model = await getModel()
+      return serializeModel(model)
+    },
+
+    configureServer(server) {
+      server.watcher.add(docsRoot)
+
+      let reloadTimer: NodeJS.Timeout | undefined
+      const scheduleReload = (file: string) => {
+        if (!isInside(docsRoot, file)) return
+        modelPromise = null
+        clearTimeout(reloadTimer)
+        reloadTimer = setTimeout(() => {
+          const mod = server.moduleGraph.getModuleById(RESOLVED_ID)
+          if (mod) server.moduleGraph.invalidateModule(mod)
+          server.ws.send({ type: 'full-reload' })
+        }, 50)
+      }
+
+      server.watcher.on('add', scheduleReload)
+      server.watcher.on('change', scheduleReload)
+      server.watcher.on('unlink', scheduleReload)
+
+      const searchPath = `${server.config.base}search-index.json`.replace(/\/{2,}/g, '/')
+
+      server.middlewares.use((req, res, next) => {
+        const pathname = req.url?.split('?')[0]
+        if (pathname !== searchPath) {
+          next()
+          return
+        }
+
+        getModel()
+          .then((model) => {
+            res.setHeader('Content-Type', 'application/json; charset=utf-8')
+            res.setHeader('Cache-Control', 'no-store')
+            res.end(JSON.stringify(searchIndex(model)))
+          })
+          .catch(next)
+      })
+    },
+
+    generateBundle() {
+      if (isSsr) return
+      const emit = (model: BuiltDocs) => {
+        this.emitFile({
+          type: 'asset',
+          fileName: 'search-index.json',
+          source: JSON.stringify(searchIndex(model)),
+        })
+        this.emitFile({
+          type: 'asset',
+          fileName: 'nginx-redirects.conf',
+          source: renderNginxRedirects(model.redirects),
+        })
+      }
+      return getModel().then(emit)
+    },
+  }
+
+  function searchIndex(model: BuiltDocs): SearchIndex {
+    return { version: 1, items: model.search }
+  }
+}
+
+function serializeModel(model: BuiltDocs): string {
+  return [
+    `export const site = ${JSON.stringify(model.site)};`,
+    `export const nav = ${JSON.stringify(model.nav)};`,
+    `export const pageMap = ${JSON.stringify(model.pageMap)};`,
+  ].join('\n')
+}
+
+async function buildDocs(
+  docsRoot: string,
+  options: DocsPluginOptions,
+  logger: DocsLogger,
+): Promise<BuiltDocs> {
+  const stat = await fs.stat(docsRoot).catch(() => null)
+  if (!stat?.isDirectory()) {
+    throw new Error(`[docs] Documentation directory not found: ${docsRoot}`)
+  }
+
+  const { folders, files } = await scanDocs(docsRoot, logger)
+  const rootConfig = folders.get('') ?? {}
+  const site: SiteConfig = {
+    title: rootConfig.title ?? options.siteTitle ?? 'Documentation',
+    description: rootConfig.description ?? '',
+  }
+
+  const rawPages: RawPage[] = []
+  for (const absPath of files.sort()) {
+    rawPages.push(await readPage(absPath, docsRoot, folders, site, logger))
+  }
+
+  const routes = new Map<string, string>()
+  for (const page of rawPages) {
+    const existing = routes.get(page.route)
+    if (existing) {
+      throw new Error(
+        `[docs] Two pages resolve to the same route "${page.route}": ${existing} and ${page.rel}`,
+      )
+    }
+    routes.set(page.route, page.rel)
+  }
+
+  const routeMap = new Map<string, string>()
+  const draftKeys = new Set<string>()
+  for (const page of rawPages) {
+    const key = stripMarkdownExtension(page.rel)
+    if (page.draft) {
+      draftKeys.add(key)
+      continue
+    }
+    routeMap.set(key, page.route)
+    if (page.isIndex) routeMap.set(page.folderSegments.join('/'), page.route)
+  }
+
+  const rendered: RenderedPage[] = []
+  for (const page of rawPages) {
+    if (page.draft) continue
+
+    const extracted = await renderMarkdown(page.body, {
+      sourceRel: page.rel,
+      routeMap,
+      draftKeys,
+      description: page.description,
+      logger,
+    })
+
+    rendered.push({
+      raw: page,
+      html: extracted.html,
+      headings: extracted.headings,
+      chunks: extracted.chunks,
+      breadcrumb: breadcrumbFor(page, folders, routeMap, site),
+      description: page.description || site.description,
+    })
+  }
+
+  rendered.sort((a, b) => comparePages(a.raw, b.raw))
+
+  const nav = buildNavigation(rendered, folders, site)
+  const pageMap: Record<string, DocsPage> = {}
+
+  for (const page of rendered) {
+    pageMap[page.raw.route] = {
+      route: page.raw.route,
+      title: page.raw.title,
+      description: page.description,
+      html: page.html,
+      headings: page.headings,
+      breadcrumb: page.breadcrumb,
+      source: page.raw.rel,
+      hidden: page.raw.hidden,
+    }
+  }
+
+  const search: SearchItem[] = []
+  for (const page of rendered) {
+    page.chunks.forEach((chunk, index) => {
+      search.push({
+        id: `${page.raw.route}#${chunk.slug ?? 'overview'}-${index}`,
+        route: chunk.slug ? `${page.raw.route}#${chunk.slug}` : page.raw.route,
+        title: page.raw.title,
+        section: chunk.section,
+        text: chunk.text,
+        breadcrumb: page.breadcrumb.map((item) => item.title).join(' / '),
+      })
+    })
+  }
+
+  const canonicalRoutes = new Set(Object.keys(pageMap))
+  const redirects = validateRedirects(siteRedirects, {
+    canonicalRoutes,
+  })
+
+  return { site, nav, pageMap, search, redirects }
+}
+
+interface ScanResult {
+  folders: Map<string, FolderConfig>
+  files: string[]
+}
+
+async function scanDocs(rootDir: string, logger: DocsLogger): Promise<ScanResult> {
+  const folders = new Map<string, FolderConfig>()
+  const files: string[] = []
+
+  async function walk(dir: string) {
+    const relDir = toPosix(path.relative(rootDir, dir))
+    folders.set(relDir, await readFolderConfig(dir, relDir, logger))
+
+    const entries = await fs.readdir(dir, { withFileTypes: true })
+    for (const entry of entries) {
+      if (entry.name.startsWith('.') || entry.name === 'node_modules') continue
+      const abs = path.join(dir, entry.name)
+      if (entry.isDirectory()) {
+        await walk(abs)
+      } else if (entry.isFile() && /\.md$/i.test(entry.name)) {
+        files.push(abs)
+      }
+    }
+  }
+
+  await walk(rootDir)
+  return { folders, files }
+}
+
+async function readFolderConfig(
+  dir: string,
+  relDir: string,
+  logger: DocsLogger,
+): Promise<FolderConfig> {
+  for (const name of ['config.yaml', 'config.yml']) {
+    const file = path.join(dir, name)
+    const raw = await fs.readFile(file, 'utf8').catch(() => null)
+    if (raw === null) continue
+
+    let data: unknown
+    try {
+      data = parseYaml(raw)
+    } catch (error) {
+      throw new Error(`[docs] Invalid YAML in ${toPosix(path.join(relDir, name))}: ${message(error)}`)
+    }
+
+    if (data === null || data === undefined) return {}
+    if (!isRecord(data)) {
+      throw new Error(`[docs] ${toPosix(path.join(relDir, name))} must contain a YAML object`)
+    }
+
+    const source = toPosix(path.join(relDir, name))
+    return {
+      title: stringValue(data.title, 'title', source, logger),
+      description: stringValue(data.description, 'description', source, logger),
+      order: numberValue(data.order, 'order', source, logger),
+      draft: booleanValue(data.draft, 'draft', source, logger),
+      hidden: booleanValue(data.hidden, 'hidden', source, logger),
+    }
+  }
+
+  return {}
+}
+
+async function readPage(
+  absPath: string,
+  docsRoot: string,
+  folders: Map<string, FolderConfig>,
+  site: SiteConfig,
+  logger: DocsLogger,
+): Promise<RawPage> {
+  const rel = toPosix(path.relative(docsRoot, absPath))
+  const raw = await fs.readFile(absPath, 'utf8')
+
+  let parsed: { content: string; data: unknown }
+  try {
+    parsed = matter(raw)
+  } catch (error) {
+    throw new Error(`[docs] Could not parse frontmatter in ${rel}: ${message(error)}`)
+  }
+
+  const data = isRecord(parsed.data) ? parsed.data : {}
+  const frontmatter: Frontmatter = {
+    title: stringValue(data.title, 'title', rel, logger),
+    description: stringValue(data.description, 'description', rel, logger),
+    order: numberValue(data.order, 'order', rel, logger),
+    draft: booleanValue(data.draft, 'draft', rel, logger),
+    hidden: booleanValue(data.hidden, 'hidden', rel, logger),
+    slug: stringValue(data.slug, 'slug', rel, logger),
+  }
+
+  const tree = markdownParser.parse(parsed.content)
+  const leadingHeading = leadingH1(tree)
+  const firstParagraph = firstParagraphText(tree)
+
+  const relNoExt = stripMarkdownExtension(rel)
+  const parts = relNoExt === '' ? [] : relNoExt.split('/')
+  const base = parts.length > 0 ? parts[parts.length - 1] : ''
+  const isIndex = base.toLowerCase() === 'index'
+  const segments = isIndex ? parts.slice(0, -1) : parts
+  const folderSegments = isIndex ? segments : segments.slice(0, -1)
+  const pathRoute = routeFromFilePath(relNoExt, isIndex)
+  const route = frontmatter.slug
+    ? normalizeRoute(frontmatter.slug, `${rel} slug`)
+    : pathRoute
+
+  const chain = folderChain(rel).map((folder) => folders.get(folder) ?? {})
+  const draft = frontmatter.draft === true || chain.some((folder) => folder.draft === true)
+  const hidden = frontmatter.hidden === true || chain.some((folder) => folder.hidden === true)
+
+  const folderTitle = isIndex
+    ? folderSegments.length > 0
+      ? (folders.get(folderSegments.join('/'))?.title ??
+        humanize(folderSegments[folderSegments.length - 1]))
+      : site.title
+    : humanize(base)
+
+  return {
+    absPath,
+    rel,
+    route,
+    segments,
+    folderSegments,
+    isIndex,
+    title: frontmatter.title ?? leadingHeading ?? folderTitle,
+    description: frontmatter.description ?? firstParagraph,
+    order: frontmatter.order ?? (isIndex ? -1 : 1000),
+    draft,
+    hidden,
+    body: parsed.content,
+  }
+}
+
+const markdownParser = unified().use(remarkParse).use(remarkGfm)
+
+interface ExtractState {
+  headings: TocHeading[]
+  headingIds: WeakMap<Heading, string>
+  chunks: SearchChunk[]
+  description: string
+}
+
+interface RenderContext {
+  sourceRel: string
+  routeMap: Map<string, string>
+  draftKeys: Set<string>
+  description: string
+  logger: DocsLogger
+}
+
+interface RenderResult {
+  html: string
+  headings: TocHeading[]
+  chunks: SearchChunk[]
+}
+
+async function renderMarkdown(source: string, context: RenderContext): Promise<RenderResult> {
+  const state: ExtractState = {
+    headings: [],
+    headingIds: new WeakMap(),
+    chunks: [],
+    description: context.description,
+  }
+
+  const file = await unified()
+    .use(remarkParse)
+    .use(remarkGfm)
+    .use(remarkMermaid, { sourceRel: context.sourceRel, logger: context.logger })
+    .use(remarkDemoShortcodes, {
+      sourceRel: context.sourceRel,
+      knownDemos: knownDemoNames(),
+    })
+    .use(remarkExtract, state)
+    .use(remarkRehype, { allowDangerousHtml: true })
+    .use(rehypeRaw)
+    .use(rehypeSlug)
+    .use(rehypeDocLinks, context)
+    .use(rehypeHighlight, { detect: false, ignoreMissing: true })
+    .use(rehypeStringify, { allowDangerousHtml: true })
+    .process(source)
+
+  return { html: String(file), headings: state.headings, chunks: state.chunks }
+}
+
+function remarkMermaid(options: { sourceRel: string; logger: DocsLogger }) {
+  let diagramIndex = 0
+
+  return (tree: Root) => {
+    visit(tree, 'code', (node: Code, index, parent) => {
+      if (node.lang !== 'mermaid' || index === undefined || parent === undefined) return
+
+      try {
+        const { svg } = renderMermaid(node.value, {
+          responsive: true,
+          idPrefix: `mermaid-${diagramIndex}`,
+        })
+        diagramIndex += 1
+        parent.children[index] = {
+          type: 'html',
+          value: `<figure class="mermaid-diagram">${svg}</figure>`,
+        } as Html
+      } catch (error) {
+        options.logger.warn(
+          `[docs] ${options.sourceRel}: could not render Mermaid diagram: ${message(error)}`,
+        )
+        parent.children[index] = {
+          type: 'html',
+          value: `<pre class="mermaid-error"><code>${escapeHtml(node.value)}</code></pre>`,
+        } as Html
+      }
+    })
+  }
+}
+
+function remarkExtract(state: ExtractState) {
+  return (tree: Root) => {
+    const first = tree.children[0]
+    if (first?.type === 'heading' && first.depth === 1) {
+      tree.children.shift()
+    }
+
+    const slugger = new GithubSlugger()
+    visit(tree, 'heading', (node: Heading) => {
+      const text = cleanText(mdastToString(node))
+      if (!text) return
+      const id = slugger.slug(text)
+      state.headingIds.set(node, id)
+      if (node.depth === 2 || node.depth === 3) {
+        state.headings.push({ id, text, depth: node.depth })
+      }
+    })
+
+    interface Section {
+      section: string
+      slug?: string
+      parts: string[]
+    }
+
+    let current: Section = { section: '', parts: [] }
+    const flush = () => {
+      const text = cleanText(current.parts.join(' ')).slice(0, 2400)
+      if (text || current.section) {
+        state.chunks.push({ section: current.section, slug: current.slug, text })
+      }
+    }
+
+    for (const child of tree.children) {
+      if (child.type === 'heading' && child.depth <= 2) {
+        flush()
+        current = {
+          section: cleanText(mdastToString(child)),
+          slug: state.headingIds.get(child),
+          parts: [],
+        }
+      } else {
+        const text = cleanText(mdastToString(child))
+        if (text) current.parts.push(text)
+      }
+    }
+    flush()
+
+    if (state.chunks.length === 0) {
+      state.chunks.push({ section: '', text: state.description })
+    } else if (!state.chunks[0].text) {
+      state.chunks[0].text = state.description
+    }
+  }
+}
+
+function rehypeDocLinks(context: RenderContext) {
+  return (tree: HastRoot) => {
+    visit(tree, 'element', (node: Element) => {
+      if (node.tagName !== 'a') return
+      const href = node.properties?.href
+      if (typeof href !== 'string') return
+
+      if (href.startsWith('#') || href.startsWith('//')) return
+
+      if (/^[a-z][a-z0-9+.-]*:/i.test(href)) {
+        if (/^https?:\/\//i.test(href)) {
+          node.properties.target = '_blank'
+          node.properties.rel = ['noreferrer', 'noopener']
+        }
+        return
+      }
+
+      if (href.startsWith('/')) return
+
+      const hashIndex = href.indexOf('#')
+      const pathname = hashIndex === -1 ? href : href.slice(0, hashIndex)
+      const hash = hashIndex === -1 ? '' : href.slice(hashIndex)
+      if (!pathname) return
+
+      const isMarkdownLink = /\.md$/i.test(pathname)
+      let decoded = pathname
+      try {
+        decoded = decodeURIComponent(pathname)
+      } catch {
+        // Keep the original value when it is not valid percent-encoding.
+      }
+
+      let key = path.posix.normalize(
+        path.posix.join(path.posix.dirname(context.sourceRel), decoded),
+      )
+      key = key.replace(/^\.\//, '').replace(/\/+$/, '')
+      if (key === '.') key = ''
+      if (/\.md$/i.test(key)) key = key.slice(0, -3)
+
+      const target = context.routeMap.get(key)
+      if (target) {
+        node.properties.href = `${target}${hash}`
+        return
+      }
+
+      if (context.draftKeys.has(key)) {
+        context.logger.warn(
+          `[docs] ${context.sourceRel}: link points to a draft page (${pathname})`,
+        )
+      } else if (isMarkdownLink) {
+        context.logger.warn(`[docs] ${context.sourceRel}: broken internal link (${pathname})`)
+      }
+    })
+  }
+}
+
+function breadcrumbFor(
+  page: RawPage,
+  folders: Map<string, FolderConfig>,
+  routeMap: Map<string, string>,
+  site: SiteConfig,
+): Breadcrumb[] {
+  if (page.route === '/') return []
+
+  const items: Breadcrumb[] = [{ title: site.title, route: '/' }]
+  const ancestors = page.isIndex ? page.folderSegments.slice(0, -1) : page.folderSegments
+
+  let current = ''
+  for (const segment of ancestors) {
+    current = current ? `${current}/${segment}` : segment
+    items.push({
+      title: folders.get(current)?.title ?? humanize(segment),
+      route: routeMap.get(current),
+    })
+  }
+
+  items.push({ title: page.title })
+  return items
+}
+
+function buildNavigation(
+  pages: RenderedPage[],
+  folders: Map<string, FolderConfig>,
+  site: SiteConfig,
+): NavNode[] {
+  const root: InternalFolder = {
+    kind: 'folder',
+    segments: [],
+    title: site.title,
+    order: 0,
+    children: [],
+  }
+  const folderNodes = new Map<string, InternalFolder>([['', root]])
+
+  const ensureFolder = (segments: string[]): InternalFolder => {
+    let current = root
+    const walked: string[] = []
+    for (const segment of segments) {
+      walked.push(segment)
+      const key = walked.join('/')
+      let node = folderNodes.get(key)
+      if (!node) {
+        node = {
+          kind: 'folder',
+          segments: [...walked],
+          title: folders.get(key)?.title ?? humanize(segment),
+          order: folders.get(key)?.order ?? 1000,
+          children: [],
+        }
+        folderNodes.set(key, node)
+        current.children.push(node)
+      }
+      current = node
+    }
+    return current
+  }
+
+  for (const page of pages) {
+    if (page.raw.hidden) continue
+    const folder = ensureFolder(page.raw.folderSegments)
+    folder.children.push({ kind: 'page', page: page.raw })
+  }
+
+  const toNav = (node: InternalNavNode): NavNode[] => {
+    if (node.kind === 'page') return []
+
+    const children = node.children
+      .map((child) => child)
+      .sort((a, b) => {
+        const orderA = navOrder(a)
+        const orderB = navOrder(b)
+        if (orderA !== orderB) return orderA - orderB
+        return navTitle(a).localeCompare(navTitle(b), undefined, { sensitivity: 'base' })
+      })
+
+    return children.flatMap((child): NavNode[] => {
+      if (child.kind === 'page') {
+        return [
+          {
+            type: 'page',
+            id: `page:${child.page.route}`,
+            title: child.page.title,
+            route: child.page.route,
+          },
+        ]
+      }
+
+      const nested = toNav(child)
+      if (nested.length === 0) return []
+      const folder: NavFolder = {
+        type: 'folder',
+        id: `folder:${child.segments.join('/')}`,
+        title: child.title,
+        children: nested,
+      }
+      return [folder]
+    })
+  }
+
+  return toNav(root)
+}
+
+function navOrder(node: InternalNavNode): number {
+  return node.kind === 'folder' ? node.order : node.page.order
+}
+function navTitle(node: InternalNavNode): string {
+  return node.kind === 'folder' ? node.title : node.page.title
+}
+
+function comparePages(a: RawPage, b: RawPage): number {
+  if (a.order !== b.order) return a.order - b.order
+  return a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
+}
+
+function folderChain(rel: string): string[] {
+  const dir = path.posix.dirname(rel)
+  const chain = ['']
+  if (dir === '.') return chain
+
+  const segments = dir.split('/')
+  let current = ''
+  for (const segment of segments) {
+    current = current ? `${current}/${segment}` : segment
+    chain.push(current)
+  }
+  return chain
+}
+
+function leadingH1(tree: Root): string | null {
+  const first = tree.children[0]
+  if (first?.type === 'heading' && first.depth === 1) {
+    const text = cleanText(mdastToString(first))
+    return text || null
+  }
+  return null
+}
+
+function firstParagraphText(tree: Root): string {
+  for (const child of tree.children) {
+    if (child.type === 'paragraph') {
+      return cleanText(mdastToString(child)).slice(0, 220)
+    }
+  }
+  return ''
+}
+
+function stripMarkdownExtension(value: string): string {
+  return value.replace(/\.md$/i, '')
+}
+
+function humanize(value: string): string {
+  const cleaned = value.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim()
+  return cleaned ? cleaned[0].toUpperCase() + cleaned.slice(1) : value
+}
+
+function cleanText(value: string): string {
+  return value.replace(/\s+/g, ' ').trim()
+}
+
+function toPosix(value: string): string {
+  return value.split(path.sep).join('/')
+}
+
+function isInside(root: string, file: string): boolean {
+  const rel = path.relative(root, file)
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel))
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function stringValue(
+  value: unknown,
+  key: string,
+  source: string,
+  logger: DocsLogger,
+): string | undefined {
+  if (value === undefined || value === null) return undefined
+  if (typeof value !== 'string') {
+    logger.warn(`[docs] ${source}: "${key}" must be a string, ignoring`)
+    return undefined
+  }
+  const trimmed = value.trim()
+  return trimmed || undefined
+}
+
+function numberValue(
+  value: unknown,
+  key: string,
+  source: string,
+  logger: DocsLogger,
+): number | undefined {
+  if (value === undefined || value === null) return undefined
+  if (typeof value === 'number' && Number.isFinite(value)) return value
+  if (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value))) {
+    return Number(value)
+  }
+  logger.warn(`[docs] ${source}: "${key}" must be a number, ignoring`)
+  return undefined
+}
+
+function booleanValue(
+  value: unknown,
+  key: string,
+  source: string,
+  logger: DocsLogger,
+): boolean | undefined {
+  if (value === undefined || value === null) return undefined
+  if (typeof value === 'boolean') return value
+  logger.warn(`[docs] ${source}: "${key}" must be true or false, ignoring`)
+  return undefined
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+function message(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}

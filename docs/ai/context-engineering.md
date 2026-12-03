@@ -9,6 +9,7 @@ keywords:
     - context rot
     - context compaction
     - just-in-time context
+order: 7
 ---
 
 # Context & Prompt Engineering

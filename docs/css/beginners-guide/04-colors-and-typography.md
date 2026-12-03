@@ -162,7 +162,7 @@ Alpha transparency works the same way:
 
 When you outgrow hex/HSL, modern CSS offers **OKLCH** (perceptually uniform lightness), **`color-mix()`**, **relative
 colour syntax**, and **`light-dark()`** for theming - without a preprocessor. Continue in
-[Modern CSS Color](../modern-css-color.mdx). For accessibility contrast targets, see
+[Modern CSS Color](../modern-css-color.md). For accessibility contrast targets, see
 [Color and contrast](../../building-for-the-web/web-content/color-and-contrast.md).
 
 ## The opacity property

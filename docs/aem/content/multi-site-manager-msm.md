@@ -747,14 +747,14 @@ page. Turn this on or off with `rolloutmgr.conflicthandling.enabled` in the OSGi
 
 ## See also
 
-- [Architecture](../architecture.mdx) - content model and request pipeline
+- [Architecture](../architecture.md) - content model and request pipeline
 - [Modify and Query the JCR](./jcr.md)
-- [JCR Node Operations](./node-operations.mdx)
+- [JCR Node Operations](./node-operations.md)
 - [Content Fragments](./content-fragments.md)
-- [Replication and Activation](./replication-activation.mdx) - publishing Live Copies
-- [Workflows](../backend/workflows.mdx) - translation and approval workflows
-- [Groovy Console](../groovy-console.mdx) - bulk MSM operations
+- [Replication and Activation](./replication-activation.md) - publishing Live Copies
+- [Workflows](../backend/workflows.md) - translation and approval workflows
+- [Groovy Console](../groovy-console.md) - bulk MSM operations
 - [i18n and Translation](./i18n-translation.md) - language copies, translation framework
 - [Experience Fragments](./experience-fragments.md) - multi-site XFs
-- [Dispatcher Configuration](../infrastructure/dispatcher-configuration.mdx)
-- [Deployment](../infrastructure/deployment.mdx)
+- [Dispatcher Configuration](../infrastructure/dispatcher-configuration.md)
+- [Deployment](../infrastructure/deployment.md)

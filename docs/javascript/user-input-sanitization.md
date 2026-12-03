@@ -86,7 +86,7 @@ the database, the JSON API, the email, and the HTML page each need a different e
 a second time.
 
 Client-side checks are still worth writing. They belong next to the form, as in the
-[events chapter](./beginners-guide/09-events.mdx). Anyone can send a request that skips the form, so the server repeats
+[events chapter](./beginners-guide/09-events.md). Anyone can send a request that skips the form, so the server repeats
 the validation. The [error handling guide](./javascript-error-handling.md) covers how to return a safe message without
 echoing the raw value.
 

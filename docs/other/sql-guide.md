@@ -10,6 +10,7 @@ keywords:
   - sql joins
   - database design
   - sql queries
+order: 2
 ---
 
 # SQL: A Complete Guide

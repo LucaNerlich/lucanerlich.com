@@ -10,6 +10,7 @@ keywords:
     - mdx
     - markdown syntax
     - docusaurus markdown
+order: 6
 ---
 
 # Markdown
@@ -74,7 +75,7 @@ MDX is stricter than Markdown about JSX-looking syntax. Characters like `{`, `}`
 | Files     | `.md` or `.mdx` under `docs/` (and `blog/`)                              |
 | Detection | Extension decides Markdown vs MDX                                        |
 | Extras    | GFM-style tables, task lists, strikethrough; footnotes enabled           |
-| Diagrams  | Fenced `mermaid` blocks - see [Mermaid Diagrams](./mermaid-diagrams.mdx) |
+| Diagrams  | Fenced `mermaid` blocks - see [Mermaid Diagrams](./mermaid-diagrams.md) |
 | Callouts  | Docusaurus admonitions (`:::tip`, `:::warning`, ...)                     |
 | Links     | `trailingSlash: true` - prefer relative file paths or trailing `/`       |
 | Build     | `pnpm build` throws on broken Markdown links, images, and anchors        |
@@ -305,7 +306,7 @@ flowchart LR
 ```
 ````
 
-Full reference: [Mermaid Diagrams](./mermaid-diagrams.mdx).
+Full reference: [Mermaid Diagrams](./mermaid-diagrams.md).
 
 ## Blockquotes
 
@@ -519,7 +520,7 @@ flowchart LR
 ## Related pages
 
 - [Docusaurus](./docusaurus.md) - site generator notes, Infima, code fence titles
-- [Mermaid Diagrams](./mermaid-diagrams.mdx) - diagram types and syntax for this theme
-- [Semantic HTML](./semantic-html.mdx) - what the rendered tags mean
+- [Mermaid Diagrams](./mermaid-diagrams.md) - diagram types and syntax for this theme
+- [Semantic HTML](./semantic-html.md) - what the rendered tags mean
 - [Build a Blog](./build-a-blog.md) - content workflow practice
 - [Structure and Hierarchy](./web-content/structure-and-hierarchy.md) - heading and outline craft beyond syntax

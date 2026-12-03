@@ -3,6 +3,7 @@ title: "Content Modeling Patterns"
 sidebar_position: 12
 description: "Strapi content modeling: components vs relations, dynamic zones, single types vs collections, reusable component patterns, and schema design best practices."
 tags: [strapi, content-modeling, components, dynamic-zones, architecture]
+order: 2
 ---
 
 # Content Modeling Patterns

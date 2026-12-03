@@ -14,11 +14,12 @@ keywords:
   - microcopy
   - wcag
 sidebar_position: 1
+order: 1
 ---
 
 # Website Content and Presentation
 
-This section is about **what visitors see and read**: wording, layout of ideas, visual emphasis, and color choices that support comprehension. It complements [**Content Modeling**](../content-modeling.md) (schema and CMS structure) and [**Semantic HTML**](../semantic-html.mdx) (meaningful markup). Strong content modeling and markup still fail if paragraphs are dense, calls to action compete with each other, or contrast is too low to read comfortably.
+This section is about **what visitors see and read**: wording, layout of ideas, visual emphasis, and color choices that support comprehension. It complements [**Content Modeling**](../content-modeling.md) (schema and CMS structure) and [**Semantic HTML**](../semantic-html.md) (meaningful markup). Strong content modeling and markup still fail if paragraphs are dense, calls to action compete with each other, or contrast is too low to read comfortably.
 
 Throughout this section, **Do** blocks show patterns worth copying; **Don't** blocks show common failures (sometimes simplified for clarity).
 
@@ -70,6 +71,6 @@ Use this before shipping or when auditing an existing page.
 ## Related reading
 
 - [**Content Modeling**](../content-modeling.md) - types, fields, and CMS-level structure
-- [**Semantic HTML**](../semantic-html.mdx) - meaningful elements and accessibility hooks
+- [**Semantic HTML**](../semantic-html.md) - meaningful elements and accessibility hooks
 - [**Web Performance**](../web-performance.md) - speed, images, and Core Web Vitals
 - [**CSS: Colors and Typography**](../../css/beginners-guide/04-colors-and-typography.md) - fonts, units, and color in stylesheets

@@ -8,6 +8,7 @@ keywords:
     - cursor skills
     - claude code skills
     - coding agent workflows
+order: 17
 ---
 
 # Agent Skills

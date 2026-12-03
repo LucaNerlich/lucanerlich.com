@@ -13,6 +13,7 @@ keywords:
   - responsive type
   - measure
 sidebar_position: 2
+order: 2
 ---
 
 # Readability and typography

@@ -9,6 +9,7 @@ keywords:
     - openai compatible api
     - build local ai app
     - localhost llm
+order: 33
 ---
 
 # Build a Local LLM App

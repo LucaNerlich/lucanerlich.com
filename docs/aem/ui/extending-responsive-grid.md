@@ -2,6 +2,7 @@
 title: Extending the Responsive Grid
 sidebar_position: 8
 tags: [aem, responsive-grid, components]
+order: 9
 ---
 
 # Extending the Responsive Grid
@@ -699,14 +700,14 @@ Nested responsive grids (a container inside a container inside a container) work
 
 ## See also
 
-- [Architecture](../architecture.mdx) - Sling resource resolution and component rendering
-- [Custom Component Guide](../custom-component.mdx) - step-by-step component creation
-- [Component Dialogs](../component-dialogs.mdx) - dialog field types
-- [Components Overview](../components/overview.mdx) - component types and lifecycle
-- [Core Components](../components/core-components.mdx) - AEM Core Component library
-- [Client Libraries](../client-libraries.mdx) - including grid CSS
-- [Sling Models](../backend/sling-models.mdx) - `@Self`, `@Via`, `@Delegate`
-- [HTL Templates](../htl-templates.mdx) - `data-sly-resource` and `resourceSuperType`
+- [Architecture](../architecture.md) - Sling resource resolution and component rendering
+- [Custom Component Guide](../custom-component.md) - step-by-step component creation
+- [Component Dialogs](../component-dialogs.md) - dialog field types
+- [Components Overview](../components/overview.md) - component types and lifecycle
+- [Core Components](../components/core-components.md) - AEM Core Component library
+- [Client Libraries](../client-libraries.md) - including grid CSS
+- [Sling Models](../backend/sling-models.md) - `@Self`, `@Via`, `@Delegate`
+- [HTL Templates](../htl-templates.md) - `data-sly-resource` and `resourceSuperType`
 - [SPA Editor](./spa-editor.md) - SPA Editor SDK and component mapping
-- [Touch UI](./touch-ui.mdx) - page editor and authoring experience
-- [Multi-Tenancy UI Frontend](./multi-tenancy-support-ui-frontend.mdx)
+- [Touch UI](./touch-ui.md) - page editor and authoring experience
+- [Multi-Tenancy UI Frontend](./multi-tenancy-support-ui-frontend.md)

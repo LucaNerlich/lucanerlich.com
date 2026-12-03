@@ -1,14 +1,15 @@
-// Client-side redirect data, lifted out of docusaurus.config.ts so the redirect
-// list has one home and one place to be validated. Consumed by
-// @docusaurus/plugin-client-redirects.
-//
-// To add a redirect: append an entry below. `onDuplicateRoutes: 'throw'` in
-// docusaurus.config.ts fails the build when two entries claim the same source
-// path or a redirect shadows an existing route.
+/**
+ * Redirect inventory for lucanerlich.com.
+ *
+ * Shape matches docs-renderer: `{ from: string | string[]; to: string }[]`
+ *
+ * The build validates these against canonical page routes (duplicate `from`,
+ * shadowing, missing targets, cycles) and emits `dist/nginx-redirects.conf`
+ * for Coolify/nginx `return 301`.
+ */
+import type {RedirectEntry} from './plugins/redirects.ts'
 
-type Redirect = {from: string | string[]; to: string};
-
-const entries: Redirect[] = [
+const entries: RedirectEntry[] = [
     // Blog temporarily disabled; send list URL and the three post URLs it
     // served to the homepage (posts stay in repo).
     {from: '/blog/', to: '/'},
@@ -27,7 +28,10 @@ const entries: Redirect[] = [
     {from: '/aem/core-components/', to: '/aem/components/core-components/'},
     {from: '/aem/dialog-validation/', to: '/aem/components/dialog-validation/'},
     {from: '/aem/annotations/child-resource/', to: '/aem/components/annotations/child-resource/'},
-    {from: '/aem/annotations/externalized-value-map-value/', to: '/aem/components/annotations/externalized-value-map-value/'},
+    {
+        from: '/aem/annotations/externalized-value-map-value/',
+        to: '/aem/components/annotations/externalized-value-map-value/',
+    },
 
     // Sidebar reorganization: backend group
     {from: '/aem/sling-models/', to: '/aem/backend/sling-models/'},
@@ -90,7 +94,10 @@ const entries: Redirect[] = [
     {from: '/building-for-the-web/web-performance/', to: '/web-performance/'},
     {from: '/building-for-the-web/build-a-blog/', to: '/build-a-blog/'},
     {from: '/building-for-the-web/web-content/', to: '/web-content/'},
-    {from: '/building-for-the-web/web-content/overview/', to: '/web-content/website-content-and-presentation/'},
+    {
+        from: '/building-for-the-web/web-content/overview/',
+        to: '/web-content/website-content-and-presentation/',
+    },
 
     // Web Content split: section anchors on the monolith are now
     // standalone pages; map the closest path-level guesses.
@@ -128,6 +135,6 @@ const entries: Redirect[] = [
     {from: '/category/beginners-guide-9/', to: '/linux/beginners-guide/'},
     {from: '/category/beginners-guide-10/', to: '/testing/beginners-guide/'},
     {from: '/category/beginners-guide-11/', to: '/typescript/beginners-guide/'},
-];
+]
 
-export const redirects: Redirect[] = entries;
+export const redirects: RedirectEntry[] = entries

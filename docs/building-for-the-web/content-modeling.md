@@ -11,6 +11,7 @@ keywords:
   - relations performance
   - headless cms schema
 sidebar_position: 2
+order: 2
 ---
 
 # Content Modeling

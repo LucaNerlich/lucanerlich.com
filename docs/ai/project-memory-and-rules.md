@@ -9,6 +9,7 @@ keywords:
     - cursor rules
     - project memory
     - coding agent configuration
+order: 27
 ---
 
 # Project Memory & Rules

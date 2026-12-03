@@ -1115,11 +1115,11 @@ logger.info({ assetPath, fileSize, duration }, 'Asset upload complete');
 
 ## See also
 
-- [Architecture](../architecture.mdx) - how App Builder fits into the AEM landscape
-- [AEM as a Cloud Service](./cloud-service.mdx) - the platform App Builder extends
-- [Edge Delivery Services](../edge-delivery/overview.mdx) - alternative delivery model
-- [Deployment](./deployment.mdx) - Cloud Manager pipelines (contrast with App Builder deploy)
+- [Architecture](../architecture.md) - how App Builder fits into the AEM landscape
+- [AEM as a Cloud Service](./cloud-service.md) - the platform App Builder extends
+- [Edge Delivery Services](../edge-delivery/overview.md) - alternative delivery model
+- [Deployment](./deployment.md) - Cloud Manager pipelines (contrast with App Builder deploy)
 - [Content Fragments](../content/content-fragments.md) - content that I/O Events can react to
-- [GraphQL](../content/graphql.mdx) - headless content delivery from AEM
-- [Security basics](./security.mdx) - AEM security patterns
-- [Dispatcher configuration](./dispatcher-configuration.mdx)
+- [GraphQL](../content/graphql.md) - headless content delivery from AEM
+- [Security basics](./security.md) - AEM security patterns
+- [Dispatcher configuration](./dispatcher-configuration.md)

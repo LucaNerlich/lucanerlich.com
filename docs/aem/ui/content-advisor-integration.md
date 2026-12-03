@@ -4,6 +4,7 @@ description: Embed Adobe Content Advisor in a reusable Granite UI widget, select
 slug: /aem/ui/content-advisor-integration
 tags: [aem, assets, content-advisor, dynamic-media, granite-ui, ims]
 keywords: [AEM Content Advisor, Asset Selector, Dynamic Media OpenAPI, remote assets, Granite UI, Adobe IMS]
+order: 6
 ---
 
 # Integrating Content Advisor into an AEM Component Dialog

@@ -125,7 +125,7 @@ Native **`@scope`** can limit selectors to a DOM subtree so `.card h2` does not 
 That does not retire BEM: class contracts still document the public API of a component, work in every browser you
 support, and stay searchable in HTML. A practical mix is BEM (or similar) for the block / modifier surface, and
 `@scope` for internal descendants when your baseline allows it. See
-[Cascade Layers & Scope](../cascade-layers-and-scope.mdx).
+[Cascade Layers & Scope](../cascade-layers-and-scope.md).
 
 ## File organisation
 

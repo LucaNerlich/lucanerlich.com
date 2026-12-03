@@ -504,7 +504,7 @@ JavaScript required:
 
 For anything beyond these (custom regex rules, conditional-required fields, multifield min/max,
 async/server-side checks, and styling the invalid state), see the dedicated
-[Dialog Validation](../components/dialog-validation.mdx) deep dive. Remember the golden rule:
+[Dialog Validation](../components/dialog-validation.md) deep dive. Remember the golden rule:
 client-side validation is a UX nicety - **enforce critical rules again in your Sling Model**, because
 authors can bypass the dialog (CRXDE, content packages, the Assets API).
 
@@ -539,8 +539,8 @@ You learned:
 
 ## Further reading
 
-- [Touch UI Component Dialog Examples](../component-dialogs.mdx) - the full field reference (every widget, RTE, design dialogs, MSM)
-- [Dialog Validation](../components/dialog-validation.mdx) - custom and server-side validation
+- [Touch UI Component Dialog Examples](../component-dialogs.md) - the full field reference (every widget, RTE, design dialogs, MSM)
+- [Dialog Validation](../components/dialog-validation.md) - custom and server-side validation
 - [Creating a New Granite UI Field Component (Experience League)](https://experienceleague.adobe.com/en/docs/experience-manager-65-lts/content/implementing/developing/platform/granite-ui-component)
 - [Granite UI form fields reference (developer.adobe.com)](https://developer.adobe.com/experience-manager/reference-materials/6-5/granite-ui/api/jcr_root/libs/granite/ui/components/coral/foundation/form/field/index.html)
 

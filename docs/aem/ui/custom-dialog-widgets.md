@@ -2,6 +2,7 @@
 title: Custom Dialog Widgets
 sidebar_position: 5
 tags: [aem, ui, dialogs]
+order: 5
 ---
 
 # Custom Dialog Widgets
@@ -614,12 +615,12 @@ return rootPath;
 
 ## See also
 
-- [Component Dialogs](../component-dialogs.mdx) - all dialog field types including PathField
-- [Servlets](../backend/servlets.mdx) - DataSource servlet patterns
-- [Overlays](./overlays.mdx) - customising product UI
-- [Render Conditions](./render-conditions.mdx) - conditionally showing fields
-- [Coral UI](./coral-ui.mdx) - client-side dialog scripting
-- [Touch UI](./touch-ui.mdx)
-- [Client Libraries](../client-libraries.mdx) - loading authoring clientlibs
+- [Component Dialogs](../component-dialogs.md) - all dialog field types including PathField
+- [Servlets](../backend/servlets.md) - DataSource servlet patterns
+- [Overlays](./overlays.md) - customising product UI
+- [Render Conditions](./render-conditions.md) - conditionally showing fields
+- [Coral UI](./coral-ui.md) - client-side dialog scripting
+- [Touch UI](./touch-ui.md)
+- [Client Libraries](../client-libraries.md) - loading authoring clientlibs
 - [Tags and Taxonomies](../content/tags-taxonomies.md) - tag-based DataSources
-- [Multi-Tenancy UI Frontend](./multi-tenancy-support-ui-frontend.mdx) - multi-tenant frontend patterns
+- [Multi-Tenancy UI Frontend](./multi-tenancy-support-ui-frontend.md) - multi-tenant frontend patterns

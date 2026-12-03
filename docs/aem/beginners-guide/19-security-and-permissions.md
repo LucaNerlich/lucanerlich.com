@@ -18,7 +18,7 @@ sidebar_position: 19
 AEM is a multi-user platform: authors, reviewers, administrators, and background services all touch
 the repository with different rights. Getting permissions right keeps content safe on author and
 keeps the publish tier locked down. This chapter covers the model; the
-[Security](../infrastructure/security.mdx) and [ACLs & Permissions](../infrastructure/acl-permissions.md)
+[Security](../infrastructure/security.md) and [ACLs & Permissions](../infrastructure/acl-permissions.md)
 references go deeper.
 
 ## Users and groups

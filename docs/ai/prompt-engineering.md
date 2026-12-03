@@ -8,6 +8,7 @@ keywords:
     - few-shot prompting
     - system prompt
     - prompt evaluation
+order: 2
 ---
 
 # Prompt Engineering Basics

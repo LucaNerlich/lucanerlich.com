@@ -111,7 +111,7 @@ Extend the **narrowest** base class that does the job - a read endpoint should n
 
 A form handler extends `SlingAllMethodsServlet` and **must validate input**. Untrusted request
 parameters must never flow into JCR paths, queries, or commands (see the project security rules and
-[Input Validation](../infrastructure/security.mdx)):
+[Input Validation](../infrastructure/security.md)):
 
 ```java title="core/.../servlets/ContactFormServlet.java"
 @Component(service = Servlet.class)
@@ -179,7 +179,7 @@ You learned:
 
 - [Java API Best Practices (Experience League)](https://experienceleague.adobe.com/en/docs/experience-manager-learn/foundation/development/understand-java-api-best-practices)
 - [Apache Sling Servlets & Scripts](https://sling.apache.org/documentation/the-sling-engine/servlets.html)
-- [Servlets deep dive](../backend/servlets.mdx) - registration patterns, selectors, and security on this site
+- [Servlets deep dive](../backend/servlets.md) - registration patterns, selectors, and security on this site
 
 Next up: [Templates & Policies](./09-templates-and-policies.md) - editable templates, template types,
 component policies, and the Style System.

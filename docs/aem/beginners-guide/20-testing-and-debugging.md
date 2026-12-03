@@ -18,7 +18,7 @@ sidebar_position: 20
 Shipping confidently means testing your code and knowing how to investigate when something breaks.
 AEM projects test Java (Sling Models, services, servlets) with JUnit, and verify behaviour with
 integration and UI tests. This chapter covers both testing and the day-to-day debugging toolkit. For
-the project-level setup, see the [Testing](../infrastructure/testing.mdx) reference.
+the project-level setup, see the [Testing](../infrastructure/testing.md) reference.
 
 ## The testing pyramid in AEM
 

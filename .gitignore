@@ -140,3 +140,8 @@ fabric.properties
 .vale-styles/*
 !.vale-styles/config
 !.vale-styles/config/**
+
+# docs-renderer / Vite
+dist
+dist-ssr
+*.local

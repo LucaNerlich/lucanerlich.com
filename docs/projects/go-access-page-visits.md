@@ -9,6 +9,7 @@ keywords:
   - page visit tracking
   - nginx access log
 sidebar_position: 2
+order: 6
 ---
 
 # GoAccess - Easy Page Statistics Dashboard

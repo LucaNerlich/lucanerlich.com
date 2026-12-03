@@ -8,6 +8,7 @@ keywords:
     - benchmark contamination
     - model routing
     - ai evaluation
+order: 18
 ---
 
 # Choosing a Model & Reading Benchmarks

@@ -248,18 +248,18 @@ optional previous/next buttons that call `scrollBy`, but make sure trackpad / to
 - `scroll-snap-type` / `scroll-snap-align` / `scroll-padding`
 - Accessible labelling of the scroller region
 - Progressive enhancement for controls
-- Optional: fade slides with [scroll-driven animations](../scroll-driven-animations.mdx)
+- Optional: fade slides with [scroll-driven animations](../scroll-driven-animations.md)
 
 ### Hints
 
-- Start from the patterns in [Scroll Snap & Carousels](../scroll-snap-and-carousels.mdx)
+- Start from the patterns in [Scroll Snap & Carousels](../scroll-snap-and-carousels.md)
 - Use `grid-auto-columns: min(20rem, 85%)` so slides peek on small screens
 - Respect `prefers-reduced-motion` if you add autoplay (prefer no autoplay)
 - Test keyboard focus on links inside slides
 
 ### Chapters / guides used
 
-9 (Responsive), 7/8 (Flex/Grid), [Scroll Snap & Carousels](../scroll-snap-and-carousels.mdx)
+9 (Responsive), 7/8 (Flex/Grid), [Scroll Snap & Carousels](../scroll-snap-and-carousels.md)
 
 ---
 
@@ -282,15 +282,15 @@ positioning**, including at least one `position-try` fallback so it flips when n
 
 ### Hints
 
-- Follow [Anchor Positioning & Popover](../anchor-positioning-and-popover.mdx)
+- Follow [Anchor Positioning & Popover](../anchor-positioning-and-popover.md)
 - Keep the trigger a real `<button>`
 - Provide a static below-trigger fallback inside `@supports` or accept top-layer centred popover as degradation
 - Do not put essential instructions in a hover-only tip
 
 ### Chapters / guides used
 
-12 (Pseudo-classes), [Anchor Positioning & Popover](../anchor-positioning-and-popover.mdx),
-[Native Overlays & Dialogs](../native-overlays-and-dialogs.mdx)
+12 (Pseudo-classes), [Anchor Positioning & Popover](../anchor-positioning-and-popover.md),
+[Native Overlays & Dialogs](../native-overlays-and-dialogs.md)
 
 ---
 

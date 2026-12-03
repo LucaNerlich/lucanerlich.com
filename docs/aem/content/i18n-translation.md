@@ -613,13 +613,13 @@ content, not just placeholder text.
 
 ## See also
 
-- [HTL Templates](../htl-templates.mdx) - `@i18n` expression syntax
+- [HTL Templates](../htl-templates.md) - `@i18n` expression syntax
 - [Multi-Site Manager](./multi-site-manager-msm.md) - language copies and MSM
 - [Content Fragments](./content-fragments.md) - translating Content Fragments
 - [Experience Fragments](./experience-fragments.md) - translating Experience Fragments
 - [Tags and Taxonomies](./tags-taxonomies.md) - localising tag titles
-- [AEM as a Cloud Service](../infrastructure/cloud-service.mdx) - translation cloud configs on AEMaaCS
-- [Architecture](../architecture.mdx) - multi-language site architecture
+- [AEM as a Cloud Service](../infrastructure/cloud-service.md) - translation cloud configs on AEMaaCS
+- [Architecture](../architecture.md) - multi-language site architecture
 - [AEM i18n Development Guide (Experience League)](https://sling.apache.org/documentation/bundles/internationalization-support-i18n.html) - Sling i18n API, dictionaries, and resolvers
 - [Translation Integration Framework (Experience League)](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/administering/reusing-content/translation/integration-framework) - TIF connectors and workflows
 - [Apache Sling Internationalization Support](https://sling.apache.org/documentation/bundles/internationalization-support-i18n.html) - underlying Sling i18n spec

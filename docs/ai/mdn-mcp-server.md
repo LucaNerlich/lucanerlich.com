@@ -8,6 +8,7 @@ keywords:
     - model context protocol mdn
     - mcp server setup
     - claude code mcp
+order: 9
 ---
 
 # MDN MCP Server

@@ -22,7 +22,7 @@ now built into the language. This chapter covers the most impactful additions.
 
 You can now nest selectors inside other selectors, reducing repetition and improving readability. For production
 rules, Sass differences, and specificity guidance, see the deep dive
-[CSS Nesting](../css-nesting.mdx).
+[CSS Nesting](../css-nesting.md).
 
 ```css
 .card {
@@ -181,7 +181,7 @@ Media queries respond to the **viewport** size; container queries respond to the
 element**, so components adapt to wherever they are placed.
 
 > **Deep dive:** For the syntax (`container-type`, `@container`, query units), interactive demos, and a full
-> comparison with media queries, see [CSS Container Queries](../container-queries.mdx).
+> comparison with media queries, see [CSS Container Queries](../container-queries.md).
 
 ## Logical properties
 
@@ -215,7 +215,7 @@ Shorthand properties:
 > **Tip:** Start using logical properties in new code. They make your CSS automatically work with different text
 > directions and are the direction CSS is heading.
 
-> **Deep dive:** [Logical Properties](../logical-properties.mdx) covers `inset`, shorthands, and RTL patterns.
+> **Deep dive:** [Logical Properties](../logical-properties.md) covers `inset`, shorthands, and RTL patterns.
 
 ## accent-color
 
@@ -260,7 +260,7 @@ This mixes 80% of the primary colour with 20% black - creating a darker hover sh
 
 Mix with `transparent` to create semi-transparent versions of any colour.
 
-> **Deep dive:** [Modern CSS Color](../modern-css-color.mdx) covers `oklch`, relative colours, `light-dark()`, and
+> **Deep dive:** [Modern CSS Color](../modern-css-color.md) covers `oklch`, relative colours, `light-dark()`, and
 > mixing in perceptually uniform spaces.
 
 ## Subgrid
@@ -289,15 +289,15 @@ the child grid inherits the parent's row tracks, and content aligns perfectly.
 | Feature                                  | What it does                                     | Deep dive                                                             |
 |------------------------------------------|--------------------------------------------------|-----------------------------------------------------------------------|
 | `text-wrap: balance` / `pretty`          | Better line breaking for headings and paragraphs | -                                                                     |
-| `@layer` / `@scope`                      | Explicit cascade order and subtree scoping       | [Cascade Layers & Scope](../cascade-layers-and-scope.mdx)             |
-| View Transitions                         | Animate between DOM or page states               | [View Transitions API](../view-transitions.mdx)                       |
-| `@starting-style` / discrete transitions | Entry animations for `display` / popovers        | [Transitions & Animations](./11-transitions-and-animations.mdx)       |
-| Popover + anchor positioning             | Native overlays positioned against triggers      | [Anchor Positioning & Popover](../anchor-positioning-and-popover.mdx) |
-| `<dialog>`                               | Native modal / non-modal dialogs                 | [Native Overlays & Dialogs](../native-overlays-and-dialogs.mdx)       |
-| Scroll-driven animations                 | Drive keyframes from scroll / view progress      | [Scroll-Driven Animations](../scroll-driven-animations.mdx)           |
-| `@property`                              | Typed, animatable custom properties              | [Typed Custom Properties](../typed-custom-properties.mdx)             |
-| Scroll snap                              | CSS carousels and snap scrolling                 | [Scroll Snap & Carousels](../scroll-snap-and-carousels.mdx)           |
-| `content-visibility`                     | Skip rendering off-screen subtrees               | [content-visibility & perf](../content-visibility-and-perf.mdx)       |
+| `@layer` / `@scope`                      | Explicit cascade order and subtree scoping       | [Cascade Layers & Scope](../cascade-layers-and-scope.md)             |
+| View Transitions                         | Animate between DOM or page states               | [View Transitions API](../view-transitions.md)                       |
+| `@starting-style` / discrete transitions | Entry animations for `display` / popovers        | [Transitions & Animations](./11-transitions-and-animations.md)       |
+| Popover + anchor positioning             | Native overlays positioned against triggers      | [Anchor Positioning & Popover](../anchor-positioning-and-popover.md) |
+| `<dialog>`                               | Native modal / non-modal dialogs                 | [Native Overlays & Dialogs](../native-overlays-and-dialogs.md)       |
+| Scroll-driven animations                 | Drive keyframes from scroll / view progress      | [Scroll-Driven Animations](../scroll-driven-animations.md)           |
+| `@property`                              | Typed, animatable custom properties              | [Typed Custom Properties](../typed-custom-properties.md)             |
+| Scroll snap                              | CSS carousels and snap scrolling                 | [Scroll Snap & Carousels](../scroll-snap-and-carousels.md)           |
+| `content-visibility`                     | Skip rendering off-screen subtrees               | [content-visibility & perf](../content-visibility-and-perf.md)       |
 
 Check [caniuse.com](https://caniuse.com) or MDN before relying on a feature without a fallback.
 

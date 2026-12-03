@@ -8,6 +8,7 @@ keywords:
     - response schema
     - llm validation
     - function calling
+order: 20
 ---
 
 # Structured Outputs

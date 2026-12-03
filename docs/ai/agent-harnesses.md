@@ -3,6 +3,7 @@ title: AI Agent Harnesses
 description: The AI coding-agent harnesses I run in the terminal - opencode, pi, and herdr - what a harness is, how they differ, and how I use them day to day.
 tags: [ai, agents, cli, tooling, terminal]
 keywords: [opencode, pi coding agent, herdr, ai agent, coding agent, harness, terminal, cli]
+order: 35
 ---
 
 # AI agent harnesses

@@ -132,7 +132,7 @@ most projects the Core Components + adaptive image servlet are sufficient. See A
 
 Authors reference assets by path from component dialogs (a `pathfield` or `fileReference`), or by
 dragging an asset from the asset finder onto a drop target (see
-[Component Dialogs - drop targets](../component-dialogs.mdx#drop-target-for-assets)). The stored value
+[Component Dialogs - drop targets](../component-dialogs.md#drop-target-for-assets)). The stored value
 is the asset path (e.g. `/content/dam/mysite/hero.jpg`), which the component resolves at render time.
 
 ## Programmatic access
@@ -160,8 +160,8 @@ if (assetResource != null) {
 To create or modify assets on AEM 6.5 or AMS, use the `AssetManager` service (see Adobe's
 [Assets API](https://experienceleague.adobe.com/en/docs/experience-manager-65/content/assets/extending/mac-api-assets)).
 On AEM as a Cloud Service that path is legacy: streaming a binary through the JVM is not the
-recommended ingestion route, so use [direct binary upload](../content/asset-processing.mdx) instead.
-For one-off bulk changes, the [Groovy Console](../groovy-console.mdx) is often the fastest route.
+recommended ingestion route, so use [direct binary upload](../content/asset-processing.md) instead.
+For one-off bulk changes, the [Groovy Console](../groovy-console.md) is often the fastest route.
 
 ## Best practices
 

@@ -3,6 +3,7 @@ title: "Relations and Population"
 sidebar_position: 4
 description: "Strapi relations and population: defining relations, deep population, filtering on relations, performance optimization, and common query patterns."
 tags: [strapi, relations, population, database, queries]
+order: 3
 ---
 
 # Relations and Population
