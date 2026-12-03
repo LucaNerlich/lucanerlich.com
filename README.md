@@ -15,10 +15,15 @@ pnpm test           # Engine + redirects + splitter unit tests + demo contrast
 
 ## Docker / Coolify
 
-Multi-stage build: Node builds static `dist/`, nginx serves on **port 3000** with
-`return 301` rules from `redirects.ts` (`dist/nginx-redirects.conf`).
+**Dockerfile = app only.** Multi-stage build → Node `serve` on **port 3000**.
+
+**Nginx = Coolify.** Paste `docker/coolify-nginx.conf` into Coolify → General →
+**Custom Nginx Configuration** (static site, publish `/dist`), then redeploy.
+That file includes every `return 301` from `redirects.ts`. Details:
+`docker/README.md`.
 
 ```bash
+pnpm build                 # also regenerates docker/coolify-nginx.conf
 docker build -t lucanerlich.com .
 docker run --rm -p 3000:3000 lucanerlich.com
 ```

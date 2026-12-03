@@ -5,32 +5,53 @@
 # -------------------------
 FROM node:24-alpine@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53 AS builder
 
+# Use pnpm via corepack; the packageManager field in package.json pins the version
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME/bin:$PATH"
 RUN corepack enable
 
 WORKDIR /app
 
+# Copy dependency files first - this layer is cached until these files change.
+# .npmrc carries the supply-chain protections (7-day minimum release age,
+# exotic-subdependency block, ignored lifecycle scripts) and must be in place
+# before pnpm install so the install layer honors them.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 
+# Install all dependencies (dev + prod, needed for the build).
+# The cache mount keeps the pnpm store warm across builds.
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
+# Copy source files (separate layer: source changes don't re-install deps)
 COPY . .
 
+# Build the docs-renderer site - output is fully static HTML in dist/
 RUN pnpm build
 
 # -------------------------
-# 2) Runtime — nginx with Coolify-friendly port 3000
-# Prefer HTTP 301s from the redirects.ts inventory (dist/nginx-redirects.conf).
+# 2) Runtime — app only (Node `serve` on :3000).
+# Coolify owns nginx: paste docker/coolify-nginx.conf into
+# General → Custom Nginx Configuration (static site / publish dist).
+# Redirects are NOT handled in this image — they live in Coolify's nginx.
 # -------------------------
-FROM nginx:stable-alpine
+FROM node:24-alpine@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53
 
-COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=builder /app/dist /usr/share/nginx/html
-COPY --from=builder /app/dist/nginx-redirects.conf /etc/nginx/redirects.d/redirects.conf
+# curl: required by Coolify's container healthcheck (alpine has no curl, and
+# busybox wget does not fall back from IPv6 ::1 to IPv4). serve: static host,
+# installed with --ignore-scripts so the runtime install honors the same
+# lifecycle-script guard as the builder (.npmrc ignore-scripts).
+# app: unprivileged runtime user (no root in the runtime container).
+RUN apk add --no-cache curl && npm install -g serve@14.2.6 --ignore-scripts \
+    && addgroup -S app && adduser -S app -G app
 
-# Coolify historically healthchecks :3000 with curl; keep that contract.
+WORKDIR /app
+COPY --chown=app:app --from=builder /app/dist ./dist
+COPY --chown=app:app serve.json ./dist/serve.json
+
+ENV NODE_ENV=production
+
 EXPOSE 3000
 
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget -qO- http://127.0.0.1:3000/ >/dev/null || exit 1
+USER app
+
+CMD ["serve", "dist", "-l", "tcp://0.0.0.0:3000"]

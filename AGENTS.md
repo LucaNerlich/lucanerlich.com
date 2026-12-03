@@ -15,8 +15,9 @@ use `{{demo:Name}}` islands (closed registry in `src/demos/`).
 - **Node version:** ^24
 - **TypeScript:** ~7 (`tsc -b` is part of `pnpm build`)
 - **Search:** build-time `search-index.json` + Fuse.js (no Algolia)
-- **Deployment:** Docker multi-stage build → nginx on **port 3000** (Coolify),
-  with `return 301` from `redirects.ts`
+- **Deployment:** Docker multi-stage build → Node `serve` on **port 3000**
+  (app image). Coolify nginx gets `docker/coolify-nginx.conf` (paste into
+  Custom Nginx Configuration) for `return 301` from `redirects.ts`
 
 ## Build / Dev / Serve Commands
 
@@ -106,7 +107,7 @@ vite.config.ts           # Vite + docsPlugin
 redirects.ts             # Redirect inventory → dist/nginx-redirects.conf
 plugins/                 # docs-renderer build plugins (docs, redirects, routes, demos)
 scripts/prerender.mjs    # Static HTML prerender
-docker/nginx.conf        # nginx :3000 + redirects.d include
+docker/coolify-nginx.conf  # Paste into Coolify Custom Nginx (301s + static)
 docs/                    # Markdown content (one top-level dir per category)
 src/                     # React app shell, demos registry, apps (splitter)
 public/                  # Static assets (favicon, images, llms.txt, …)
