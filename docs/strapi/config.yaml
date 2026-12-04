@@ -1,3 +1,5 @@
 title: Strapi
 description: "Practical guides for common Strapi CMS challenges: custom controllers, middleware, lifecycle hooks, authentication, relations, admin customization, and deployment."
 order: 4
+# Strapi purple; lighter brand shade keeps it readable in dark mode.
+color: "light-dark(#4945ff, #8e75ff)"
