@@ -874,6 +874,7 @@
 
   .search-overlay {
     padding-top: 8vh;
+    padding-inline: 12px;
   }
 
   .search-palette-footer {
