@@ -11,6 +11,7 @@ keywords:
     - how to add css to html
     - css first steps
 sidebar_position: 1
+order: 1
 ---
 
 # Introduction & First Styles

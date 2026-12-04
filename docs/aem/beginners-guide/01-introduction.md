@@ -11,6 +11,7 @@ keywords:
     - aem maven archetype
     - aem project structure
 sidebar_position: 1
+order: 1
 ---
 
 # Introduction & Setup

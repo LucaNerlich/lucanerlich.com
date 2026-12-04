@@ -11,6 +11,7 @@ keywords:
   - build and push action
   - docker deploy pipeline
 sidebar_position: 11
+order: 11
 ---
 
 # Docker in CI/CD

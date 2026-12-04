@@ -11,6 +11,7 @@ keywords:
   - dynamic import
   - Node.js ESM
 sidebar_position: 17
+order: 17
 ---
 
 # ES Modules

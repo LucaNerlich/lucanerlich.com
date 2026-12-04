@@ -14,6 +14,7 @@ keywords:
   - upstream
   - origin
 sidebar_position: 6
+order: 6
 ---
 
 # Remote Repositories

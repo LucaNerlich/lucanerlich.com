@@ -11,6 +11,7 @@ keywords:
   - closures
   - callbacks
 sidebar_position: 4
+order: 4
 ---
 
 # Functions

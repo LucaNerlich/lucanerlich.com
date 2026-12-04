@@ -13,6 +13,7 @@ keywords:
   - conventional commits
   - commit messages
 sidebar_position: 2
+order: 2
 ---
 
 # Basic Workflow

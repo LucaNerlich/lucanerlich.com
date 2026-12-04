@@ -11,6 +11,7 @@ keywords:
   - php namespaces
   - php autoloading
 sidebar_position: 9
+order: 9
 ---
 
 # OOP Advanced

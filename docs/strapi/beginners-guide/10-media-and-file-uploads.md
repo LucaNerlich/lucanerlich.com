@@ -11,6 +11,7 @@ keywords:
   - strapi cloudinary
   - strapi image optimization
 sidebar_position: 10
+order: 10
 ---
 
 # Media & File Uploads

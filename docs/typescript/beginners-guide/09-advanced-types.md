@@ -12,6 +12,7 @@ keywords:
   - recursive types
   - advanced typescript
 sidebar_position: 9
+order: 9
 ---
 
 # Advanced Types

@@ -11,6 +11,7 @@ keywords:
     - aem granite workflow
     - aem sling jobs
 sidebar_position: 17
+order: 17
 ---
 
 # Workflows

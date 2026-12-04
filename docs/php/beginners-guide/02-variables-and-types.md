@@ -11,6 +11,7 @@ keywords:
   - php constants
   - php type juggling
 sidebar_position: 2
+order: 2
 ---
 
 # Variables & Data Types

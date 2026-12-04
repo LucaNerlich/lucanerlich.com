@@ -11,6 +11,7 @@ keywords:
   - php type hints
   - php arrow functions
 sidebar_position: 5
+order: 5
 ---
 
 # Functions

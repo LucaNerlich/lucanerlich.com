@@ -11,6 +11,7 @@ keywords:
   - strapi access control
   - strapi request lifecycle
 sidebar_position: 8
+order: 8
 ---
 
 # Routes, Policies & Middleware

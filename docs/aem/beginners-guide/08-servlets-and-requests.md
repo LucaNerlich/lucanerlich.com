@@ -11,6 +11,7 @@ keywords:
     - aem json endpoint
     - sling selectors
 sidebar_position: 8
+order: 8
 ---
 
 # Servlets & Request Handling

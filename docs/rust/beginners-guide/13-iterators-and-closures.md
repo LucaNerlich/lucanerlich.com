@@ -12,6 +12,7 @@ keywords:
   - rust Fn trait
   - rust into_iter
 sidebar_position: 13
+order: 13
 ---
 
 # Iterators & Closures

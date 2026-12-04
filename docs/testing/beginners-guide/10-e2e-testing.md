@@ -12,6 +12,7 @@ keywords:
   - playwright selectors
   - playwright traces
 sidebar_position: 10
+order: 10
 ---
 
 # End-to-End Testing with Playwright

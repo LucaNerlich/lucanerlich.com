@@ -12,6 +12,7 @@ keywords:
   - rust cargo test
   - rust assert
 sidebar_position: 15
+order: 15
 ---
 
 # Testing

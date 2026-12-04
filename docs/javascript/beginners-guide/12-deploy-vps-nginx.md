@@ -11,6 +11,7 @@ keywords:
   - lets encrypt
   - ssh setup
 sidebar_position: 12
+order: 12
 ---
 
 # Deploying to a VPS with Nginx

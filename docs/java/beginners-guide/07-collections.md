@@ -11,6 +11,7 @@ keywords:
   - java generics
   - immutable collections
 sidebar_position: 7
+order: 7
 ---
 
 # Collections

@@ -11,6 +11,7 @@ keywords:
   - php file uploads
   - php file security
 sidebar_position: 11
+order: 11
 ---
 
 # Working with Files

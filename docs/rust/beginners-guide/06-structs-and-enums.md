@@ -12,6 +12,7 @@ keywords:
   - rust Option
   - rust Result
 sidebar_position: 6
+order: 6
 ---
 
 # Structs & Enums

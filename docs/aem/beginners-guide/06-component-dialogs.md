@@ -11,6 +11,7 @@ keywords:
   - aem coral ui
   - aem multifield
 sidebar_position: 6
+order: 6
 ---
 
 # Component Dialogs

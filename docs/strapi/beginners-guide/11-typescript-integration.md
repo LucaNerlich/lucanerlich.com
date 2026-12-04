@@ -11,6 +11,7 @@ keywords:
   - strapi typed services
   - strapi ts
 sidebar_position: 11
+order: 11
 ---
 
 # TypeScript Integration

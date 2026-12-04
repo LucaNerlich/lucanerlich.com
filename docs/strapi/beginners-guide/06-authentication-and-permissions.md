@@ -11,6 +11,7 @@ keywords:
   - strapi api tokens
   - strapi user registration
 sidebar_position: 6
+order: 6
 ---
 
 # Authentication & Permissions

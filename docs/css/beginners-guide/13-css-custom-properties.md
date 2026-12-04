@@ -11,6 +11,7 @@ keywords:
     - css theming
     - css var function
 sidebar_position: 13
+order: 13
 ---
 
 # CSS Custom Properties

@@ -12,6 +12,7 @@ keywords:
   - keyof typeof
   - default type parameters
 sidebar_position: 6
+order: 6
 ---
 
 # Generics

@@ -12,6 +12,7 @@ keywords:
   - ts-node tsx
   - typescript eslint
 sidebar_position: 11
+order: 11
 ---
 
 # tsconfig & Tooling

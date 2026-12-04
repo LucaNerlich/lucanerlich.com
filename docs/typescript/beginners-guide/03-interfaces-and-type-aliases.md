@@ -12,6 +12,7 @@ keywords:
   - intersection types
   - structural typing
 sidebar_position: 3
+order: 3
 ---
 
 # Interfaces & Type Aliases

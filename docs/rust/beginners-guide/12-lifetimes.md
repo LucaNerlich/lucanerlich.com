@@ -11,6 +11,7 @@ keywords:
   - rust static lifetime
   - rust borrow checker
 sidebar_position: 12
+order: 12
 ---
 
 # Lifetimes

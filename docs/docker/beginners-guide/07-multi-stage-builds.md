@@ -12,6 +12,7 @@ keywords:
   - runtime stage
   - image size
 sidebar_position: 7
+order: 7
 ---
 
 # Multi-Stage Builds

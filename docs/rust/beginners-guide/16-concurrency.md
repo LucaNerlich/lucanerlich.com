@@ -12,6 +12,7 @@ keywords:
   - rust channels
   - rust Send Sync
 sidebar_position: 16
+order: 16
 ---
 
 # Concurrency

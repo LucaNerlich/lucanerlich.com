@@ -11,6 +11,7 @@ keywords:
     - css before after
     - css pseudo-element
 sidebar_position: 12
+order: 12
 ---
 
 # Pseudo-classes & Pseudo-elements

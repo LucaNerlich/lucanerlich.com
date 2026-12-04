@@ -12,6 +12,7 @@ keywords:
   - typescript tuple
   - any unknown never
 sidebar_position: 2
+order: 2
 ---
 
 # Basic Types

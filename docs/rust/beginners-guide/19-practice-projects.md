@@ -11,6 +11,7 @@ keywords:
   - rust beginner projects
   - rust portfolio
 sidebar_position: 19
+order: 19
 ---
 
 # Practice Projects

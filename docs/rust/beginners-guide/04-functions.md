@@ -11,6 +11,7 @@ keywords:
   - rust fn
   - rust documentation comments
 sidebar_position: 4
+order: 4
 ---
 
 # Functions

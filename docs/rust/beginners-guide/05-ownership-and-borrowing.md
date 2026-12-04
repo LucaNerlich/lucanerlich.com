@@ -13,6 +13,7 @@ keywords:
   - rust slices
   - rust memory safety
 sidebar_position: 5
+order: 5
 ---
 
 # Ownership & Borrowing

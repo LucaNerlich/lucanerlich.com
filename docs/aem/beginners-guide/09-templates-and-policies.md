@@ -11,6 +11,7 @@ keywords:
   - aem template types
   - aem allowed components
 sidebar_position: 9
+order: 9
 ---
 
 # Templates & Policies

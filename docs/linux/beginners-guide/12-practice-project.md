@@ -11,6 +11,7 @@ keywords:
   - deploy node.js linux
   - server hardening
 sidebar_position: 12
+order: 12
 ---
 
 # Practice Project - Deploy a Node.js App

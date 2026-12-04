@@ -11,6 +11,7 @@ keywords:
   - linux file management
   - locate which whereis
 sidebar_position: 3
+order: 3
 ---
 
 # File Management

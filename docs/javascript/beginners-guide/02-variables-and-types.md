@@ -11,6 +11,7 @@ keywords:
   - type coercion
   - template literals
 sidebar_position: 2
+order: 2
 ---
 
 # Variables, Types & Operators

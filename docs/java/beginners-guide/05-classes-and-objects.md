@@ -11,6 +11,7 @@ keywords:
   - encapsulation
   - java records
 sidebar_position: 5
+order: 5
 ---
 
 # Classes & Objects

@@ -11,6 +11,7 @@ keywords:
   - full coverage project
   - testing practice exercise
 sidebar_position: 12
+order: 12
 ---
 
 # Practice Project: TypeScript Utility Library

@@ -12,6 +12,7 @@ keywords:
   - rust thiserror
   - rust custom errors
 sidebar_position: 9
+order: 9
 ---
 
 # Error Handling

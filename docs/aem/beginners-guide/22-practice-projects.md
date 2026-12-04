@@ -11,6 +11,7 @@ keywords:
     - aem tutorial projects
     - aem beginner projects
 sidebar_position: 22
+order: 22
 ---
 
 # Practice Projects

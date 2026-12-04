@@ -11,6 +11,7 @@ keywords:
   - bash vs zsh
   - ssh connect
 sidebar_position: 1
+order: 1
 ---
 
 # Introduction to Linux

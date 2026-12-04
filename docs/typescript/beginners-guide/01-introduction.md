@@ -12,6 +12,7 @@ keywords:
   - tsc compiler
   - typescript beginner
 sidebar_position: 1
+order: 1
 ---
 
 # Introduction & Environment Setup

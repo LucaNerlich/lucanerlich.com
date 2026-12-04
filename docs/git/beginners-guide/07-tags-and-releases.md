@@ -13,6 +13,7 @@ keywords:
   - semver
   - git push tags
 sidebar_position: 7
+order: 7
 ---
 
 # Tags and Releases

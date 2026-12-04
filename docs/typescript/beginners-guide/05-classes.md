@@ -12,6 +12,7 @@ keywords:
   - typescript inheritance
   - implements interface
 sidebar_position: 5
+order: 5
 ---
 
 # Classes

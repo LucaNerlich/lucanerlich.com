@@ -12,6 +12,7 @@ keywords:
   - rust Display
   - rust Debug
 sidebar_position: 11
+order: 11
 ---
 
 # Traits & Generics

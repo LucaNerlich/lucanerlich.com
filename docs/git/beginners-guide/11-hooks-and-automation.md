@@ -13,6 +13,7 @@ keywords:
   - lefthook
   - lint-staged
 sidebar_position: 11
+order: 11
 ---
 
 # Hooks and Automation

@@ -11,6 +11,7 @@ keywords:
   - class inheritance
   - instanceof
 sidebar_position: 16
+order: 16
 ---
 
 # Classes & Prototypes

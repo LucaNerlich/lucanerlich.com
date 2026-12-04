@@ -11,6 +11,7 @@ keywords:
   - for while loop bash
   - bash shebang exit code
 sidebar_position: 7
+order: 7
 ---
 
 # Shell Scripting Basics

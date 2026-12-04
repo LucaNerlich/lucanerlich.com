@@ -11,6 +11,7 @@ keywords:
   - php string concatenation
   - php operator precedence
 sidebar_position: 3
+order: 3
 ---
 
 # Operators & Expressions

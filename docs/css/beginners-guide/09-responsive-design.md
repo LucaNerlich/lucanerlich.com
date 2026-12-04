@@ -11,6 +11,7 @@ keywords:
     - css breakpoints
     - responsive images css
 sidebar_position: 9
+order: 9
 ---
 
 # Responsive Design

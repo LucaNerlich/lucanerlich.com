@@ -11,6 +11,7 @@ keywords:
   - node.js install
   - browser console
 sidebar_position: 1
+order: 1
 ---
 
 # Introduction & Environment Setup

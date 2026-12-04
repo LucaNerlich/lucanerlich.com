@@ -11,6 +11,7 @@ keywords:
   - strapi project structure
   - strapi admin panel
 sidebar_position: 1
+order: 1
 ---
 
 # Introduction & Setup

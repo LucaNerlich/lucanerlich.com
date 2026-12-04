@@ -11,6 +11,7 @@ keywords:
   - strapi jest
   - strapi test database
 sidebar_position: 13
+order: 13
 ---
 
 # Testing Strapi Applications

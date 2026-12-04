@@ -12,6 +12,7 @@ keywords:
   - docker resource limits
   - container restart policy
 sidebar_position: 12
+order: 12
 ---
 
 # Production Best Practices

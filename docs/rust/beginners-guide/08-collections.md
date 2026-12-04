@@ -12,6 +12,7 @@ keywords:
   - rust vector
   - rust dynamic array
 sidebar_position: 8
+order: 8
 ---
 
 # Collections

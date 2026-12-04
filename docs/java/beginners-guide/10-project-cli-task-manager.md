@@ -11,6 +11,7 @@ keywords:
   - command line application
   - java project
 sidebar_position: 10
+order: 10
 ---
 
 # Project: CLI Task Manager

@@ -12,6 +12,7 @@ keywords:
   - rest parameters
   - arrow functions typescript
 sidebar_position: 4
+order: 4
 ---
 
 # Functions

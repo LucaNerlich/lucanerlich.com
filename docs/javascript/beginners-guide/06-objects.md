@@ -11,6 +11,7 @@ keywords:
   - object methods
   - this keyword
 sidebar_position: 6
+order: 6
 ---
 
 # Objects

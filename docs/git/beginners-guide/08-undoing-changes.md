@@ -13,6 +13,7 @@ keywords:
   - undo git commit
   - amend commit
 sidebar_position: 8
+order: 8
 ---
 
 # Undoing Changes

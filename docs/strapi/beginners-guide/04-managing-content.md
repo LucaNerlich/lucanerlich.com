@@ -11,6 +11,7 @@ keywords:
   - strapi media library
   - strapi bulk operations
 sidebar_position: 4
+order: 4
 ---
 
 # Managing Content

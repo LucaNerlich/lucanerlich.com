@@ -11,6 +11,7 @@ keywords:
   - aem web console
   - aem osgi configuration
 sidebar_position: 3
+order: 3
 ---
 
 # OSGi Fundamentals

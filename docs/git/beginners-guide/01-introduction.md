@@ -13,6 +13,7 @@ keywords:
   - git init
   - gitignore
 sidebar_position: 1
+order: 1
 ---
 
 # Introduction to Git

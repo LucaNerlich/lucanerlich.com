@@ -12,6 +12,7 @@ keywords:
   - coverage thresholds
   - line coverage branch coverage
 sidebar_position: 11
+order: 11
 ---
 
 # Test Coverage

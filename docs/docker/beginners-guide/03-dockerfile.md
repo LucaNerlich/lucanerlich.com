@@ -12,6 +12,7 @@ keywords:
   - dockerignore
   - docker tag
 sidebar_position: 3
+order: 3
 ---
 
 # Writing a Dockerfile

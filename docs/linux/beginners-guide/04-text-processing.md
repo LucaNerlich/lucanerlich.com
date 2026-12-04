@@ -11,6 +11,7 @@ keywords:
   - sort uniq wc cut
   - shell text processing
 sidebar_position: 4
+order: 4
 ---
 
 # Text Processing

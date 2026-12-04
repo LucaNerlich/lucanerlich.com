@@ -13,6 +13,7 @@ keywords:
   - stash pop
   - binary search git
 sidebar_position: 9
+order: 9
 ---
 
 # Advanced Commands

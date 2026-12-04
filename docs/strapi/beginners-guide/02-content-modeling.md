@@ -12,6 +12,7 @@ keywords:
   - strapi single type
   - strapi collection type
 sidebar_position: 2
+order: 2
 ---
 
 # Content Modeling

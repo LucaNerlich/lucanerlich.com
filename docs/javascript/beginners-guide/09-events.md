@@ -11,6 +11,7 @@ keywords:
   - form handling
   - click events
 sidebar_position: 9
+order: 9
 ---
 
 # Events & Interactivity
