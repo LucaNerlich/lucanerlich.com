@@ -40,8 +40,29 @@ export function ancestorFolderIds(nodes: NavNode[], route: string): string[] {
   return result
 }
 
-/** Folders start collapsed except ancestors of the current route. */
+/** Folder ids marked `expanded: true` in their config.yaml. */
+export function defaultExpandedFolderIds(nodes: NavNode[]): string[] {
+  const ids: string[] = []
+  for (const node of nodes) {
+    if (node.type === 'folder') {
+      if (node.expanded) ids.push(node.id)
+      ids.push(...defaultExpandedFolderIds(node.children))
+    }
+  }
+  return ids
+}
+
+/**
+ * Folders start collapsed except:
+ * - ancestors of the current route (so the active page is visible)
+ * - folders with `expanded: true` in config.yaml
+ *
+ * Pass an empty route for shared SSI chrome (no active page).
+ */
 export function initialCollapsedFolders(nodes: NavNode[], route: string): Set<string> {
-  const open = new Set(ancestorFolderIds(nodes, route))
+  const open = new Set([
+    ...ancestorFolderIds(nodes, route),
+    ...defaultExpandedFolderIds(nodes),
+  ])
   return new Set(allFolderIds(nodes).filter((id) => !open.has(id)))
 }

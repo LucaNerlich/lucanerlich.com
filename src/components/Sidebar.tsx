@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { NavNode } from '../lib/content'
-import { ancestorFolderIds } from '../lib/nav'
+import { ancestorFolderIds, initialCollapsedFolders } from '../lib/nav'
 import { ChevronIcon, CloseIcon } from './Icons'
 
 const STORAGE_KEY = 'docs-collapsed-folders'
@@ -13,23 +13,25 @@ interface SidebarProps {
 }
 
 /**
- * Shared SSI chrome ships the full nav tree once (all folders expanded, no
- * active route). First paint / hydrate must match that markup; personalization
- * (active link + collapsed folders) runs after mount.
+ * Shared SSI chrome ships the full nav tree once (folders collapsed by default,
+ * except config `expanded: true`; no active route). First paint / hydrate must
+ * match that markup; personalization (active link + collapse prefs) runs after mount.
  */
 export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarProps) {
   const [personalized, setPersonalized] = useState(false)
-  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set())
+  const [collapsed, setCollapsed] = useState<Set<string>>(() =>
+    initialCollapsedFolders(nav, ''),
+  )
 
   useEffect(() => {
-    // Shared SSI chrome ships every folder expanded. Keep that default so
-    // hydrate does not collapse the tree; only apply the user's stored prefs.
-    const next = new Set<string>()
+    let next = initialCollapsedFolders(nav, currentRoute)
     try {
       const raw = localStorage.getItem(STORAGE_KEY)
       if (raw) {
         const parsed: unknown = JSON.parse(raw)
         if (Array.isArray(parsed)) {
+          // Prefer the user's stored collapse set when present.
+          next = new Set()
           for (const id of parsed) {
             if (typeof id === 'string') next.add(id)
           }
