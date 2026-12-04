@@ -35,11 +35,19 @@ import {
   type FlatRedirect,
 } from './redirects.ts'
 import { normalizeRoute, routeFromFilePath } from './routes.ts'
+import {
+  parseCssValue,
+  parseThemeConfig,
+  renderThemeCss,
+  type ThemeConfig,
+} from './theme.ts'
 
 type DocsLogger = Pick<Logger, 'warn'>
 
 const VIRTUAL_ID = 'virtual:docs'
 const RESOLVED_ID = '\0virtual:docs'
+const THEME_VIRTUAL_ID = 'virtual:docs-theme.css'
+const THEME_RESOLVED_ID = '\0virtual:docs-theme.css'
 
 /** Cap per-section search body; Fuse only needs a short window for snippets. */
 export const SEARCH_TEXT_MAX = 600
@@ -57,6 +65,10 @@ interface FolderConfig {
   hidden?: boolean
   /** Sidebar starts expanded for this folder (default: collapsed). */
   expanded?: boolean
+  /** Sidebar folder title color (CSS color). */
+  color?: string
+  /** Root config only: CSS color token overrides. */
+  theme?: ThemeConfig
 }
 
 interface Frontmatter extends FolderConfig {
@@ -99,6 +111,7 @@ interface BuiltDocs {
   pageMap: Record<string, DocsPage>
   search: SearchItem[]
   redirects: FlatRedirect[]
+  theme?: ThemeConfig
 }
 
 type InternalFolder = {
@@ -107,6 +120,7 @@ type InternalFolder = {
   title: string
   order: number
   expanded: boolean
+  color?: string
   children: InternalNavNode[]
 }
 
@@ -138,10 +152,15 @@ export function docsPlugin(options: DocsPluginOptions = {}): Plugin {
 
     resolveId(id) {
       if (id === VIRTUAL_ID) return RESOLVED_ID
+      if (id === THEME_VIRTUAL_ID) return THEME_RESOLVED_ID
       return null
     },
 
     async load(id) {
+      if (id === THEME_RESOLVED_ID) {
+        const model = await getModel()
+        return renderThemeCss(model.theme)
+      }
       if (id !== RESOLVED_ID) return null
       const model = await getModel()
       return serializeModel(model, includePageHtml)
@@ -156,8 +175,10 @@ export function docsPlugin(options: DocsPluginOptions = {}): Plugin {
         modelPromise = null
         clearTimeout(reloadTimer)
         reloadTimer = setTimeout(() => {
-          const mod = server.moduleGraph.getModuleById(RESOLVED_ID)
-          if (mod) server.moduleGraph.invalidateModule(mod)
+          for (const id of [RESOLVED_ID, THEME_RESOLVED_ID]) {
+            const mod = server.moduleGraph.getModuleById(id)
+            if (mod) server.moduleGraph.invalidateModule(mod)
+          }
           server.ws.send({ type: 'full-reload' })
         }, 50)
       }
@@ -247,6 +268,7 @@ async function buildDocs(
     title: rootConfig.title ?? options.siteTitle ?? 'Documentation',
     description: rootConfig.description ?? '',
   }
+  const theme = rootConfig.theme
 
   const rawPages: RawPage[] = []
   for (const absPath of files.sort()) {
@@ -335,7 +357,7 @@ async function buildDocs(
     canonicalRoutes,
   })
 
-  return { site, nav, pageMap, search, redirects }
+  return { site, nav, pageMap, search, redirects, theme }
 }
 
 interface ScanResult {
@@ -390,6 +412,16 @@ async function readFolderConfig(
     }
 
     const source = toPosix(path.join(relDir, name))
+    if (relDir !== '' && data.theme !== undefined) {
+      logger.warn(
+        `[docs] ${source}: "theme" is only read from the root docs/config.yaml; ignoring`,
+      )
+    }
+    if (relDir === '' && data.color !== undefined) {
+      logger.warn(
+        `[docs] ${source}: "color" applies to sidebar folder titles; the root folder is not shown in the sidebar; ignoring`,
+      )
+    }
     return {
       title: stringValue(data.title, 'title', source, logger),
       description: stringValue(data.description, 'description', source, logger),
@@ -397,6 +429,11 @@ async function readFolderConfig(
       draft: booleanValue(data.draft, 'draft', source, logger),
       hidden: booleanValue(data.hidden, 'hidden', source, logger),
       expanded: booleanValue(data.expanded, 'expanded', source, logger),
+      color:
+        relDir === '' || data.color === undefined || data.color === null
+          ? undefined
+          : parseCssValue(data.color, 'color', source),
+      theme: relDir === '' ? parseThemeConfig(data.theme, source) : undefined,
     }
   }
 
@@ -718,6 +755,7 @@ function buildNavigation(
           title: config?.title ?? humanize(segment),
           order: config?.order ?? 1000,
           expanded: config?.expanded === true,
+          color: config?.color,
           children: [],
         }
         folderNodes.set(key, node)
@@ -765,6 +803,7 @@ function buildNavigation(
         id: `folder:${child.segments.join('/')}`,
         title: child.title,
         ...(child.expanded ? { expanded: true } : {}),
+        ...(child.color ? { color: child.color } : {}),
         children: nested,
       }
       return [folder]

@@ -93,8 +93,10 @@ Styles: Microsoft, write-good, Vale built-ins. Applied to `*.md`.
 - **Diagrams:** Mermaid fenced blocks (` ```mermaid `); Pele renders SVG at build time
 - **Links:** prefer relative `.md` paths or absolute site paths with trailing slash
 - **Em dashes:** Use `--` (double hyphen), not the Unicode em dash character
-- **Categories:** `config.yaml` per folder (`title` / `description` / `order`);
-  category index pages are `index.md` (often with `slug`)
+- **Categories:** `config.yaml` per folder (`title` / `description` / `order` /
+  `expanded` / `hidden` / `draft` / `color`); the root `docs/config.yaml` also
+  accepts a `theme` block with `light` / `dark` CSS color token overrides (see
+  `plugins/theme.ts`); category index pages are `index.md` (often with `slug`)
 - **Sidebar ordering:** `order` in frontmatter / `config.yaml`. Historical
   `sidebar-order.ts` remains as a reference for regenerating orders.
 - **Trailing slashes:** All public routes use trailing slashes. `slug` frontmatter

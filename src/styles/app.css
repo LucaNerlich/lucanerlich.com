@@ -273,6 +273,7 @@
 }
 
 .nav-folder {
+  color: var(--nav-folder-color, var(--text));
   font-weight: 600;
 }
 

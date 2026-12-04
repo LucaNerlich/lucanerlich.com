@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { CSSProperties } from 'react'
 import type { NavNode } from '../lib/content'
 import { ancestorFolderIds, initialCollapsedFolders } from '../lib/nav'
 import { ChevronIcon, CloseIcon } from './Icons'
@@ -152,6 +153,11 @@ function NavNodeView({
         type="button"
         className={`nav-folder${active ? ' is-active' : ''}`}
         aria-expanded={expanded}
+        style={
+          node.color
+            ? ({ '--nav-folder-color': node.color } as CSSProperties)
+            : undefined
+        }
         onClick={() => onToggle(node.id)}
       >
         <ChevronIcon className={`nav-chevron${expanded ? ' is-expanded' : ''}`} />

@@ -5,6 +5,8 @@ import './styles/app.css'
 import './styles/markdown.css'
 import './css/ifm-bridge.css'
 import './css/custom.css'
+// Generated from `theme:` in docs/config.yaml; keep last so overrides win.
+import 'virtual:docs-theme.css'
 import { initUmami } from './umami.ts'
 import App from './App.tsx'
 
