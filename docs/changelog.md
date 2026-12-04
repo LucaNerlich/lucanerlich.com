@@ -9,6 +9,26 @@ hidden: true
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.0] - 2026-12-04
+
+### Breaking
+- Replaced Docusaurus with the vendored docs-renderer pipeline (Vite islands, SSI shared chrome, nginx static serve on Coolify)
+- Dropped Algolia DocSearch for build-time Fuse search
+- Converted MDX docs and interactive demos to Markdown with `{{demo:…}}` islands
+- Removed the legacy blog, Vale AEM vocabulary, and obsolete Docusaurus plugin/script checks
+- Coolify deploy now uses custom nginx with SSI and redirects assembled from `redirects.ts`
+
+### Added
+- Umami SPA analytics with privacy page and site footer
+- Collapsed-by-default sidebar folders, thin prerender shell, and search overlay polish from docs-renderer
+
+### Fixed
+- Splitter primary button and container-query demo caption meet AA contrast (#1021)
+- Vite serve keeps page HTML in `virtual:docs` so local `pnpm start` is not an empty shell
+
+### Changed
+- Dependency and CI action bumps (pnpm/action-setup, pullfrog, and related upgrades on the 1.35 line)
+
 ## [1.35.0] - 2026-11-27
 
 ### Added
