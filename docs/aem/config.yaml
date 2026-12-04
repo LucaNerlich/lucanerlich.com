@@ -1,5 +1,5 @@
 title: AEM
 description: Notes and how-tos for Adobe Experience Manager development and operations.
-order: 3
+order: 1
 # Adobe red; Spectrum red-1000 keeps it readable in dark mode.
 color: "light-dark(#eb1000, #ff6756)"

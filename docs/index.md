@@ -1,5 +1,5 @@
 ---
-sidebar_position: 1
+order: 3
 slug: /
 title: Home
 description: "Technical documentation and guides for AEM, Java, JavaScript, Strapi, and software design patterns."
