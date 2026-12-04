@@ -267,11 +267,15 @@
   padding-left: 29px;
 }
 
-.nav-link:hover,
+.nav-link:hover {
+  background: var(--bg-muted);
+  color: var(--text-strong);
+}
+
 .nav-folder:hover,
 .nav-folder-row:hover {
   background: var(--bg-muted);
-  color: var(--text-strong);
+  color: var(--nav-folder-color, var(--text-strong));
 }
 
 .nav-folder,
@@ -286,7 +290,7 @@
 
 .nav-folder.is-active,
 .nav-folder-row.is-active {
-  color: var(--text-strong);
+  color: var(--nav-folder-color, var(--text-strong));
 }
 
 .nav-folder-link {
