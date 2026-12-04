@@ -9,6 +9,7 @@ keywords:
     - architect as orchestrator
     - deep modules
     - vertical slices
+order: 16
 ---
 
 # AI-Assisted Software Development

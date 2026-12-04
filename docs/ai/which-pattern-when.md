@@ -7,6 +7,7 @@ keywords:
     - rag vs agent vs fine-tuning
     - when to use ai
     - llm pattern selection
+order: 29
 ---
 
 # Which Pattern When?

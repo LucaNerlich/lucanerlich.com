@@ -12,6 +12,7 @@ keywords:
   - autoplay
   - alt empty
 sidebar_position: 7
+order: 7
 ---
 
 # Images and media
@@ -77,4 +78,4 @@ Avoid **autoplay** with sound. Provide **captions** for speech and a **transcrip
 ## Related
 
 - [Web Performance - Images](../web-performance.md) - responsive image patterns with `srcset` and `sizes`.
-- [Semantic HTML](../semantic-html.mdx) - `<figure>`, `<figcaption>`, `<picture>`, and media element references.
+- [Semantic HTML](../semantic-html.md) - `<figure>`, `<figcaption>`, `<picture>`, and media element references.

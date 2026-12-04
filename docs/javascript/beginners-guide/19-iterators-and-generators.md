@@ -491,11 +491,11 @@ because it waits for all promises in parallel instead of one after another.
 
 This is the last chapter of the beginners guide. To keep going, pick a topic from the standalone guides:
 
-- [Async/Await](../async-await-guide.mdx) - the event loop, running work in parallel, cancellation, and concurrency
+- [Async/Await](../async-await-guide.md) - the event loop, running work in parallel, cancellation, and concurrency
   limits.
 - [Error Handling](../javascript-error-handling.md) - error wrapping, retries, and global error handlers.
 - [Dates and Time](../javascript-dates-and-time.md) - time zones, DST pitfalls, and the Temporal API.
 - [Performance Basics](../javascript-performance-basics.md) - measuring and optimizing JavaScript.
 - [TypeScript Beginners Guide](../../typescript/beginners-guide/01-introduction.md) - a full guide to static types.
 
-Next up: [Async/Await in JavaScript](../async-await-guide.mdx) - practical patterns and pitfalls for asynchronous code.
+Next up: [Async/Await in JavaScript](../async-await-guide.md) - practical patterns and pitfalls for asynchronous code.

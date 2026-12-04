@@ -12,6 +12,7 @@ keywords:
   - JS profiling
   - array performance
 sidebar_position: 3
+order: 3
 ---
 
 # JavaScript Performance Basics: Measure, Optimize, and Scale

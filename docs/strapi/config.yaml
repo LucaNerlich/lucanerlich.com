@@ -1,0 +1,3 @@
+title: Strapi
+description: "Practical guides for common Strapi CMS challenges: custom controllers, middleware, lifecycle hooks, authentication, relations, admin customization, and deployment."
+order: 4

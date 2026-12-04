@@ -8,6 +8,7 @@ keywords:
     - data residency ai
     - prompt logging
     - gdpr llm
+order: 25
 ---
 
 # Privacy & Data Handling

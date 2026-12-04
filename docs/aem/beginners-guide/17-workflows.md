@@ -127,7 +127,7 @@ Launchers are how most automated content processing is wired up without writing 
 - **Manually:** select content in the Sites/Assets console and choose **Create > Workflow**, or
   use the page **Timeline**.
 - **Programmatically:** use `WorkflowSession.startWorkflow(model, data)`. There is a ready-made
-  [Groovy script to start a workflow](../groovy-console.mdx#start-a-workflow-on-a-payload).
+  [Groovy script to start a workflow](../groovy-console.md#start-a-workflow-on-a-payload).
 
 ```java
 WorkflowSession wfSession = resolver.adaptTo(WorkflowSession.class);
@@ -144,7 +144,7 @@ Not everything needs a workflow. Choose the lightest tool:
 |------|-----|
 | Human review/approval, multi-step content process, visible in Timeline/Inbox | **Workflow** |
 | Fire-and-forget background processing, guaranteed once, distributed | **Sling Job** ([Sling Jobs](../backend/sling-jobs.md)) |
-| React to a repository change with simple logic | **ResourceChangeListener** / [event listener](../backend/event-listener.mdx) |
+| React to a repository change with simple logic | **ResourceChangeListener** / [event listener](../backend/event-listener.md) |
 | Periodic task on a schedule | **Sling Scheduler** |
 
 Workflows carry overhead (history, payloads, the engine's thread pool). For high-volume, non-interactive
@@ -161,7 +161,7 @@ processing, prefer Sling Jobs.
 - On AEMaaCS, watch the workflow purge configuration so completed instances do not pile up.
 
 For the full developer reference (custom steps, participant choosers, the `WorkflowSession` API), see
-[Workflows](../backend/workflows.mdx).
+[Workflows](../backend/workflows.md).
 
 ## Summary
 
@@ -178,7 +178,7 @@ You learned:
 
 - [Workflows (Experience League)](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/authoring/workflows/overview)
 - [Administering Workflows](https://experienceleague.adobe.com/en/docs/experience-manager-65/content/sites/administering/operations/workflows)
-- [Workflows - developer reference (this site)](../backend/workflows.mdx) - custom process steps, participant choosers, the `WorkflowSession` API
+- [Workflows - developer reference (this site)](../backend/workflows.md) - custom process steps, participant choosers, the `WorkflowSession` API
 
 Next up: [Dispatcher & Caching](./18-dispatcher-and-caching.md) - the caching layer in front of
 publish, cache rules, filters, and invalidation.

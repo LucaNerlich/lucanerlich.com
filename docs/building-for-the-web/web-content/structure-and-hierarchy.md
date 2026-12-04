@@ -13,6 +13,7 @@ keywords:
   - visual hierarchy
   - whitespace
 sidebar_position: 3
+order: 3
 ---
 
 # Structure and hierarchy
@@ -312,4 +313,4 @@ Every **sticky bar**, modal, and sidebar competes with your content. Whitespace 
 
 - [Forms and interactions](./forms-and-interactions.md) - where users actually act on what you've structured.
 - [Information architecture](./information-architecture.md) - structure across pages, not just within one.
-- [Semantic HTML](../semantic-html.mdx) - the elements behind landmarks and headings.
+- [Semantic HTML](../semantic-html.md) - the elements behind landmarks and headings.

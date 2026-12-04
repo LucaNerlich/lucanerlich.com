@@ -450,7 +450,7 @@ FileVault XML it lives at `.../restricted-node/_rep_cugPolicy/.content.xml`:
 FileVault ignores access-control content by default. The containing package's
 `META-INF/vault/properties.xml` needs `acHandling` set to `merge` (or the Maven
 equivalent, `<accessControlHandling>merge</accessControlHandling>` - see the
-[filevault-package-maven-plugin config above](../components/core-components.mdx)) or the
+[filevault-package-maven-plugin config above](../components/core-components.md)) or the
 `rep:cugPolicy` node will be skipped on install.
 
 ### Deployment notes
@@ -631,11 +631,11 @@ users only need to edit existing content, not create or delete nodes.
 
 ## See also
 
-- [Security Basics](./security.mdx) - CSRF, XSS, referrer filter, and more
-- [Sling Models and Services](../backend/sling-models.mdx) - service user usage
-- [Servlets](../backend/servlets.mdx) - servlet security and ACL bypasses
-- [AEM as a Cloud Service](./cloud-service.mdx) - repoinit, immutable paths, Developer Console
-- [Deployment](./deployment.mdx) - deploying repoinit and ACL Tool configs
-- [Groovy Console](../groovy-console.mdx) - testing permissions interactively
-- [Workflows](../backend/workflows.mdx) - workflow service users
-- [Render Conditions](../ui/render-conditions.mdx) - UI-level permission checks
+- [Security Basics](./security.md) - CSRF, XSS, referrer filter, and more
+- [Sling Models and Services](../backend/sling-models.md) - service user usage
+- [Servlets](../backend/servlets.md) - servlet security and ACL bypasses
+- [AEM as a Cloud Service](./cloud-service.md) - repoinit, immutable paths, Developer Console
+- [Deployment](./deployment.md) - deploying repoinit and ACL Tool configs
+- [Groovy Console](../groovy-console.md) - testing permissions interactively
+- [Workflows](../backend/workflows.md) - workflow service users
+- [Render Conditions](../ui/render-conditions.md) - UI-level permission checks

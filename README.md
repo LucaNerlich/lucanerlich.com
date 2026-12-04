@@ -1,29 +1,29 @@
-# Website
+# lucanerlich.com
 
-This website is built using [Docusaurus 3](https://docusaurus.io/), a modern static website generator.
+Technical documentation site built with [docs-renderer](https://github.com/LucaNerlich/docs-renderer)
+(Vite + React 19 + build-time Markdown pipeline). See `docs-renderer.VENDOR.md` for engine provenance.
 
-### Installation
+## Commands
 
-```
-$ pnpm install
-```
-
-### Local Development
-
-```
-$ pnpm start
-```
-
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
-
-### Build
-
-```
-$ pnpm build
+```bash
+pnpm install
+pnpm start          # Vite dev server
+pnpm build          # Typecheck, client build, SSR prerender, nginx redirects
+pnpm preview        # Preview dist/
+pnpm test           # Engine + redirects + splitter unit tests + demo contrast
 ```
 
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
+## Docker / Coolify
 
-### Deployment
+**Dockerfile = app only.** Multi-stage build → Node `serve` on **port 3000**.
 
-The site is deployed as a multi-stage Docker image served via Coolify on port 3000. There is no `gh-pages` deploy; `pnpm serve` serves the production build locally.
+**Nginx = Coolify.** Paste `docker/coolify-nginx.conf` into Coolify → General →
+**Custom Nginx Configuration** (static site, publish `/dist`), then redeploy.
+That file includes every `return 301` from `redirects.ts`. Details:
+`docker/README.md`.
+
+```bash
+pnpm build                 # also regenerates docker/coolify-nginx.conf
+docker build -t lucanerlich.com .
+docker run --rm -p 3000:3000 lucanerlich.com
+```

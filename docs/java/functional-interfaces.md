@@ -4,6 +4,7 @@ sidebar_label: "Functional Interfaces"
 sidebar_position: 5
 description: "Java functional interfaces guide: Function, Predicate, Consumer, Supplier, method references, composition, and writing custom functional interfaces."
 tags: [java, functional, lambdas]
+order: 5
 ---
 
 # Functional Interfaces and Lambdas

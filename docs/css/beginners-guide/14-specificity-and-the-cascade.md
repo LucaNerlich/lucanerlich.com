@@ -261,7 +261,7 @@ inside layers so a stray unlayered rule does not silently win:
 }
 ```
 
-> **Deep dive:** [Cascade Layers & Scope](../cascade-layers-and-scope.mdx) covers layer maps, nested layers, and
+> **Deep dive:** [Cascade Layers & Scope](../cascade-layers-and-scope.md) covers layer maps, nested layers, and
 > `@scope` for subtree encapsulation (including how scope compares to BEM).
 
 > **Note:** Cascade layers are most useful in large projects and design systems. For small projects, understanding

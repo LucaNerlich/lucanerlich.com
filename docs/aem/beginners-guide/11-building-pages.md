@@ -306,7 +306,7 @@ matching dialog path in your page component and add only your field (the rest is
 
 The value is stored on the page's `jcr:content` node and read back through `currentPage.getProperties()`
 (see [Page properties in code](#page-properties-in-code)). For the full dialog field catalog, see the
-[Touch UI Component Dialogs](../component-dialogs.mdx) reference.
+[Touch UI Component Dialogs](../component-dialogs.md) reference.
 
 ## Troubleshooting - page assembly issues
 

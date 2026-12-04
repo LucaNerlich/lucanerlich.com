@@ -490,10 +490,10 @@ belong in OSGi configurations.
 
 ## See also
 
-- [OSGi Configuration](./osgi-configuration.mdx) - global/run-mode configuration
-- [Sling Models and Services](./sling-models.mdx) - injecting CA Config into models
-- [Multi-Tenancy UI Frontend](../ui/multi-tenancy-support-ui-frontend.mdx) - multi-tenant patterns
-- [Architecture](../architecture.mdx) - how configuration fits into AEM's layers
+- [OSGi Configuration](./osgi-configuration.md) - global/run-mode configuration
+- [Sling Models and Services](./sling-models.md) - injecting CA Config into models
+- [Multi-Tenancy UI Frontend](../ui/multi-tenancy-support-ui-frontend.md) - multi-tenant patterns
+- [Architecture](../architecture.md) - how configuration fits into AEM's layers
 - [Templates and Policies](../components/templates-policies.md) - template-level configuration
 - [Apache Sling Context-Aware Configuration](https://sling.apache.org/documentation/bundles/context-aware-configuration/context-aware-configuration.html) - official CA Config reference
 - [wcm.io Context-Aware Configuration Extensions](https://wcm.io/caconfig/) - editor UI and advanced features

@@ -9,6 +9,7 @@ keywords:
     - mcp security
     - data exfiltration
     - least privilege
+order: 14
 ---
 
 # Agent Security & Sandboxing

@@ -11,6 +11,7 @@ keywords:
   - caching strategy
   - image optimization
 sidebar_position: 4
+order: 4
 ---
 
 # Web Performance
@@ -320,7 +321,7 @@ Tools like `critical` (npm) extract critical CSS automatically.
 - **Remove unused CSS** - tools: PurgeCSS, Tailwind's built-in purge, Coverage tab in Chrome DevTools
 - **Avoid `@import`** in CSS files - it creates sequential requests; use bundler imports instead
 - **Use `content-visibility: auto`** on below-the-fold sections - skips rendering until the element is near the viewport.
-  Deep dive: [content-visibility & Rendering Performance](../css/content-visibility-and-perf.mdx)
+  Deep dive: [content-visibility & Rendering Performance](../css/content-visibility-and-perf.md)
 
 ### Avoiding render-blocking CSS
 

@@ -9,6 +9,7 @@ keywords:
     - llms.txt
     - ai crawlers
     - robots.txt
+order: 24
 ---
 
 # AI Search, GEO & llms.txt
@@ -174,7 +175,7 @@ help developer tools, agents, or site-specific workflows that choose to read it,
 ### Use clean semantic HTML
 
 Answer engines extract main content more reliably when pages use a single meaningful H1, nested headings,
-paragraphs, lists, tables, captions, and descriptive link text. See [Semantic HTML](../building-for-the-web/semantic-html.mdx)
+paragraphs, lists, tables, captions, and descriptive link text. See [Semantic HTML](../building-for-the-web/semantic-html.md)
 for the HTML side of this.
 
 ### Add structured data when it matches the page
@@ -227,6 +228,6 @@ without a click, or send traffic through changing domains.
 - [Knowledge Management with LLMs](./knowledge-management.md) - where llms.txt fits in knowledge workflows
 - [AI Safety & Guardrails](./safety.md) - citations do not remove hallucination risk
 - [Privacy & Data Handling](./privacy-and-data.md) - crawler policy is not data protection
-- [Semantic HTML](../building-for-the-web/semantic-html.mdx) - markup that machines and humans can understand
+- [Semantic HTML](../building-for-the-web/semantic-html.md) - markup that machines and humans can understand
 - [Web Performance](../building-for-the-web/web-performance.md) - fast pages are easier to crawl and use
 - [Content Modeling](../building-for-the-web/content-modeling.md) - structure content so answers have context

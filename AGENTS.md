@@ -4,54 +4,53 @@
 
 ## Project Overview
 
-**Docusaurus 3** static documentation site (lucanerlich.com).
+**docs-renderer** static documentation site (lucanerlich.com).
 Content covers AEM, Java, JavaScript, Strapi, and software design patterns.
-There is almost no application code - the repo is primarily Markdown/MDX docs
-with minimal TypeScript/JS configuration and CSS.
+The build engine is vendored from [docs-renderer](https://github.com/LucaNerlich/docs-renderer)
+(`docs-renderer.VENDOR.md`). Content is Markdown under `docs/`; interactive demos
+use `{{demo:Name}}` islands (closed registry in `src/demos/`).
 
-- **Framework:** Docusaurus 3.10.x (`@docusaurus/preset-classic`)
+- **Framework:** Vite 8 + React 19 + React Spectrum 2 (docs-renderer)
 - **Package manager:** pnpm 10.x (see `packageManager` in `package.json`)
-- **Node version:** ^24 (ignore the outdated `.nvmrc` which says v16)
-- **React:** 19.x
-- **TypeScript:** ~7 (dev dependency; no tsconfig in the repo - Docusaurus
-  transpiles config files with SWC, `tsc` is not part of the build)
-- **Deployment:** Docker multi-stage build, served via Coolify on port 3000
+- **Node version:** ^24
+- **TypeScript:** ~7 (`tsc -b` is part of `pnpm build`)
+- **Search:** build-time `search-index.json` + Fuse.js (no Algolia)
+- **Deployment:** Docker multi-stage build → Node `serve` on **port 3000**
+  (app image). Coolify nginx gets `docker/coolify-nginx.conf` (paste into
+  Custom Nginx Configuration) for `return 301` from `redirects.ts`
 
 ## Build / Dev / Serve Commands
 
 ```bash
 pnpm install          # Install dependencies (always use pnpm, never npm/yarn)
-pnpm start            # Local dev server with hot reload
-pnpm build            # Production build (strict: throws on broken links/anchors)
-pnpm serve            # Serve production build locally on port 3000
-pnpm run clear        # Clear Docusaurus cache (.docusaurus/)
+pnpm start            # Vite dev server with hot reload
+pnpm build            # tsc + Vite client + SSR prerender + nginx-redirects.conf
+pnpm preview          # Preview production dist/
+pnpm test             # plugins, redirects, splitter unit tests + demo contrast
+pnpm clean            # Remove dist/ and dist-ssr/
 ```
 
 ### Testing
 
 Primary verification is `pnpm build`, which fails on:
-- Broken internal links (`onBrokenLinks: 'throw'`)
-- Broken anchors (`onBrokenAnchors: 'throw'`)
-- Broken markdown links and images (via `markdown.hooks`)
-- Invalid Mermaid diagrams (`plugins/pele-diagrams.mjs` renders every fence at
-  build time; a diagram that does not parse fails the build)
+- Duplicate public routes (including `slug` collisions)
+- Invalid redirect inventory (duplicate `from`, shadowing, missing `to`, cycles)
+- Unknown `{{demo:Name}}` shortcodes
 
 **Always run `pnpm build` after making changes** to verify nothing is broken.
 
-The Splitter app also has Node built-in tests (no extra test runner dependency):
-
 ```bash
-pnpm test # node:test (splitter/_lib, sidebar-order, redirects, plugins) + demo contrast check
+pnpm test
 ```
 
 ### Prose Linting
 
 Vale is configured for prose linting (`.vale.ini`):
 ```bash
-vale docs/path/to/file.md    # Lint a single file
-vale docs/                    # Lint all docs
+vale docs/path/to/file.md
+vale docs/
 ```
-Styles: Microsoft, write-good, Vale built-ins. Applied to `*.md` and `*.mdx`.
+Styles: Microsoft, write-good, Vale built-ins. Applied to `*.md`.
 
 ## Code Style Guidelines
 
@@ -65,15 +64,11 @@ Styles: Microsoft, write-good, Vale built-ins. Applied to `*.md` and `*.mdx`.
 
 ### TypeScript / JavaScript
 
-- Use `import type` for type-only imports (see `docusaurus.config.ts` line 1-2)
+- Use `import type` for type-only imports
 - Use single quotes for strings
 - Use trailing commas in arrays and object literals
-- Use `satisfies` for type narrowing where appropriate
-- Use explicit type annotations for exported values
 - Prefer `const` over `let`; avoid `var`
-- JSDoc comments with `@ts-check` for `.js` files (see `plugins/check-llms-urls.js`)
-- CommonJS (`module.exports`) for `.js` config files consumed by Docusaurus
-- ES modules (`export default`) for `.ts` config files
+- ES modules (`export` / `import`) throughout
 - Section separators use comment blocks with dashes:
   ```typescript
   // ------------------------------------------------------------------
@@ -83,182 +78,89 @@ Styles: Microsoft, write-good, Vale built-ins. Applied to `*.md` and `*.mdx`.
 
 ### CSS
 
-- Use CSS custom properties (`--custom-*`) for theme tokens
-- Light/dark mode via `html[data-theme='dark']` selector
-- Override Infima framework variables, do not fight the framework
-- 4-space indentation, consistent with `.editorconfig`
+- Docs chrome uses docs-renderer tokens in `src/index.css` / `src/styles/`
+- Demo modules may use `--custom-*` (see `src/css/custom.css`) and Infima-compatible
+  aliases from `src/css/ifm-bridge.css`
+- Light/dark mode via `html[data-theme='dark']`
 
-### Markdown / MDX Content
+### Markdown Content
 
-- **Frontmatter fields:** `title`, `description`, `slug`, `tags`, `keywords`,
-  `sidebar_position`, `sidebar_label` (not all required on every page)
-- **File extensions:** `.md` for plain Markdown, `.mdx` for files using JSX/components
-  (Docusaurus `markdown.format: 'detect'` handles both automatically)
-- **Headings:** Start content with `# Title` (H1), use H2/H3 for sections
-- **Code blocks:** Always include a language tag (```java, ```typescript, etc.)
-- **Diagrams:** Use Mermaid fenced code blocks (```mermaid); Pele renders them to
-  static SVG at build time (`markdown.mermaid` stays `false`), and `src/theme/Mermaid`
-  adds pan/zoom to diagrams that had to shrink
-- **Links:** Use relative paths to other docs (`./aem/architecture.mdx`)
+- **Frontmatter fields:** `title`, `description`, `slug`, `order`, `draft`, `hidden`
+  (plus legacy `tags` / `keywords` ignored by the renderer)
+- **File extension:** `.md` only (no MDX)
+- **Interactive demos:** sole-paragraph `{{demo:Name}}` — register names in
+  `src/demos/names.ts` + `src/demos/registry.ts`
+- **Diagrams:** Mermaid fenced blocks (` ```mermaid `); Pele renders SVG at build time
+- **Links:** prefer relative `.md` paths or absolute site paths with trailing slash
 - **Em dashes:** Use `--` (double hyphen), not the Unicode em dash character
-- **Categories:** Define via `_category_.json` with `label` and optional
-  `generatedIndex` description
-- **Prism languages available:** groovy, java, rust, python, bash, yaml, csv,
-  php (plus all Prism defaults)
-- **Sidebar ordering:** Controlled by `sidebar-order.ts`, not `sidebar_position`
-  frontmatter. To reorder pages, edit the `sidebarOrder` arrays in that file.
-  `sidebarGroups` in the same file creates *visual-only* collapsible sub-groups
-  in the sidebar (no directory, no URL change) - add a doc to a group there if
-  you want it nested without moving the file.
-- **Trailing slashes:** Enabled (`trailingSlash: true`). All internal links
-  should end with `/` or use relative file paths.
+- **Categories:** `config.yaml` per folder (`title` / `description` / `order`);
+  category index pages are `index.md` (often with `slug`)
+- **Sidebar ordering:** `order` in frontmatter / `config.yaml`. Historical
+  `sidebar-order.ts` remains as a reference for regenerating orders.
+- **Trailing slashes:** All public routes use trailing slashes. `slug` frontmatter
+  is normalized by the engine.
 
 ## Project Structure
 
 ```
-docusaurus.config.ts   # Main site configuration (navbar, footer, plugins)
-sidebar-order.ts       # Sidebar ordering + visual groups (edit here to reorder)
-redirects.ts           # Client redirects list (edit here to add a redirect)
-umami.js               # Analytics client module (self-hosted Umami)
-plugins/               # Build-time plugins (llms.txt URL check, Pele diagram renderer)
-pnpm-workspace.yaml    # pnpm settings: `onlyBuiltDependencies` allowlist
-src/css/custom.css     # Infima CSS overrides and theme tokens
-src/pages/imprint.md   # Legal imprint page
-docs/                  # All documentation content (one top-level dir per category)
-  intro.md             # Homepage (slug: /)
-  aem/                 # Adobe Experience Manager
-  ai/                  # LLMs, agents, RAG, AI-assisted development
-  strapi/              # Strapi CMS
-  building-for-the-web/  # Web content, semantics, performance, Docusaurus
-  javascript/ typescript/ java/ php/ rust/ css/   # Language guides
-  git/ docker/ linux/ testing/                     # Tooling guides
-  design-patterns/     # Design pattern catalog
-  other/               # Misc topics (shell, SQL, mise, link collections)
-  projects/            # Project showcases
-blog/                  # Blog posts (Docusaurus blog plugin, served at /blog)
-static/                # Static assets (images, favicon, manifest.json)
-.cursor/rules/         # 59 Cursor AI rules (performance + security), plus the index and template
+vite.config.ts           # Vite + docsPlugin
+redirects.ts             # Redirect inventory → dist/nginx-redirects.conf
+plugins/                 # docs-renderer build plugins (docs, redirects, routes, demos)
+scripts/prerender.mjs    # Static HTML prerender
+docker/coolify-nginx.conf  # Paste into Coolify Custom Nginx (301s + static)
+docs/                    # Markdown content (one top-level dir per category)
+src/                     # React app shell, demos registry, apps (splitter)
+public/                  # Static assets (favicon, images, llms.txt, …)
+blog/                    # Blog posts kept in repo; routes redirect to /
+docs-renderer.VENDOR.md  # Engine provenance
 ```
 
 ## Key Configuration Details
 
-- **Broken link checking is strict** - `pnpm build` will fail on any broken
-  link, anchor, markdown link, or image reference. Always verify after edits.
-- **Blog** lives in `blog/` and is served at `/blog` via the classic preset
-  blog plugin (docs keep `routeBasePath: '/'`).
-- **Client redirects** live in `redirects.ts` (imported into the config and
-  consumed by `@docusaurus/plugin-client-redirects`), not in
-  `docusaurus.config.ts`. To move/rename a doc, append a `{from, to}` entry
-  there. `onDuplicateRoutes: 'throw'` fails the build when a redirect
-  duplicates another or shadows an existing route.
-- **Algolia search** is configured - no action needed from agents.
-- **Future flags:** `future.faster` (SWC via `@docusaurus/faster`) and
-  `future.v4`.
-
-## Cursor Rules (`.cursor/rules/`)
-
-The repo includes 59 Cursor rule files in two categories (plus the section index and template). These should be
-treated as project-level coding guidelines:
-
-### Performance Rules (`.mdc` files)
-Organized into 8 sections: async, bundle, server, client, rerender, rendering,
-js, advanced. Each carries Cursor frontmatter (`description`/`globs`/`alwaysApply`)
-so it activates per file scope. Key rules include:
-- Eliminate async waterfalls (parallelize with `Promise.all`)
-- Avoid barrel imports; use direct path imports
-- Use dynamic imports / `React.lazy` for code splitting
-- Memoize expensive computations; use `useMemo` / `useCallback` appropriately
-- Hoist static JSX outside render; use conditional rendering
-- Prefer `Set`/`Map` for lookups; use early returns
-
-### Security Rules (`.mdc` files, always applied)
-Core principles enforced across all code:
-- **No raw user input** in file access, command execution, or DB queries
-- **No exposed secrets** in frontend code or public repos
-- **Validate all external input** before use
-- **No sensitive data in logs**
-- **Secure protocols only** (HTTPS/TLS)
-- **No dynamic code execution** (`eval`, `new Function`, etc.)
-- **No hardcoded credentials**
-- Fail securely on errors; default to secure configurations
-- Apply defense in depth and least privilege
-
-Language-specific security rules exist for: Java, Node.js, Python, Ruby, PHP,
-Rust, C.
+- **Slug lock:** frontmatter `slug` sets the public URL; duplicate routes fail the build.
+- **Redirects:** edit `redirects.ts` only. Build validates and emits nginx 301 fragment.
+- **Client redirects are not enough** — production Coolify uses nginx 301s.
+- **Apps / splitter:** currently Markdown pages at `/apps/` and `/apps/splitter/`
+  that hydrate `AppsIndex` / `SplitterApp` demo islands (LN-16 may move these to
+  dedicated TypeScript pages outside `docs/`).
+- **Umami:** `src/umami.ts` (prod host only; GPC/DNT; exclude query/hash).
+- **Algolia removed** at cutover — Fuse.js search only.
 
 ## Common Tasks for Agents
 
 ### Adding a new doc page
-1. Create a `.md` or `.mdx` file under the appropriate `docs/` subdirectory
-2. Add frontmatter with at least `title` and `description`
-3. If ordering matters, add the filename (without extension) to the appropriate
-   array in `sidebar-order.ts`
-4. Run `pnpm build` to verify no broken links
 
-### Adding a blog post
-1. Create a dated Markdown file under `blog/`, e.g.
-   `blog/YYYY-MM-DD-my-post-title.md` (date is taken from the filename)
-2. Add frontmatter with at least `title` and `description`; reference authors
-   from `blog/authors.yml` (e.g. `authors: luca`) and optional tags
-3. Put a `<!-- truncate -->` marker after the teaser paragraph for the list page
-4. Do **not** edit `sidebar-order.ts` -- the blog sidebar is managed by the
-   blog plugin
-5. Run `pnpm build` to verify no broken links
+1. Create a `.md` file under the appropriate `docs/` subdirectory
+2. Add frontmatter with at least `title` and `description`
+3. Set `slug:` when the public URL must differ from the filesystem path
+4. Set `order:` if sibling ordering matters
+5. Run `pnpm build`
+
+### Adding an interactive demo
+
+1. Add the React component under `src/demos/`
+2. Register the name in `src/demos/names.ts` and loader in `src/demos/registry.ts`
+3. Embed with a sole paragraph: `{{demo:YourDemoName}}`
+4. Run `pnpm build`
+
+### Adding a redirect
+
+1. Append `{ from, to }` in `redirects.ts` (trailing slashes)
+2. Run `pnpm build` (fails on duplicate/shadow/missing target)
 
 ### Moving or renaming a doc
-1. Move/rename the file
-2. Add a `{from, to}` entry in `redirects.ts` (old path → new path)
-3. Update any internal links referencing the old path
-4. Update `sidebar-order.ts` if the page was listed there
-5. Run `pnpm build` to verify
 
-### Adding a new sidebar category
-1. Create the directory under `docs/`
-2. Add a `_category_.json` with `label` and optional `generatedIndex`
-3. Add the directory name to the parent's array in `sidebar-order.ts`
-4. Run `pnpm build` to verify
+1. Move/rename the file
+2. Keep or update `slug:` so the public URL stays stable
+3. Add a redirect from any abandoned path
+4. Update internal links
+5. Run `pnpm build`
 
 ## Environment & Gotchas
 
-### Environment prerequisites
-
-Node.js ^24 and pnpm 10.x are required (see `engines` in `package.json`). No
-other system dependencies are needed.
-
-### Running the dev server
-
-```bash
-pnpm start --host 0.0.0.0 --port 3000
-```
-
-Use `--host 0.0.0.0` so the site is accessible from the Desktop browser pane.
-The dev server supports hot reload; editing any `.md`, `.mdx`, `.ts`, `.css`,
-or config file triggers an automatic rebuild.
-
-### Verification workflow
-
-There is no test suite. The verification steps are:
-
-1. `pnpm build` - the only "test". Fails on broken links, anchors, or images.
-2. `pnpm start` - visually confirm the site renders correctly in a browser.
-
-### Gotchas
-
-- **Dependency build scripts are allowlisted**: `.npmrc` sets
-  `minimum-release-age=10080` and `block-exotic-subdeps=true` (supply-chain
-  hardening). pnpm 10 runs no dependency lifecycle scripts by default; a
-  package's build runs only when it is allowlisted in `pnpm-workspace.yaml`
-  under `onlyBuiltDependencies` (currently `@swc/core`, `core-js`,
-  `core-js-pure`). Add a package there if a dependency fails to build its
-  native bindings.
-- **Lockfile is committed**: `pnpm-lock.yaml` is tracked in git and must be
-  committed alongside dependency changes.
-- **`.nvmrc` says v16**: Ignore it. The correct Node version is `^24` per
-  `engines` in `package.json`.
-- **No ESLint / Prettier**: There are no JS/TS linters configured. The only
-  prose linter is Vale (optional, not installed by default).
-- **SWC build warnings**: The `vscode-languageserver-types` critical dependency
-  warning during `pnpm build` is benign and can be ignored.
-- **Algolia and Umami**: Both are external services configured with public
-  client-side keys. They are non-functional in local dev (Umami is skipped on
-  localhost). No secrets are needed.
+- Node.js ^24 and pnpm 10.x required.
+- `.npmrc` enforces `minimum-release-age` and `block-exotic-subdeps`; toolchain
+  packages needed for docs-renderer may be listed in `minimum-release-age-exclude`.
+- Lockfile is committed; commit it with dependency changes.
+- Dev server: `pnpm start -- --host 0.0.0.0 --port 3000`
+- Verification: `pnpm build` then spot-check `dist/` routes and `dist/nginx-redirects.conf`.

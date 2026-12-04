@@ -14,6 +14,7 @@ keywords:
   - utility navigation
   - footer navigation
 sidebar_position: 8
+order: 8
 ---
 
 # Information architecture
@@ -318,6 +319,6 @@ When in doubt, ask these of any site you're shipping:
 ## Related
 
 - [Content Modeling](../content-modeling.md) - the schema beneath the taxonomy.
-- [Semantic HTML](../semantic-html.mdx) - `<nav>`, `<header>`, `<footer>`, and landmark semantics.
+- [Semantic HTML](../semantic-html.md) - `<nav>`, `<header>`, `<footer>`, and landmark semantics.
 - [Structure and hierarchy](./structure-and-hierarchy.md) - IA's page-level counterpart.
 - [Forms and interactions](./forms-and-interactions.md) - search inputs and link-text patterns.

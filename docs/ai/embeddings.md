@@ -9,6 +9,7 @@ keywords:
     - hybrid retrieval
     - reranking
     - mteb leaderboard
+order: 6
 ---
 
 # Embeddings Deep Dive

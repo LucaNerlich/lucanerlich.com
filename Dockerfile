@@ -25,22 +25,14 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 # Copy source files (separate layer: source changes don't re-install deps)
 COPY . .
 
-# Cap SSG concurrency for Coolify builders: the default worker pool peaks
-# around 3+ GiB RSS and gets OOM-killed (exit 255 / silent death after
-# "Creating an optimized production build..."). With rspackPersistentCache
-# and ssgWorkerThreads off in docusaurus.config.ts, peak stays ~2 GiB.
-ENV DOCUSAURUS_SSR_CONCURRENCY=4
-
-# Build the Docusaurus site - output is fully static HTML in build/
+# Build the docs-renderer site - output is fully static HTML in dist/
 RUN pnpm build
 
 # -------------------------
-# 2) Runtime stage - static files served by a tiny Node static server.
-# Reuses the node:22-alpine base (already pulled reliably in this env) so no
-# extra base image is needed. `serve` uses serve-handler - the same engine
-# `docusaurus serve` uses - so it auto-serves build/404.html, and serve.json
-# enforces trailingSlash to match the Docusaurus config. Only `serve` and the
-# static build/ are present - none of the ~1.5GB build toolchain.
+# 2) Runtime — app only (Node `serve` on :3000).
+# Coolify owns nginx: paste docker/coolify-nginx.conf into
+# General → Custom Nginx Configuration (static site / publish dist).
+# Redirects are NOT handled in this image — they live in Coolify's nginx.
 # -------------------------
 FROM node:24-alpine@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53
 
@@ -53,8 +45,8 @@ RUN apk add --no-cache curl && npm install -g serve@14.2.6 --ignore-scripts \
     && addgroup -S app && adduser -S app -G app
 
 WORKDIR /app
-COPY --chown=app:app --from=builder /app/build ./build
-COPY --chown=app:app serve.json ./build/serve.json
+COPY --chown=app:app --from=builder /app/dist ./dist
+COPY --chown=app:app serve.json ./dist/serve.json
 
 ENV NODE_ENV=production
 
@@ -62,4 +54,4 @@ EXPOSE 3000
 
 USER app
 
-CMD ["serve", "build", "-l", "tcp://0.0.0.0:3000"]
+CMD ["serve", "dist", "-l", "tcp://0.0.0.0:3000"]

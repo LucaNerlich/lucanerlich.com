@@ -107,7 +107,7 @@ variables**:
 }
 ```
 
-> See the [OSGi configuration](../backend/osgi-configuration.mdx) page for details on secret
+> See the [OSGi configuration](../backend/osgi-configuration.md) page for details on secret
 > and environment variables.
 
 > On AEMaaCS, do not point `smtp.host` directly at the external SMTP host. Use the
@@ -739,7 +739,7 @@ handling live in one place.
 
 In real projects, wrap the gateway logic into a dedicated OSGi service. If you want a ready-made,
 ACS Commons-compatible templated sender without installing the full ACS Commons library, see
-[acs.email](../standalone-acs-commons/acs-email.mdx) in
+[acs.email](../standalone-acs-commons/acs-email.md) in
 [standalone-acs-commons](https://github.com/LucaNerlich/standalone-acs-commons).
 
 Otherwise, a minimal in-project service looks like this:
@@ -911,7 +911,7 @@ public class EmailServiceImpl implements EmailService {
 > a **service user** rather than an administrative session. Map a subservice named
 > `myproject-mail-service` (with read access to your template path) via a
 > `org.apache.sling.serviceusermapping.impl.ServiceUserMapperImpl.amended` config. See the
-> [OSGi configuration](../backend/osgi-configuration.mdx) page. Templates shipped as bundle
+> [OSGi configuration](../backend/osgi-configuration.md) page. Templates shipped as bundle
 > resources skip this entirely - they need no resolver at all.
 
 ---
@@ -1040,7 +1040,7 @@ public class NotificationEmailStep implements WorkflowProcess {
 }
 ```
 
-See the [Workflows](../backend/workflows.mdx) page for more on custom workflow steps.
+See the [Workflows](../backend/workflows.md) page for more on custom workflow steps.
 
 ### Config-driven, reusable step
 
@@ -1234,7 +1234,7 @@ UI, mobile-responsive views, and better performance.
 
 ## Groovy Console: Quick E-Mail Test
 
-Use the [Groovy Console](../groovy-console.mdx) to quickly verify your mail configuration
+Use the [Groovy Console](../groovy-console.md) to quickly verify your mail configuration
 without deploying Java code:
 
 ```groovy
@@ -1350,10 +1350,10 @@ block the calling thread. Consider:
 
 ## See also
 
-- [OSGi configuration](../backend/osgi-configuration.mdx) - run-mode configs and secrets
-- [Workflows](../backend/workflows.mdx) - triggering e-mails from workflow steps
-- [Groovy Console](../groovy-console.mdx) - quick mail testing
-- [Deployment](./deployment.mdx) - deploying OSGi configs
-- [AEM as a Cloud Service](./cloud-service.mdx) - advanced networking
-- [Security basics](./security.mdx)
-- [Sling Models and Services](../backend/sling-models.mdx) - OSGi service patterns
+- [OSGi configuration](../backend/osgi-configuration.md) - run-mode configs and secrets
+- [Workflows](../backend/workflows.md) - triggering e-mails from workflow steps
+- [Groovy Console](../groovy-console.md) - quick mail testing
+- [Deployment](./deployment.md) - deploying OSGi configs
+- [AEM as a Cloud Service](./cloud-service.md) - advanced networking
+- [Security basics](./security.md)
+- [Sling Models and Services](../backend/sling-models.md) - OSGi service patterns

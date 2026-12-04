@@ -13,6 +13,7 @@ keywords:
   - 4.5:1
   - color blind
 sidebar_position: 6
+order: 6
 ---
 
 # Color and contrast

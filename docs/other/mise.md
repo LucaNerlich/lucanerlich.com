@@ -3,6 +3,7 @@ title: Local Version Management with mise
 description: How I manage dev toolchains with mise (mise-en-place) - global and per-project tool versions in mise.toml, config resolution rules, tool backends (npm, pipx, GitHub, mise registry), per-directory env vars, and migrating off nvm.
 tags: [mise, version-management, tooling, cli, shell]
 keywords: [mise, mise-en-place, version manager, nvm, pyenv, asdf, sdkman, mise.toml, dev tools, toolchain, opencode]
+order: 4
 ---
 
 # Local version management with mise

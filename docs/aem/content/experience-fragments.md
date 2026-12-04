@@ -485,13 +485,13 @@ Create a new variation or version before making breaking changes.
 ## See also
 
 - [Content Fragments](./content-fragments.md) - structured content (data vs experience)
-- [Component Dialogs](../component-dialogs.mdx) - XF picker dialog field
+- [Component Dialogs](../component-dialogs.md) - XF picker dialog field
 - [Multi-Site Manager](./multi-site-manager-msm.md) - Live Copies of XFs
 - [i18n and Translation](./i18n-translation.md) - translating XFs
-- [Headless GraphQL](./graphql.mdx) - headless content delivery
+- [Headless GraphQL](./graphql.md) - headless content delivery
 - [Templates and Policies](../components/templates-policies.md) - XF templates
-- [AEM as a Cloud Service](../infrastructure/cloud-service.mdx) - Content Distribution replaces replication
-- [Replication and Activation](./replication-activation.mdx) - publishing XFs
+- [AEM as a Cloud Service](../infrastructure/cloud-service.md) - Content Distribution replaces replication
+- [Replication and Activation](./replication-activation.md) - publishing XFs
 - [Experience Fragments - AEM 6.5 (Experience League)](https://experienceleague.adobe.com/en/docs/experience-manager-65/content/sites/authoring/authoring/experience-fragments) - authoring and management guide
 - [Experience Fragments - AEMaaCS (Experience League)](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/authoring/fragments/experience-fragments) - cloud-specific guidance
 - XF + Adobe Target integration - A/B testing and personalisation (configured via Adobe Target)

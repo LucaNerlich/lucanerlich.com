@@ -89,7 +89,7 @@ final String myQuery = "SELECT * FROM [nt:base] AS s " +
 Inside an AEM bundle, never open a JCR `Session` directly with credentials. Instead, obtain a
 service `ResourceResolver` and adapt it to a `Session` - this gives you a session scoped to a
 service user with the minimum privileges it needs. See
-[Security basics](../infrastructure/security.mdx) for setting up the service user mapping.
+[Security basics](../infrastructure/security.md) for setting up the service user mapping.
 
 ```java
 import javax.jcr.Node;
@@ -220,11 +220,11 @@ Locally via CRX/DE and on deployed environments via "empty" Content-Package.
 
 ## See also
 
-- [Architecture](../architecture.mdx)
-- [Node operations](./node-operations.mdx)
+- [Architecture](../architecture.md)
+- [Node operations](./node-operations.md)
 - [Content fragments](./content-fragments.md)
-- [Replication and activation](./replication-activation.mdx)
-- [GraphQL](./graphql.mdx)
-- [Sling models](../backend/sling-models.mdx)
-- [Groovy console](../groovy-console.mdx)
-- [Security basics](../infrastructure/security.mdx)
+- [Replication and activation](./replication-activation.md)
+- [GraphQL](./graphql.md)
+- [Sling models](../backend/sling-models.md)
+- [Groovy console](../groovy-console.md)
+- [Security basics](../infrastructure/security.md)

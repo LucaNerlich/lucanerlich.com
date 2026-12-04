@@ -9,6 +9,7 @@ keywords:
     - vector database
     - semantic search
     - hybrid retrieval
+order: 5
 ---
 
 # RAG (Retrieval-Augmented Generation)

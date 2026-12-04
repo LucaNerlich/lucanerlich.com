@@ -103,9 +103,9 @@ public void publish(ResourceResolver resolver, String path) throws ReplicationEx
 }
 ```
 
-For bulk or ad-hoc publishing, the [Groovy Console](../groovy-console.mdx#activate--deactivate-pages)
+For bulk or ad-hoc publishing, the [Groovy Console](../groovy-console.md#activate--deactivate-pages)
 has a ready-made activation script. For deeper coverage - tree activation, agents, and the full API --
-see the [Replication & Activation](../content/replication-activation.mdx) reference.
+see the [Replication & Activation](../content/replication-activation.md) reference.
 
 ## After publish: flushing the cache
 

@@ -342,7 +342,7 @@ string
 
 Use `Intl.DateTimeFormat` or `toLocaleString` for display. Formatting is a presentation concern, so keep storage and API
 payloads separate from formatted strings. For a full formatting guide, see
-[JavaScript Intl API formatting](./javascript-intl-api-formatting.mdx).
+[JavaScript Intl API formatting](./javascript-intl-api-formatting.md).
 
 ```ts
 const publishedAt = new Date("2026-02-02T14:30:00Z");

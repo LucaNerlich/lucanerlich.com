@@ -489,14 +489,14 @@ luca
 
 ## See also
 
-- [Architecture](../architecture.mdx)
-- [Dispatcher configuration](./dispatcher-configuration.mdx)
-- [Deployment guide](./deployment.mdx)
-- [AEM as a Cloud Service](./cloud-service.mdx)
-- [OSGi configuration](../backend/osgi-configuration.mdx)
-- [Performance](./performance.mdx)
-- [Groovy Console](../groovy-console.mdx)
-- [Testing strategies](./testing.mdx)
+- [Architecture](../architecture.md)
+- [Dispatcher configuration](./dispatcher-configuration.md)
+- [Deployment guide](./deployment.md)
+- [AEM as a Cloud Service](./cloud-service.md)
+- [OSGi configuration](../backend/osgi-configuration.md)
+- [Performance](./performance.md)
+- [Groovy Console](../groovy-console.md)
+- [Testing strategies](./testing.md)
 
 ## Links & Downloads
 

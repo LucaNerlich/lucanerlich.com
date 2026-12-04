@@ -2,6 +2,7 @@
 title: SPA Editor
 sidebar_position: 9
 tags: [aem, spa, react, angular, frontend]
+order: 10
 ---
 
 # AEM SPA Editor
@@ -566,10 +567,10 @@ editable content must flow through the JSON model.
 ## See also
 
 - [Extending the Responsive Grid](./extending-responsive-grid.md) - container components and `@Delegate` pattern
-- [Sling Models and Services](../backend/sling-models.mdx) - JSON export and `ComponentExporter`
-- [Architecture](../architecture.mdx) - overall AEM architecture
-- [Client Libraries](../client-libraries.mdx) - frontend bundling
-- [Multi-Tenancy UI Frontend](./multi-tenancy-support-ui-frontend.mdx) - webpack / Vite setup
-- [Edge Delivery Services](../edge-delivery/overview.mdx) - alternative delivery model
-- [Headless GraphQL](../content/graphql.mdx) - decoupled content delivery
+- [Sling Models and Services](../backend/sling-models.md) - JSON export and `ComponentExporter`
+- [Architecture](../architecture.md) - overall AEM architecture
+- [Client Libraries](../client-libraries.md) - frontend bundling
+- [Multi-Tenancy UI Frontend](./multi-tenancy-support-ui-frontend.md) - webpack / Vite setup
+- [Edge Delivery Services](../edge-delivery/overview.md) - alternative delivery model
+- [Headless GraphQL](../content/graphql.md) - decoupled content delivery
 - [Templates and Policies](../components/templates-policies.md) - SPA page templates

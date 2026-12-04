@@ -4,6 +4,7 @@ sidebar_label: "Collections"
 sidebar_position: 7
 description: "Java Collections guide: List, Set, Map deep dive, immutable collections, concurrent data structures, and choosing the right collection."
 tags: [java, collections, concurrent, data-structures]
+order: 3
 ---
 
 # Collections and Concurrent Data Structures

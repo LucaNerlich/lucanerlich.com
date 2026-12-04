@@ -18,7 +18,7 @@ sidebar_position: 14
 You now have pages, assets, and Content Fragments. The moment you build a navigation, a "related
 articles" list, or a search page, you run a **query** - and a query that is not backed by an **index**
 can quietly bring an instance to its knees. This chapter is the beginner's view; the
-[Search & Indexing](../content/search-and-indexing.mdx) reference goes deeper.
+[Search & Indexing](../content/search-and-indexing.md) reference goes deeper.
 
 ## Ways to query
 
@@ -179,7 +179,7 @@ You learned:
 
 - [Content Search & Indexing (Experience League)](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/operations/indexing)
 - [Oak Query & Indexing (Apache Jackrabbit Oak)](https://jackrabbit.apache.org/oak/docs/query/query-engine.html)
-- [Search & Indexing deep dive](../content/search-and-indexing.mdx) - full index definitions and tooling on this site
+- [Search & Indexing deep dive](../content/search-and-indexing.md) - full index definitions and tooling on this site
 
 Next up: [Multi-Site Manager & i18n](./15-multi-site-manager-and-i18n.md) - Blueprints, Live Copies,
 language copies, and the translation framework.

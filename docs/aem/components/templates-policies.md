@@ -2,6 +2,7 @@
 title: Templates and Policies
 sidebar_position: 7
 tags: [aem, templates, policies, editable-templates]
+order: 5
 ---
 
 # Editable Templates and Policies
@@ -585,11 +586,11 @@ content repository.
 
 ## See also
 
-- [Component Dialogs](../component-dialogs.mdx) - design dialogs and policy reading
-- [Components Overview](./overview.mdx) - component types and anatomy
-- [Custom Component Guide](../custom-component.mdx) - building components for templates
-- [Client Libraries](../client-libraries.mdx) - loading clientlibs via page policies
-- [Sling Models and Services](../backend/sling-models.mdx) - reading template policies
+- [Component Dialogs](../component-dialogs.md) - design dialogs and policy reading
+- [Components Overview](./overview.md) - component types and anatomy
+- [Custom Component Guide](../custom-component.md) - building components for templates
+- [Client Libraries](../client-libraries.md) - loading clientlibs via page policies
+- [Sling Models and Services](../backend/sling-models.md) - reading template policies
 - [Extending the Responsive Grid](../ui/extending-responsive-grid.md) - container components
 - [SPA Editor](../ui/spa-editor.md) - SPA page templates
 - [Experience Fragments](../content/experience-fragments.md) - XF templates

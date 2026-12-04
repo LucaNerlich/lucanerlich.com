@@ -9,6 +9,7 @@ keywords:
     - persistent synthesis
     - just-in-time retrieval
     - memex
+order: 15
 ---
 
 # Knowledge Management with LLMs

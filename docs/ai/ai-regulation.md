@@ -8,6 +8,7 @@ keywords:
     - gpai code of practice
     - nist ai rmf
     - iso 42001
+order: 26
 ---
 
 # AI Regulation for Builders

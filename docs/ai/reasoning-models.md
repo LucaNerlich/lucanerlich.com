@@ -8,6 +8,7 @@ keywords:
     - thinking tokens
     - reasoning effort
     - chain of thought
+order: 3
 ---
 
 # Reasoning Models & Test-Time Compute

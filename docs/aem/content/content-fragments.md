@@ -701,7 +701,7 @@ while (nodes.hasNext()) {
 ### GraphQL (for external consumers)
 
 Content Fragments are the primary data source for AEM's built-in GraphQL API. See the dedicated
-[Headless GraphQL](./graphql.mdx) page for endpoint setup, queries, and configuration.
+[Headless GraphQL](./graphql.md) page for endpoint setup, queries, and configuration.
 
 Example persisted query:
 
@@ -825,7 +825,7 @@ A browser app on another origin needs AEM to allow it:
 - **Caching:** persisted queries respond with cache headers and are cacheable at the Dispatcher/CDN;
   ad-hoc POST queries are not. Keep production reads on persisted queries.
 
-See [Headless GraphQL](./graphql.mdx) for the endpoint, CORS, and referrer configuration in detail.
+See [Headless GraphQL](./graphql.md) for the endpoint, CORS, and referrer configuration in detail.
 
 ---
 
@@ -1056,22 +1056,22 @@ documentation for AEMaaCS index deployment.
 | Fragment references not resolving    | References are stored as paths; if the target is moved, the reference breaks           |
 | Slow fragment queries                | Add an Oak index for the `cq:model` property and your custom filter properties         |
 | Variation content is empty           | Variations start as a copy of `master`; later `master` edits are not propagated. Synchronize the variation or set the value on it |
-| CORS errors on GraphQL               | Configure CORS and referrer filters; see [Headless GraphQL](./graphql.mdx)             |
+| CORS errors on GraphQL               | Configure CORS and referrer filters; see [Headless GraphQL](./graphql.md)             |
 | Infinite loop / stack overflow resolving references | Fragment A references B which references A. GraphQL limits nesting depth, but custom Java traversal must guard against cycles - track visited paths in a `Set` and stop on revisit |
 | GraphQL field missing after model change | The schema is regenerated when a model is created/updated/deleted; a disabled model produces no schema. Re-enable and republish the model |
 
 ## See also
 
-- [Headless GraphQL](./graphql.mdx) - GraphQL endpoint setup, queries, CORS
+- [Headless GraphQL](./graphql.md) - GraphQL endpoint setup, queries, CORS
 - [Modify and Query the JCR](./jcr.md) - QueryBuilder and JCR-SQL2
-- [JCR Node Operations](./node-operations.mdx) - low-level JCR CRUD
-- [Replication and Activation](./replication-activation.mdx) - publishing fragments
+- [JCR Node Operations](./node-operations.md) - low-level JCR CRUD
+- [Replication and Activation](./replication-activation.md) - publishing fragments
 - [Multi-Site Manager](./multi-site-manager-msm.md) - language copies and live copies
-- [Sling Models](../backend/sling-models.mdx) - reading fragment data in components
-- [HTL Templates](../htl-templates.mdx) - rendering fragment data
-- [Architecture](../architecture.mdx) - content model and resource resolution
-- [Component Dialogs](../component-dialogs.mdx) - Content Fragment picker field
+- [Sling Models](../backend/sling-models.md) - reading fragment data in components
+- [HTL Templates](../htl-templates.md) - rendering fragment data
+- [Architecture](../architecture.md) - content model and resource resolution
+- [Component Dialogs](../component-dialogs.md) - Content Fragment picker field
 - [Experience Fragments](./experience-fragments.md) - XF vs CF comparison
 - [Tags and Taxonomies](./tags-taxonomies.md) - tagging fragments
-- [AEM as a Cloud Service](../infrastructure/cloud-service.mdx) - Content Distribution and migration
-- [Groovy Console](../groovy-console.mdx) - bulk fragment operations
+- [AEM as a Cloud Service](../infrastructure/cloud-service.md) - Content Distribution and migration
+- [Groovy Console](../groovy-console.md) - bulk fragment operations

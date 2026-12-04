@@ -9,6 +9,7 @@ keywords:
     - qlora
     - supervised fine tuning
     - preference tuning
+order: 21
 ---
 
 # Fine-Tuning & Model Adaptation
