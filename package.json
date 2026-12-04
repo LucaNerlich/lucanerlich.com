@@ -9,6 +9,7 @@
         "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs && node scripts/assemble-coolify-nginx.mjs",
         "preview": "vite preview",
         "coolify:nginx": "node scripts/assemble-coolify-nginx.mjs",
+        "test": "node --experimental-loader ./scripts/ts-ext-resolve.mjs --experimental-strip-types --test src/lib/*.test.ts src/apps/splitter/_lib/*.test.ts && node scripts/check-demo-contrast.mjs",
         "clean": "rm -rf dist dist-ssr"
     },
     "dependencies": {
@@ -50,6 +51,7 @@
     },
     "engines": {
         "node": "^24",
-        "pnpm": "^12"
-    }
+        "pnpm": "^10"
+    },
+    "packageManager": "pnpm@10.33.4+sha512.1c67b3b359b2d408119ba1ed289f34b8fc3c6873412bec6fd264fbdc82489e510fcbecb9ce9d22dae7f3b76269d8441046014bdca53b9979cd7a561ad631b800"
 }
