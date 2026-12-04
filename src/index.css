@@ -70,6 +70,9 @@ html[data-theme="dark"] {
 html {
   min-height: 100%;
   background: var(--bg);
+  /* Keep gutter on the viewport only — also putting it on body doubles the
+     reserve when overflow:hidden makes body a scroll container (search lock). */
+  scrollbar-gutter: stable;
 }
 
 body {

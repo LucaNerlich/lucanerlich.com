@@ -13,13 +13,14 @@ import { SearchIcon } from './Icons'
 interface SearchPaletteProps {
   open: boolean
   nav: NavNode[]
+  hasToc?: boolean
   onClose: () => void
   navigate: (to: string) => void
 }
 
 let cachedItems: SearchItem[] | null = null
 
-export default function SearchPalette({ open, nav, onClose, navigate }: SearchPaletteProps) {
+export default function SearchPalette({ open, nav, hasToc = false, onClose, navigate }: SearchPaletteProps) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const [items, setItems] = useState<SearchItem[] | null>(cachedItems)
@@ -123,7 +124,7 @@ export default function SearchPalette({ open, nav, onClose, navigate }: SearchPa
   return (
     <Provider locale="en-US" colorScheme={colorScheme}>
       <div
-        className="search-overlay"
+        className={`search-overlay${hasToc ? ' has-toc' : ''}`}
         onMouseDown={(event) => {
           if (event.target === event.currentTarget) onClose()
         }}

@@ -524,21 +524,28 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: min(12vh, 120px) 16px 24px;
+  display: grid;
+  /* Match .docs-layout so the palette sits in the main content column */
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  align-items: start;
+  padding: min(12vh, 120px) 0 24px;
   background: rgba(16, 16, 16, 0.46);
   backdrop-filter: blur(3px);
   animation: search-fade 120ms ease;
 }
 
+.search-overlay.has-toc {
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--toc-width);
+}
+
 .search-palette {
+  grid-column: 2;
   display: flex;
-  width: 100%;
-  max-width: 660px;
+  width: calc(100% - 104px);
+  max-width: var(--content-width);
   max-height: min(74vh, 720px);
   flex-direction: column;
+  justify-self: center;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -747,6 +754,11 @@
   .toc {
     display: none;
   }
+
+  .search-overlay,
+  .search-overlay.has-toc {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 1024px) {
@@ -828,6 +840,17 @@
 
   .docs-main {
     padding: 34px 24px 80px;
+  }
+
+  .search-overlay,
+  .search-overlay.has-toc {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 16px;
+  }
+
+  .search-palette {
+    grid-column: 1;
+    width: 100%;
   }
 }
 
