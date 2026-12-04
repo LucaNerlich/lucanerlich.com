@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { NavNode } from '../lib/content'
-import { ancestorFolderIds, initialCollapsedFolders } from '../lib/nav'
+import {
+  ancestorFolderIds,
+  folderIdsForRoute,
+  initialCollapsedFolders,
+} from '../lib/nav'
 import { ChevronIcon, CloseIcon } from './Icons'
 
 /** v2: all nesting levels default collapsed; ignore pre-collapse-default prefs. */
@@ -43,7 +47,10 @@ export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarPro
       // Ignore malformed or unavailable storage.
     }
 
-    for (const id of ancestorFolderIds(nav, currentRoute)) {
+    for (const id of [
+      ...ancestorFolderIds(nav, currentRoute),
+      ...folderIdsForRoute(nav, currentRoute),
+    ]) {
       next.delete(id)
     }
     setCollapsed(next)
@@ -145,7 +152,62 @@ function NavNodeView({
   }
 
   const expanded = !collapsed.has(node.id)
-  const active = activeFolders.has(node.id)
+  const active =
+    activeFolders.has(node.id) ||
+    (node.route !== undefined && node.route === currentRoute)
+  const hasChildren = node.children.length > 0
+  const folderStyle = node.color
+    ? ({ '--nav-folder-color': node.color } as CSSProperties)
+    : undefined
+  const childList = expanded && hasChildren && (
+    <ul className="nav-list">
+      {node.children.map((child) => (
+        <NavNodeView
+          key={child.id}
+          node={child}
+          currentRoute={currentRoute}
+          activeFolders={activeFolders}
+          collapsed={collapsed}
+          onToggle={onToggle}
+          onNavigate={onNavigate}
+        />
+      ))}
+    </ul>
+  )
+
+  if (node.route) {
+    return (
+      <li className="nav-item">
+        <div
+          className={`nav-folder-row${active ? ' is-active' : ''}`}
+          style={folderStyle}
+        >
+          {hasChildren ? (
+            <button
+              type="button"
+              className="nav-folder-toggle"
+              aria-expanded={expanded}
+              aria-label={`${expanded ? 'Collapse' : 'Expand'} ${node.title}`}
+              onClick={() => onToggle(node.id)}
+            >
+              <ChevronIcon className={`nav-chevron${expanded ? ' is-expanded' : ''}`} />
+            </button>
+          ) : (
+            <span className="nav-folder-spacer" aria-hidden="true" />
+          )}
+          <a
+            className="nav-folder-link"
+            href={node.route}
+            aria-current={node.route === currentRoute ? 'page' : undefined}
+            onClick={onNavigate}
+          >
+            {node.title}
+          </a>
+        </div>
+        {childList}
+      </li>
+    )
+  }
 
   return (
     <li className="nav-item">
@@ -153,31 +215,13 @@ function NavNodeView({
         type="button"
         className={`nav-folder${active ? ' is-active' : ''}`}
         aria-expanded={expanded}
-        style={
-          node.color
-            ? ({ '--nav-folder-color': node.color } as CSSProperties)
-            : undefined
-        }
+        style={folderStyle}
         onClick={() => onToggle(node.id)}
       >
         <ChevronIcon className={`nav-chevron${expanded ? ' is-expanded' : ''}`} />
         <span>{node.title}</span>
       </button>
-      {expanded && (
-        <ul className="nav-list">
-          {node.children.map((child) => (
-            <NavNodeView
-              key={child.id}
-              node={child}
-              currentRoute={currentRoute}
-              activeFolders={activeFolders}
-              collapsed={collapsed}
-              onToggle={onToggle}
-              onNavigate={onNavigate}
-            />
-          ))}
-        </ul>
-      )}
+      {childList}
     </li>
   )
 }

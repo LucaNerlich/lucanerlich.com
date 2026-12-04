@@ -772,11 +772,16 @@ function buildNavigation(
     folder.children.push({ kind: 'page', page: page.raw })
   }
 
-  const toNav = (node: InternalNavNode): NavNode[] => {
-    if (node.kind === 'page') return []
+  const isIndexPage = (
+    node: InternalNavNode,
+  ): node is { kind: 'page'; page: RawPage } =>
+    node.kind === 'page' && node.page.isIndex
 
+  const toNav = (node: InternalFolder): NavNode[] => {
+    // The root index is the Home page; keep it as a normal nav item.
+    const atRoot = node.segments.length === 0
     const children = node.children
-      .map((child) => child)
+      .filter((child) => atRoot || !isIndexPage(child))
       .sort((a, b) => {
         const orderA = navOrder(a)
         const orderB = navOrder(b)
@@ -796,12 +801,16 @@ function buildNavigation(
         ]
       }
 
+      // Fold the folder index page into the folder link instead of listing it
+      // as a duplicate child with the same title.
+      const indexPage = child.children.find(isIndexPage)
       const nested = toNav(child)
-      if (nested.length === 0) return []
+      if (nested.length === 0 && !indexPage) return []
       const folder: NavFolder = {
         type: 'folder',
         id: `folder:${child.segments.join('/')}`,
         title: child.title,
+        ...(indexPage ? { route: indexPage.page.route } : {}),
         ...(child.expanded ? { expanded: true } : {}),
         ...(child.color ? { color: child.color } : {}),
         children: nested,

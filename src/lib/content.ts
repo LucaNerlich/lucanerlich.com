@@ -32,6 +32,8 @@ export interface NavFolder {
   type: 'folder'
   id: string
   title: string
+  /** Route of the folder index page, when the folder has one. */
+  route?: string
   /** When true, folder starts expanded in the sidebar (default is collapsed). */
   expanded?: boolean
   /** Optional sidebar title color from the folder config.yaml. */

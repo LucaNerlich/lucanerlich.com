@@ -242,7 +242,8 @@
 }
 
 .nav-link,
-.nav-folder {
+.nav-folder,
+.nav-folder-row {
   display: flex;
   width: 100%;
   align-items: center;
@@ -267,18 +268,52 @@
 }
 
 .nav-link:hover,
-.nav-folder:hover {
+.nav-folder:hover,
+.nav-folder-row:hover {
   background: var(--bg-muted);
   color: var(--text-strong);
 }
 
-.nav-folder {
+.nav-folder,
+.nav-folder-row {
   color: var(--nav-folder-color, var(--text));
   font-weight: 600;
 }
 
-.nav-folder.is-active {
+.nav-folder-row {
+  cursor: default;
+}
+
+.nav-folder.is-active,
+.nav-folder-row.is-active {
   color: var(--text-strong);
+}
+
+.nav-folder-link {
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.nav-folder-toggle,
+.nav-folder-spacer {
+  display: flex;
+  width: 16px;
+  height: 18px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  margin-left: -1px;
+}
+
+.nav-folder-toggle {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
 }
 
 .nav-link.is-active {

@@ -5,6 +5,8 @@ import {
   allFolderIds,
   ancestorFolderIds,
   defaultExpandedFolderIds,
+  flattenNav,
+  folderIdsForRoute,
   initialCollapsedFolders,
 } from './nav.ts'
 
@@ -13,6 +15,7 @@ const nav: NavNode[] = [
     type: 'folder',
     id: 'folder:algebra',
     title: 'Algebra',
+    route: '/algebra/',
     children: [
       {
         type: 'page',
@@ -24,6 +27,7 @@ const nav: NavNode[] = [
         type: 'folder',
         id: 'folder:algebra/advanced',
         title: 'Advanced',
+        route: '/algebra/advanced/',
         children: [
           {
             type: 'page',
@@ -35,6 +39,7 @@ const nav: NavNode[] = [
             type: 'folder',
             id: 'folder:algebra/advanced/deep',
             title: 'Deep',
+            route: '/algebra/advanced/deep/',
             children: [
               {
                 type: 'page',
@@ -52,6 +57,7 @@ const nav: NavNode[] = [
     type: 'folder',
     id: 'folder:arithmetic',
     title: 'Arithmetic',
+    route: '/arithmetic/',
     expanded: true,
     children: [
       {
@@ -64,6 +70,7 @@ const nav: NavNode[] = [
         type: 'folder',
         id: 'folder:arithmetic/extra',
         title: 'Extra',
+        route: '/arithmetic/extra/',
         children: [
           {
             type: 'page',
@@ -116,5 +123,41 @@ describe('initialCollapsedFolders', () => {
       'folder:algebra',
       'folder:algebra/advanced',
     ])
+  })
+
+  it('opens the active folder and its ancestors on an index route', () => {
+    const collapsed = initialCollapsedFolders(nav, '/algebra/advanced/')
+    assert.equal(collapsed.has('folder:algebra'), false)
+    assert.equal(collapsed.has('folder:algebra/advanced'), false)
+    assert.equal(collapsed.has('folder:algebra/advanced/deep'), true)
+  })
+
+  it('finds folder index routes with their ancestors', () => {
+    assert.deepEqual(folderIdsForRoute(nav, '/algebra/'), ['folder:algebra'])
+    assert.deepEqual(folderIdsForRoute(nav, '/algebra/advanced/'), [
+      'folder:algebra',
+      'folder:algebra/advanced',
+    ])
+    assert.deepEqual(folderIdsForRoute(nav, ''), [])
+  })
+})
+
+describe('flattenNav', () => {
+  it('includes folder index routes before their children', () => {
+    assert.deepEqual(
+      flattenNav(nav).map((page) => page.route),
+      [
+        '/algebra/',
+        '/algebra/linear/',
+        '/algebra/advanced/',
+        '/algebra/advanced/matrix/',
+        '/algebra/advanced/deep/',
+        '/algebra/advanced/deep/tensor/',
+        '/arithmetic/',
+        '/arithmetic/fractions/',
+        '/arithmetic/extra/',
+        '/arithmetic/extra/more/',
+      ],
+    )
   })
 })
