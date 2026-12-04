@@ -3,10 +3,17 @@ import babel from '@rolldown/plugin-babel'
 import macros from 'unplugin-parcel-macros'
 import { defineConfig } from 'vite'
 import { docsPlugin } from './plugins/docs.ts'
+import { optimizeImagesPlugin } from './plugins/optimize-images.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [macros.vite(), docsPlugin(), react(), babel({ presets: [reactCompilerPreset()] })],
+  plugins: [
+    macros.vite(),
+    docsPlugin(),
+    react(),
+    babel({ presets: [reactCompilerPreset()] }),
+    optimizeImagesPlugin(),
+  ],
   build: {
     target: ['es2022'],
   },

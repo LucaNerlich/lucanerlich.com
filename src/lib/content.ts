@@ -13,7 +13,8 @@ export interface DocsPage {
   route: string
   title: string
   description: string
-  html: string
+  /** Present in the SSR bundle; omitted from the client bundle and loaded on demand. */
+  html?: string
   headings: TocHeading[]
   breadcrumb: Breadcrumb[]
   source: string

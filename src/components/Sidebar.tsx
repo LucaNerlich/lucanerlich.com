@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { NavNode } from '../lib/content'
-import { ancestorFolderIds } from '../lib/nav'
+import { ancestorFolderIds, initialCollapsedFolders } from '../lib/nav'
 import { ChevronIcon, CloseIcon } from './Icons'
 
 const STORAGE_KEY = 'docs-collapsed-folders'
@@ -13,18 +13,20 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarProps) {
-  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set())
+  const [collapsed, setCollapsed] = useState<Set<string>>(() =>
+    initialCollapsedFolders(nav, currentRoute),
+  )
   const activeFolders = new Set(ancestorFolderIds(nav, currentRoute))
 
   useEffect(() => {
-    const stored = new Set<string>()
+    const next = initialCollapsedFolders(nav, currentRoute)
     try {
       const raw = localStorage.getItem(STORAGE_KEY)
       if (raw) {
         const parsed: unknown = JSON.parse(raw)
         if (Array.isArray(parsed)) {
           for (const id of parsed) {
-            if (typeof id === 'string') stored.add(id)
+            if (typeof id === 'string') next.add(id)
           }
         }
       }
@@ -33,10 +35,10 @@ export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarPro
     }
 
     for (const id of ancestorFolderIds(nav, currentRoute)) {
-      stored.delete(id)
+      next.delete(id)
     }
-    // The initial render must match the server, which starts fully expanded.
-    setCollapsed(stored)
+    // Match the server (ancestors open, everything else collapsed), then apply storage.
+    setCollapsed(next)
   }, [nav, currentRoute])
 
   const toggleFolder = (id: string) => {

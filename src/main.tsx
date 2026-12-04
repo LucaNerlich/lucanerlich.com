@@ -1,6 +1,5 @@
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
-import '@react-spectrum/s2/page.css'
 import './index.css'
 import './styles/app.css'
 import './styles/markdown.css'

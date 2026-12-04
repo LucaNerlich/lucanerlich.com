@@ -135,7 +135,7 @@ export function docsPlugin(options: DocsPluginOptions = {}): Plugin {
     async load(id) {
       if (id !== RESOLVED_ID) return null
       const model = await getModel()
-      return serializeModel(model)
+      return serializeModel(model, isSsr)
     },
 
     configureServer(server) {
@@ -199,11 +199,20 @@ export function docsPlugin(options: DocsPluginOptions = {}): Plugin {
   }
 }
 
-function serializeModel(model: BuiltDocs): string {
+function serializeModel(model: BuiltDocs, forSsr: boolean): string {
+  const pageMap = forSsr
+    ? model.pageMap
+    : Object.fromEntries(
+        Object.entries(model.pageMap).map(([route, page]) => {
+          const { html: _html, ...meta } = page
+          return [route, meta]
+        }),
+      )
+
   return [
     `export const site = ${JSON.stringify(model.site)};`,
     `export const nav = ${JSON.stringify(model.nav)};`,
-    `export const pageMap = ${JSON.stringify(model.pageMap)};`,
+    `export const pageMap = ${JSON.stringify(pageMap)};`,
   ].join('\n')
 }
 

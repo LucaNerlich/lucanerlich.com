@@ -9,6 +9,17 @@ export function flattenNav(nodes: NavNode[]): NavPage[] {
   return pages
 }
 
+export function allFolderIds(nodes: NavNode[]): string[] {
+  const ids: string[] = []
+  for (const node of nodes) {
+    if (node.type === 'folder') {
+      ids.push(node.id)
+      ids.push(...allFolderIds(node.children))
+    }
+  }
+  return ids
+}
+
 export function ancestorFolderIds(nodes: NavNode[], route: string): string[] {
   const result: string[] = []
 
@@ -27,4 +38,10 @@ export function ancestorFolderIds(nodes: NavNode[], route: string): string[] {
 
   walk(nodes)
   return result
+}
+
+/** Folders start collapsed except ancestors of the current route (keeps prerender HTML small). */
+export function initialCollapsedFolders(nodes: NavNode[], route: string): Set<string> {
+  const open = new Set(ancestorFolderIds(nodes, route))
+  return new Set(allFolderIds(nodes).filter((id) => !open.has(id)))
 }
