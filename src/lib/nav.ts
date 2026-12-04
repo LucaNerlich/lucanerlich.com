@@ -53,9 +53,9 @@ export function defaultExpandedFolderIds(nodes: NavNode[]): string[] {
 }
 
 /**
- * Folders start collapsed except:
+ * Folders at every nesting level start collapsed except:
  * - ancestors of the current route (so the active page is visible)
- * - folders with `expanded: true` in config.yaml
+ * - folders with `expanded: true` in config.yaml (that folder only — not descendants)
  *
  * Pass an empty route for shared SSI chrome (no active page).
  */

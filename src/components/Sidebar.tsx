@@ -3,7 +3,8 @@ import type { NavNode } from '../lib/content'
 import { ancestorFolderIds, initialCollapsedFolders } from '../lib/nav'
 import { ChevronIcon, CloseIcon } from './Icons'
 
-const STORAGE_KEY = 'docs-collapsed-folders'
+/** v2: all nesting levels default collapsed; ignore pre-collapse-default prefs. */
+const STORAGE_KEY = 'docs-collapsed-folders-v2'
 
 interface SidebarProps {
   nav: NavNode[]
