@@ -5,11 +5,13 @@ import { createRoot, type Root } from 'react-dom/client'
 import { nav, pageMap, site } from 'virtual:docs'
 import SearchPalette from './components/SearchPalette'
 import Sidebar from './components/Sidebar'
+import SiteFooter from './components/SiteFooter'
 import Toc from './components/Toc'
 import { ArrowIcon, BookIcon, MenuIcon, MoonIcon, SearchIcon, SunIcon } from './components/Icons'
 import { demoLoaders, isDemoName } from './demos/registry'
 import type { DocsPage, NavPage } from './lib/content'
 import { flattenNav } from './lib/nav'
+import { trackUmamiPageview } from './umami.ts'
 
 const flatPages = flattenNav(nav)
 
@@ -182,6 +184,16 @@ export default function App({ initialPath }: AppProps) {
       : `Page not found · ${site.title}`
   }, [page, route.pathname])
 
+  // SPA pageviews after the initial script load (Umami auto-tracks the first hit).
+  const umamiReady = useRef(false)
+  useEffect(() => {
+    if (!umamiReady.current) {
+      umamiReady.current = true
+      return
+    }
+    trackUmamiPageview(route.pathname, document.title)
+  }, [route.pathname])
+
   const toggleScheme = () => {
     setScheme((current) => {
       const next = current === 'dark' ? 'light' : 'dark'
@@ -268,6 +280,8 @@ export default function App({ initialPath }: AppProps) {
 
           {page && page.headings.length > 0 && <Toc headings={page.headings} />}
         </div>
+
+        <SiteFooter />
       </div>
 
       <SearchPalette

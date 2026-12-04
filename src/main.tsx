@@ -6,7 +6,10 @@ import './styles/app.css'
 import './styles/markdown.css'
 import './css/ifm-bridge.css'
 import './css/custom.css'
+import { initUmami } from './umami.ts'
 import App from './App.tsx'
+
+initUmami()
 
 const container = document.getElementById('root')
 
