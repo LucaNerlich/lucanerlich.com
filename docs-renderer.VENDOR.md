@@ -9,5 +9,9 @@ Kept in sync manually for now (copy of `plugins/`, `scripts/prerender.mjs` + chr
 app shell under `src/`, `vite.config.ts`). Content, redirects, demos, Umami, and
 `SiteFooter` live in this repo.
 
+**Local patch (pending upstream):** Vite `serve` keeps page `html` in `virtual:docs`
+so `localhost:5173` has article bodies (production client build still strips `html`;
+prerender + `ensurePageHtml` supply it).
+
 **Deploy:** Coolify **static** publish of `dist/` with pasted `docker/coolify-nginx.conf`
 (`ssi on` for HTML + 301s). Node `serve` in the app Dockerfile does not expand SSI.
