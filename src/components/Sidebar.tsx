@@ -73,7 +73,10 @@ export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarPro
 
   const activeRoute = personalized ? currentRoute : ''
   const activeFolders = personalized
-    ? new Set(ancestorFolderIds(nav, currentRoute))
+    ? new Set([
+        ...ancestorFolderIds(nav, currentRoute),
+        ...folderIdsForRoute(nav, currentRoute),
+      ])
     : new Set<string>()
 
   return (
