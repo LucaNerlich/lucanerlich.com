@@ -1,6 +1,11 @@
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import {
+  CHROME_SIDEBAR_PATH,
+  CHROME_TOPBAR_PATH,
+  replaceChromeWithIncludes,
+} from './chrome-ssi.mjs'
 
 const root = process.cwd()
 const distDir = path.resolve(root, process.env.DOCS_DIST_DIR ?? 'dist')
@@ -17,13 +22,23 @@ if (!Array.isArray(routes) || routes.length === 0) {
   throw new Error('No documentation routes were generated')
 }
 
+const chrome = entry.renderChrome()
+const chromeDir = path.join(distDir, 'assets', 'chrome')
+await fs.mkdir(chromeDir, { recursive: true })
+await fs.writeFile(path.join(distDir, ...CHROME_TOPBAR_PATH.split('/').filter(Boolean)), chrome.topbar)
+await fs.writeFile(
+  path.join(distDir, ...CHROME_SIDEBAR_PATH.split('/').filter(Boolean)),
+  chrome.sidebar,
+)
+
 let written = 0
 for (const route of routes) {
   const rendered = entry.render(route)
   const title = route === '/' ? site.title : `${rendered.title} · ${site.title}`
   const description = rendered.description || site.description
+  const body = replaceChromeWithIncludes(rendered.html, chrome)
   const html = inject(template, {
-    body: rendered.html,
+    body,
     title,
     description,
     route,
@@ -41,7 +56,7 @@ for (const route of routes) {
 
 const notFound = entry.render('/__not-found__/')
 const notFoundHtml = inject(template, {
-  body: notFound.html,
+  body: replaceChromeWithIncludes(notFound.html, chrome),
   title: `Page not found · ${site.title}`,
   description: site.description,
   route: '/__not-found__/',
@@ -50,7 +65,10 @@ await fs.writeFile(path.join(distDir, '404.html'), notFoundHtml)
 
 await fs.rm(ssrDir, { recursive: true, force: true })
 
-console.log(`Prerendered ${written} documentation pages to ${path.relative(root, distDir)}/`)
+console.log(
+  `Prerendered ${written} documentation pages to ${path.relative(root, distDir)}/ ` +
+    `(shared chrome → assets/chrome/)`,
+)
 
 function inject(template, { body, title, description, route }) {
   const safeTitle = escapeHtml(title)

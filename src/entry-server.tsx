@@ -1,12 +1,19 @@
 import { StrictMode } from 'react'
 import { renderToString } from 'react-dom/server'
-import { pageMap, site } from 'virtual:docs'
+import { nav, pageMap, site } from 'virtual:docs'
 import App from './App'
+import Sidebar from './components/Sidebar'
+import Topbar from './components/Topbar'
 
 export interface RenderedPage {
   html: string
   title: string
   description: string
+}
+
+export interface ChromeFragments {
+  topbar: string
+  sidebar: string
 }
 
 export function getRoutes(): string[] {
@@ -19,6 +26,24 @@ export function getRoutes(): string[] {
 
 export function getSite() {
   return site
+}
+
+/** Shared SSR chrome (full nav, no per-route active). Emitted once for SSI includes. */
+export function renderChrome(): ChromeFragments {
+  return {
+    topbar: renderToString(
+      <Topbar
+        siteTitle={site.title}
+        scheme="light"
+        onOpenSidebar={() => {}}
+        onOpenSearch={() => {}}
+        onToggleScheme={() => {}}
+      />,
+    ),
+    sidebar: renderToString(
+      <Sidebar nav={nav} currentRoute="" open={false} onClose={() => {}} />,
+    ),
+  }
 }
 
 export function render(route: string): RenderedPage {

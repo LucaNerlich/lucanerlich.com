@@ -4,7 +4,8 @@
  * (General → Custom Nginx Configuration).
  *
  * Reads dist/nginx-redirects.conf (emitted by `pnpm build` from redirects.ts)
- * and wraps it in a Coolify-friendly static-site server block.
+ * and wraps it in a Coolify-friendly static-site server block with SSI enabled
+ * for shared chrome fragments under /assets/chrome/.
  *
  * Coolify serves static publish dirs from /usr/share/nginx/html and listens
  * on 80 inside its nginx image. Redeploy after pasting so the config is baked
@@ -44,10 +45,11 @@ const conf = `# Coolify Custom Nginx Configuration
 #   - Site type: Static (or Nixpacks/Dockerfile with "Is it a static site?")
 #   - Publish directory: /dist
 #   - Web server: nginx:alpine
+#   - SSI must stay enabled (shared topbar/sidebar under /assets/chrome/)
 #
 # If you deploy the Dockerfile as a dynamic app (Node \`serve\` on :3000),
 # Coolify proxies to the container and does NOT use this file — use the
-# static + custom nginx path for HTTP 301 redirects.
+# static + custom nginx path for HTTP 301 redirects and SSI chrome.
 
 server {
     listen 80;
@@ -69,6 +71,13 @@ server {
     # Exact-match 301s from redirects.ts (Coolify production path).
 ${indent(redirectsBody, 4)}
 
+    # Shared chrome fragments (topbar/sidebar). Not content-hashed; short cache.
+    location /assets/chrome/ {
+        ssi off;
+        try_files $uri =404;
+        add_header Cache-Control "public, max-age=300";
+    }
+
     location /assets/ {
         try_files $uri =404;
         add_header Cache-Control "public, max-age=31536000, immutable";
@@ -80,11 +89,14 @@ ${indent(redirectsBody, 4)}
     }
 
     location / {
+        ssi on;
+        ssi_types text/html;
         try_files $uri $uri/ $uri/index.html =404;
     }
 
     error_page 404 /404.html;
     location = /404.html {
+        ssi on;
         internal;
     }
 }

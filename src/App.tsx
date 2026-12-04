@@ -4,7 +4,8 @@ import { nav, pageMap, site } from 'virtual:docs'
 import Sidebar from './components/Sidebar'
 import SiteFooter from './components/SiteFooter'
 import Toc from './components/Toc'
-import { ArrowIcon, BookIcon, MenuIcon, MoonIcon, SearchIcon, SunIcon } from './components/Icons'
+import Topbar from './components/Topbar'
+import { ArrowIcon } from './components/Icons'
 import { demoLoaders, isDemoName } from './demos/registry'
 import type { DocsPage, NavPage } from './lib/content'
 import { flattenNav } from './lib/nav'
@@ -248,48 +249,13 @@ export default function App({ initialPath }: AppProps) {
 
   return (
     <div className="docs-shell" data-color-scheme={scheme}>
-      <header className="topbar">
-        <div className="topbar-left">
-          <div className="mobile-menu">
-            <button
-              type="button"
-              className="icon-button"
-              aria-label="Open navigation"
-              onClick={() => setSidebarOpen(true)}
-            >
-              <MenuIcon />
-            </button>
-          </div>
-          <a className="brand" href="/">
-            <span className="brand-mark">
-              <BookIcon width={20} height={20} />
-            </span>
-            <span className="brand-title">{site.title}</span>
-          </a>
-        </div>
-
-        <button
-          type="button"
-          className="search-trigger"
-          onClick={() => setSearchOpen(true)}
-          aria-label="Search documentation"
-        >
-          <SearchIcon className="search-trigger-icon" />
-          <span className="search-trigger-label">Search documentation</span>
-          <kbd className="search-trigger-kbd">⌘ K</kbd>
-        </button>
-
-        <div className="topbar-right">
-          <button
-            type="button"
-            className="icon-button"
-            aria-label={scheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            onClick={toggleScheme}
-          >
-            {scheme === 'dark' ? <SunIcon /> : <MoonIcon />}
-          </button>
-        </div>
-      </header>
+      <Topbar
+        siteTitle={site.title}
+        scheme={scheme}
+        onOpenSidebar={() => setSidebarOpen(true)}
+        onOpenSearch={() => setSearchOpen(true)}
+        onToggleScheme={toggleScheme}
+      />
 
       <div className={`docs-layout${page?.headings.length ? ' has-toc' : ''}`}>
         <Sidebar

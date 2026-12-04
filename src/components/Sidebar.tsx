@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { NavNode } from '../lib/content'
-import { ancestorFolderIds, initialCollapsedFolders } from '../lib/nav'
+import { ancestorFolderIds } from '../lib/nav'
 import { ChevronIcon, CloseIcon } from './Icons'
 
 const STORAGE_KEY = 'docs-collapsed-folders'
@@ -12,14 +12,19 @@ interface SidebarProps {
   onClose: () => void
 }
 
+/**
+ * Shared SSI chrome ships the full nav tree once (all folders expanded, no
+ * active route). First paint / hydrate must match that markup; personalization
+ * (active link + collapsed folders) runs after mount.
+ */
 export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarProps) {
-  // Keep the aside chrome in prerendered HTML for layout, but mount the nav
-  // tree only after hydration so every page does not duplicate the full tree.
-  const [tree, setTree] = useState<{ collapsed: Set<string> } | null>(null)
-  const activeFolders = new Set(ancestorFolderIds(nav, currentRoute))
+  const [personalized, setPersonalized] = useState(false)
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set())
 
   useEffect(() => {
-    const next = initialCollapsedFolders(nav, currentRoute)
+    // Shared SSI chrome ships every folder expanded. Keep that default so
+    // hydrate does not collapse the tree; only apply the user's stored prefs.
+    const next = new Set<string>()
     try {
       const raw = localStorage.getItem(STORAGE_KEY)
       if (raw) {
@@ -37,22 +42,28 @@ export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarPro
     for (const id of ancestorFolderIds(nav, currentRoute)) {
       next.delete(id)
     }
-    setTree({ collapsed: next })
+    setCollapsed(next)
+    setPersonalized(true)
   }, [nav, currentRoute])
 
   const toggleFolder = (id: string) => {
-    setTree((previous) => {
-      const collapsed = new Set(previous?.collapsed ?? [])
-      if (collapsed.has(id)) collapsed.delete(id)
-      else collapsed.add(id)
+    setCollapsed((previous) => {
+      const next = new Set(previous)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify([...collapsed]))
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...next]))
       } catch {
         // Ignore unavailable storage.
       }
-      return { collapsed }
+      return next
     })
   }
+
+  const activeRoute = personalized ? currentRoute : ''
+  const activeFolders = personalized
+    ? new Set(ancestorFolderIds(nav, currentRoute))
+    : new Set<string>()
 
   return (
     <>
@@ -72,10 +83,8 @@ export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarPro
           </button>
         </div>
 
-        <nav className="sidebar-nav" aria-busy={tree ? undefined : true}>
-          {!tree ? (
-            <div className="sidebar-nav-pending" aria-hidden="true" />
-          ) : nav.length === 0 ? (
+        <nav className="sidebar-nav">
+          {nav.length === 0 ? (
             <p className="sidebar-empty">No pages yet.</p>
           ) : (
             <ul className="nav-list nav-list-root">
@@ -83,9 +92,9 @@ export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarPro
                 <NavNodeView
                   key={node.id}
                   node={node}
-                  currentRoute={currentRoute}
+                  currentRoute={activeRoute}
                   activeFolders={activeFolders}
-                  collapsed={tree.collapsed}
+                  collapsed={collapsed}
                   onToggle={toggleFolder}
                   onNavigate={onClose}
                 />
