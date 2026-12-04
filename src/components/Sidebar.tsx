@@ -13,9 +13,9 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarProps) {
-  const [collapsed, setCollapsed] = useState<Set<string>>(() =>
-    initialCollapsedFolders(nav, currentRoute),
-  )
+  // Keep the aside chrome in prerendered HTML for layout, but mount the nav
+  // tree only after hydration so every page does not duplicate the full tree.
+  const [tree, setTree] = useState<{ collapsed: Set<string> } | null>(null)
   const activeFolders = new Set(ancestorFolderIds(nav, currentRoute))
 
   useEffect(() => {
@@ -37,21 +37,20 @@ export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarPro
     for (const id of ancestorFolderIds(nav, currentRoute)) {
       next.delete(id)
     }
-    // Match the server (ancestors open, everything else collapsed), then apply storage.
-    setCollapsed(next)
+    setTree({ collapsed: next })
   }, [nav, currentRoute])
 
   const toggleFolder = (id: string) => {
-    setCollapsed((previous) => {
-      const next = new Set(previous)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
+    setTree((previous) => {
+      const collapsed = new Set(previous?.collapsed ?? [])
+      if (collapsed.has(id)) collapsed.delete(id)
+      else collapsed.add(id)
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify([...next]))
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...collapsed]))
       } catch {
         // Ignore unavailable storage.
       }
-      return next
+      return { collapsed }
     })
   }
 
@@ -73,8 +72,10 @@ export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarPro
           </button>
         </div>
 
-        <nav className="sidebar-nav">
-          {nav.length === 0 ? (
+        <nav className="sidebar-nav" aria-busy={tree ? undefined : true}>
+          {!tree ? (
+            <div className="sidebar-nav-pending" aria-hidden="true" />
+          ) : nav.length === 0 ? (
             <p className="sidebar-empty">No pages yet.</p>
           ) : (
             <ul className="nav-list nav-list-root">
@@ -84,7 +85,7 @@ export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarPro
                   node={node}
                   currentRoute={currentRoute}
                   activeFolders={activeFolders}
-                  collapsed={collapsed}
+                  collapsed={tree.collapsed}
                   onToggle={toggleFolder}
                   onNavigate={onClose}
                 />

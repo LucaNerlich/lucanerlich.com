@@ -41,6 +41,9 @@ type DocsLogger = Pick<Logger, 'warn'>
 const VIRTUAL_ID = 'virtual:docs'
 const RESOLVED_ID = '\0virtual:docs'
 
+/** Cap per-section search body; Fuse only needs a short window for snippets. */
+export const SEARCH_TEXT_MAX = 600
+
 interface DocsPluginOptions {
   docsDir?: string
   siteTitle?: string
@@ -195,7 +198,13 @@ export function docsPlugin(options: DocsPluginOptions = {}): Plugin {
   }
 
   function searchIndex(model: BuiltDocs): SearchIndex {
-    return { version: 1, items: model.search }
+    return {
+      version: 1,
+      items: model.search.map((item) => ({
+        ...item,
+        text: item.text.slice(0, SEARCH_TEXT_MAX),
+      })),
+    }
   }
 }
 
@@ -563,7 +572,7 @@ function remarkExtract(state: ExtractState) {
 
     let current: Section = { section: '', parts: [] }
     const flush = () => {
-      const text = cleanText(current.parts.join(' ')).slice(0, 2400)
+      const text = cleanText(current.parts.join(' ')).slice(0, SEARCH_TEXT_MAX)
       if (text || current.section) {
         state.chunks.push({ section: current.section, slug: current.slug, text })
       }

@@ -40,7 +40,7 @@ export function ancestorFolderIds(nodes: NavNode[], route: string): string[] {
   return result
 }
 
-/** Folders start collapsed except ancestors of the current route (keeps prerender HTML small). */
+/** Folders start collapsed except ancestors of the current route. */
 export function initialCollapsedFolders(nodes: NavNode[], route: string): Set<string> {
   const open = new Set(ancestorFolderIds(nodes, route))
   return new Set(allFolderIds(nodes).filter((id) => !open.has(id)))
