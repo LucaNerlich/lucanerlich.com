@@ -11,6 +11,7 @@ keywords:
   - php visibility
   - php constructors
 sidebar_position: 8
+order: 8
 ---
 
 # Object-Oriented Programming Basics

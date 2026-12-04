@@ -23,6 +23,7 @@ All notable changes to this project will be documented in this file.
 - Collapsed-by-default sidebar folders, thin prerender shell, and search overlay polish from docs-renderer
 
 ### Fixed
+- Beginners-guide chapters regain reading order in the sidebar and prev/next pager (docs-renderer `order` frontmatter; was alphabetical by title after the Docusaurus cutover)
 - Splitter primary button and container-query demo caption meet AA contrast (#1021)
 - Vite serve keeps page HTML in `virtual:docs` so local `pnpm start` is not an empty shell
 

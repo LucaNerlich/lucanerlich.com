@@ -11,6 +11,7 @@ keywords:
     - aem metadata schema
     - aem dynamic media
 sidebar_position: 12
+order: 12
 ---
 
 # Assets & DAM

@@ -11,6 +11,7 @@ keywords:
     - css typography
     - google fonts css
 sidebar_position: 4
+order: 4
 ---
 
 # Colors & Typography

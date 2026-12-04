@@ -11,6 +11,7 @@ keywords:
   - aem html template language
   - aem use api
 sidebar_position: 5
+order: 5
 ---
 
 # HTL Templates

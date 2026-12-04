@@ -12,6 +12,7 @@ keywords:
   - rust Cargo.toml
   - rust crates.io
 sidebar_position: 10
+order: 10
 ---
 
 # Modules & Crates

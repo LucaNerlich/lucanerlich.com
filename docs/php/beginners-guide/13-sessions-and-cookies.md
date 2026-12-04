@@ -11,6 +11,7 @@ keywords:
   - php authentication
   - php flash messages
 sidebar_position: 13
+order: 13
 ---
 
 # Sessions & Cookies

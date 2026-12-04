@@ -11,6 +11,7 @@ keywords:
   - sudo sudoers
   - umask setuid
 sidebar_position: 5
+order: 5
 ---
 
 # Permissions and Ownership

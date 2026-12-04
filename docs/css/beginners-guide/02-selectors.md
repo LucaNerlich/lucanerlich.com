@@ -11,6 +11,7 @@ keywords:
     - css descendant selector
     - css attribute selector
 sidebar_position: 2
+order: 2
 ---
 
 # Selectors

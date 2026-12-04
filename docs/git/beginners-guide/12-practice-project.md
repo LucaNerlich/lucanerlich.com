@@ -12,6 +12,7 @@ keywords:
   - git release workflow
   - squash merge
 sidebar_position: 12
+order: 12
 ---
 
 # Practice Project

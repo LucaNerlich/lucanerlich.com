@@ -11,6 +11,7 @@ keywords:
   - bash error handling
   - heredoc bash
 sidebar_position: 8
+order: 8
 ---
 
 # Functions and Script Patterns

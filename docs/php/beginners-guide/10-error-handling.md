@@ -11,6 +11,7 @@ keywords:
   - php debugging
   - php xdebug
 sidebar_position: 10
+order: 10
 ---
 
 # Error Handling & Debugging

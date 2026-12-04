@@ -11,6 +11,7 @@ keywords:
   - strapi events
   - strapi integrations
 sidebar_position: 9
+order: 9
 ---
 
 # Lifecycle Hooks & Webhooks

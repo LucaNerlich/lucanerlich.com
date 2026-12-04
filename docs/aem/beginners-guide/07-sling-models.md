@@ -11,6 +11,7 @@ keywords:
   - aem sling model annotations
   - aem model exporter
 sidebar_position: 7
+order: 7
 ---
 
 # Sling Models

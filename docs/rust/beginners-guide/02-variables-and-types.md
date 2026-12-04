@@ -12,6 +12,7 @@ keywords:
   - rust shadowing
   - rust integers
 sidebar_position: 2
+order: 2
 ---
 
 # Variables & Types

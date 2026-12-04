@@ -12,6 +12,7 @@ keywords:
   - rebase vs merge
   - golden rule of rebasing
 sidebar_position: 5
+order: 5
 ---
 
 # Rebasing

@@ -12,6 +12,7 @@ keywords:
   - expect matchers
   - beforeEach afterEach
 sidebar_position: 2
+order: 2
 ---
 
 # Unit Testing in JavaScript & TypeScript

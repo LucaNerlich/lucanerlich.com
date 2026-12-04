@@ -12,6 +12,7 @@ keywords:
   - visual regression testing
   - component snapshots
 sidebar_position: 9
+order: 9
 ---
 
 # Snapshot & Visual Testing

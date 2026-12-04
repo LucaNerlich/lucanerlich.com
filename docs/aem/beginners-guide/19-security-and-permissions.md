@@ -11,6 +11,7 @@ keywords:
     - aem service user
     - aem closed user group
 sidebar_position: 19
+order: 19
 ---
 
 # Security & Permissions

@@ -12,6 +12,7 @@ keywords:
   - testing forms react
   - testing async react
 sidebar_position: 8
+order: 8
 ---
 
 # React Component Testing

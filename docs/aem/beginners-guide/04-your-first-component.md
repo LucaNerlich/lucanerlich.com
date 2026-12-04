@@ -11,6 +11,7 @@ keywords:
   - aem hello world
   - aem component structure
 sidebar_position: 4
+order: 4
 ---
 
 # Your First Component

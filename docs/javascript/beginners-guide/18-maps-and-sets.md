@@ -12,6 +12,7 @@ keywords:
   - set operations
   - remove duplicates javascript
 sidebar_position: 18
+order: 18
 ---
 
 # Map, Set, WeakMap & WeakSet

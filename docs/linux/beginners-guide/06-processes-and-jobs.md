@@ -11,6 +11,7 @@ keywords:
   - background jobs nohup
   - linux signals
 sidebar_position: 6
+order: 6
 ---
 
 # Processes and Jobs

@@ -12,6 +12,7 @@ keywords:
   - Exclude Extract NonNullable
   - mapped types
 sidebar_position: 8
+order: 8
 ---
 
 # Utility Types

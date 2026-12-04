@@ -11,6 +11,7 @@ keywords:
   - stream api
   - method references
 sidebar_position: 15
+order: 15
 ---
 
 # Streams & Lambdas

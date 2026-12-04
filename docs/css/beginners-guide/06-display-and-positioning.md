@@ -11,6 +11,7 @@ keywords:
     - css z-index
     - css block inline
 sidebar_position: 6
+order: 6
 ---
 
 # Display & Positioning

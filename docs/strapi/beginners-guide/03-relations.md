@@ -11,6 +11,7 @@ keywords:
   - strapi populate
   - strapi content relations
 sidebar_position: 3
+order: 3
 ---
 
 # Relations

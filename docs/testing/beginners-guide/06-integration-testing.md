@@ -12,6 +12,7 @@ keywords:
   - testing with docker
   - database integration test
 sidebar_position: 6
+order: 6
 ---
 
 # Integration Testing

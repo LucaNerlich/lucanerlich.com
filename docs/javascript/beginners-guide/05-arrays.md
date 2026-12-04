@@ -11,6 +11,7 @@ keywords:
   - destructuring
   - spread operator
 sidebar_position: 5
+order: 5
 ---
 
 # Arrays

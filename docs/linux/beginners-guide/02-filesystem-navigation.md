@@ -11,6 +11,7 @@ keywords:
   - absolute relative path
   - /etc /var /usr /tmp /proc
 sidebar_position: 2
+order: 2
 ---
 
 # Filesystem Navigation

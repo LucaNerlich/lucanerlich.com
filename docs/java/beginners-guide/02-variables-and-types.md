@@ -11,6 +11,7 @@ keywords:
   - type casting
   - java operators
 sidebar_position: 2
+order: 2
 ---
 
 # Variables, Types & Operators

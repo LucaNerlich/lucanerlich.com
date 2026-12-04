@@ -11,6 +11,7 @@ keywords:
   - gradle dependencies
   - gradle fat jar
 sidebar_position: 14
+order: 14
 ---
 
 # Gradle

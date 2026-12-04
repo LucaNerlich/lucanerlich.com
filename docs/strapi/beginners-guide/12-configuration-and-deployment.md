@@ -12,6 +12,7 @@ keywords:
   - strapi vps
   - strapi pm2
 sidebar_position: 12
+order: 12
 ---
 
 # Configuration & Deployment

@@ -11,6 +11,7 @@ keywords:
     - aem content distribution
     - aem replication agent
 sidebar_position: 16
+order: 16
 ---
 
 # Publishing & Replication

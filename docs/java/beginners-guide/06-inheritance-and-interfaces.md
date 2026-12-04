@@ -11,6 +11,7 @@ keywords:
   - abstract class
   - sealed classes
 sidebar_position: 6
+order: 6
 ---
 
 # Inheritance & Interfaces

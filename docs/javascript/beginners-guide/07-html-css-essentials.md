@@ -11,6 +11,7 @@ keywords:
   - responsive design
   - semantic html
 sidebar_position: 7
+order: 7
 ---
 
 # HTML & CSS Essentials

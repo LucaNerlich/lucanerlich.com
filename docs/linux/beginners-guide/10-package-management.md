@@ -11,6 +11,7 @@ keywords:
   - linux package manager
   - PPA ubuntu
 sidebar_position: 10
+order: 10
 ---
 
 # Package Management

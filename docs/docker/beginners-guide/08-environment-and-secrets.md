@@ -12,6 +12,7 @@ keywords:
   - runtime injection
   - docker compose secrets
 sidebar_position: 8
+order: 8
 ---
 
 # Environment Variables and Secrets

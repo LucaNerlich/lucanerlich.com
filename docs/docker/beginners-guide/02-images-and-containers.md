@@ -12,6 +12,7 @@ keywords:
   - docker rm
   - docker images
 sidebar_position: 2
+order: 2
 ---
 
 # Images and Containers

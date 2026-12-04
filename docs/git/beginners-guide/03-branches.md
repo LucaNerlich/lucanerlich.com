@@ -12,6 +12,7 @@ keywords:
   - detached head
   - branching strategy
 sidebar_position: 3
+order: 3
 ---
 
 # Branches

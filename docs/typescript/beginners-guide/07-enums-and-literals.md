@@ -12,6 +12,7 @@ keywords:
   - discriminated union
   - exhaustive check typescript
 sidebar_position: 7
+order: 7
 ---
 
 # Enums & Literal Types

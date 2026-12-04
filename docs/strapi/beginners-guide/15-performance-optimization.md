@@ -11,6 +11,7 @@ keywords:
   - strapi database indexing
   - strapi monitoring
 sidebar_position: 15
+order: 15
 ---
 
 # Performance Optimization

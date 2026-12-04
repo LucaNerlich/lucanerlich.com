@@ -11,6 +11,7 @@ keywords:
     - css z-index problems
     - css common mistakes
 sidebar_position: 17
+order: 17
 ---
 
 # Debugging & Common Pitfalls

@@ -14,6 +14,7 @@ keywords:
   - docker scout
   - image scanning
 sidebar_position: 9
+order: 9
 ---
 
 # Registries and Image Management

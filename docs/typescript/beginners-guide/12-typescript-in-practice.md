@@ -12,6 +12,7 @@ keywords:
   - migrate javascript to typescript
   - typescript patterns
 sidebar_position: 12
+order: 12
 ---
 
 # TypeScript in Practice

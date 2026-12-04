@@ -11,6 +11,7 @@ keywords:
   - rust task manager
   - rust project tutorial
 sidebar_position: 14
+order: 14
 ---
 
 # Project: CLI Task Manager

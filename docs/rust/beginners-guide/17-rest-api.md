@@ -12,6 +12,7 @@ keywords:
   - rust sqlite
   - rust web framework
 sidebar_position: 17
+order: 17
 ---
 
 # REST API with Actix Web

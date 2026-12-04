@@ -11,6 +11,7 @@ keywords:
     - css portfolio project
     - css project ideas
 sidebar_position: 18
+order: 18
 ---
 
 # Practice Projects

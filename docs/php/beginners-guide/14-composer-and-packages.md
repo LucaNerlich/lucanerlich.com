@@ -11,6 +11,7 @@ keywords:
   - composer autoload
   - php packages
 sidebar_position: 14
+order: 14
 ---
 
 # Composer & Packages

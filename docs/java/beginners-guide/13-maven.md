@@ -11,6 +11,7 @@ keywords:
   - fat jar maven
   - maven project
 sidebar_position: 13
+order: 13
 ---
 
 # Maven

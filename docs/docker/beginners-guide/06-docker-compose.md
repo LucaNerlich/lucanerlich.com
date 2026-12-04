@@ -12,6 +12,7 @@ keywords:
   - compose volumes
   - compose networking
 sidebar_position: 6
+order: 6
 ---
 
 # Docker Compose

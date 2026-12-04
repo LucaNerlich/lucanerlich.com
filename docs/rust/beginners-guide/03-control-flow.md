@@ -12,6 +12,7 @@ keywords:
   - rust control flow
   - rust expressions
 sidebar_position: 3
+order: 3
 ---
 
 # Control Flow

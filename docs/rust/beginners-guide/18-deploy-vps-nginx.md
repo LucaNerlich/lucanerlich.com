@@ -12,6 +12,7 @@ keywords:
   - rust docker
   - rust github actions
 sidebar_position: 18
+order: 18
 ---
 
 # Deploy to a VPS with nginx

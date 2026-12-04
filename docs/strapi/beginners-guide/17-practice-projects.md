@@ -11,6 +11,7 @@ keywords:
   - strapi portfolio
   - strapi tutorial projects
 sidebar_position: 17
+order: 17
 ---
 
 # Practice Projects

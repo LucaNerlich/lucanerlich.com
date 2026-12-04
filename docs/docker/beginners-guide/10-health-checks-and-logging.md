@@ -12,6 +12,7 @@ keywords:
   - container health
   - docker inspect
 sidebar_position: 10
+order: 10
 ---
 
 # Health Checks and Logging

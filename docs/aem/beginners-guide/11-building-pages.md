@@ -11,6 +11,7 @@ keywords:
   - aem page building
   - aem layout container
 sidebar_position: 11
+order: 11
 ---
 
 # Building Pages

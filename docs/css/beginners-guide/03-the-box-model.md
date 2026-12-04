@@ -11,6 +11,7 @@ keywords:
     - box-sizing border-box
     - css spacing
 sidebar_position: 3
+order: 3
 ---
 
 # The Box Model

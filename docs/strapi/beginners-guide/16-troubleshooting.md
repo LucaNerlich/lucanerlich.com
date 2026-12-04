@@ -11,6 +11,7 @@ keywords:
   - strapi 4 to 5 migration
   - strapi common issues
 sidebar_position: 16
+order: 16
 ---
 
 # Troubleshooting & Migration Guide

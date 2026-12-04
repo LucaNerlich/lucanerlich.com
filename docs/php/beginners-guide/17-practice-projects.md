@@ -11,6 +11,7 @@ keywords:
   - php beginner projects
   - php portfolio
 sidebar_position: 17
+order: 17
 ---
 
 # Practice Projects

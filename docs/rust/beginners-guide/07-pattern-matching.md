@@ -12,6 +12,7 @@ keywords:
   - rust match guard
   - rust while let
 sidebar_position: 7
+order: 7
 ---
 
 # Pattern Matching

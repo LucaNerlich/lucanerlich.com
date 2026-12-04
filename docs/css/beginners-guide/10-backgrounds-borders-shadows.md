@@ -11,6 +11,7 @@ keywords:
     - css box-shadow
     - css text-shadow
 sidebar_position: 10
+order: 10
 ---
 
 # Backgrounds, Borders & Shadows

@@ -11,6 +11,7 @@ keywords:
     - jcr-sql2
     - aem traversal
 sidebar_position: 14
+order: 14
 ---
 
 # Search & Indexing

@@ -11,6 +11,7 @@ keywords:
   - php array functions
   - php foreach
 sidebar_position: 6
+order: 6
 ---
 
 # Strings & Arrays

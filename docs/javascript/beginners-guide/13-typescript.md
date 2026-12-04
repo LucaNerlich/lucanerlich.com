@@ -11,6 +11,7 @@ keywords:
   - typescript interfaces
   - typescript generics
 sidebar_position: 13
+order: 13
 ---
 
 # TypeScript

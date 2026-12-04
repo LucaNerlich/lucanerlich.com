@@ -12,6 +12,7 @@ keywords:
   - hello world rust
   - rust beginner
 sidebar_position: 1
+order: 1
 ---
 
 # Introduction & Environment Setup

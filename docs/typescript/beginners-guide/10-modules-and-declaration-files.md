@@ -12,6 +12,7 @@ keywords:
   - DefinitelyTyped
   - "@types packages"
 sidebar_position: 10
+order: 10
 ---
 
 # Modules & Declaration Files

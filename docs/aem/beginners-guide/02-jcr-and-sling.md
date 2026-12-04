@@ -11,6 +11,7 @@ keywords:
     - aem crxde lite
     - aem content repository
 sidebar_position: 2
+order: 2
 ---
 
 # The JCR & Sling

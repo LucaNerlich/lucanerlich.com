@@ -11,6 +11,7 @@ keywords:
   - strapi ci/cd
   - strapi automated deployment
 sidebar_position: 14
+order: 14
 ---
 
 # Docker & Deployment Automation

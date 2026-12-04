@@ -11,6 +11,7 @@ keywords:
     - aem debugging
     - aem remote debug
 sidebar_position: 20
+order: 20
 ---
 
 # Testing & Debugging

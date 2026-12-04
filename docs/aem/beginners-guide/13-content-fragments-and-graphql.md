@@ -11,6 +11,7 @@ keywords:
   - aem content fragment models
   - aem persisted queries
 sidebar_position: 13
+order: 13
 ---
 
 # Content Fragments & GraphQL

@@ -11,6 +11,7 @@ keywords:
   - nginx reverse proxy
   - java production
 sidebar_position: 12
+order: 12
 ---
 
 # Deploying to a VPS with Nginx

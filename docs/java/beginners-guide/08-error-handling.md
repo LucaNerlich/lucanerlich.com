@@ -11,6 +11,7 @@ keywords:
   - try-with-resources
   - custom exceptions
 sidebar_position: 8
+order: 8
 ---
 
 # Error Handling

@@ -12,6 +12,7 @@ keywords:
   - conflict resolution
   - git mergetool
 sidebar_position: 4
+order: 4
 ---
 
 # Merging

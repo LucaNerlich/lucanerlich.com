@@ -11,6 +11,7 @@ keywords:
   - aem translation
   - aem i18n
 sidebar_position: 15
+order: 15
 ---
 
 # Multi-Site Manager & i18n

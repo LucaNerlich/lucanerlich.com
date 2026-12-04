@@ -11,6 +11,7 @@ keywords:
   - strapi business logic
   - strapi document service
 sidebar_position: 7
+order: 7
 ---
 
 # Custom Controllers & Services
