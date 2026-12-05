@@ -1,3 +1,10 @@
+---
+title: Changelog
+description: Release history for lucanerlich.com.
+slug: /changelog
+hidden: true
+---
+
 # Changelog
 
 All notable changes to this project will be documented in this file.

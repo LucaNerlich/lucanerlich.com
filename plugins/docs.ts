@@ -379,8 +379,18 @@ async function scanDocs(rootDir: string, logger: DocsLogger): Promise<ScanResult
       const abs = path.join(dir, entry.name)
       if (entry.isDirectory()) {
         await walk(abs)
-      } else if (entry.isFile() && /\.md$/i.test(entry.name)) {
+        continue
+      }
+      if (!/\.md$/i.test(entry.name)) continue
+      if (entry.isFile()) {
         files.push(abs)
+        continue
+      }
+      // Follow symlinked Markdown files (e.g. docs/changelog.md -> ../CHANGELOG.md)
+      // so one file can back a docs page without a second copy.
+      if (entry.isSymbolicLink()) {
+        const stat = await fs.stat(abs).catch(() => null)
+        if (stat?.isFile()) files.push(abs)
       }
     }
   }

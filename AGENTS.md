@@ -153,8 +153,7 @@ docs-renderer.VENDOR.md  # Engine provenance
 ### Updating the changelog
 
 1. Edit the root `CHANGELOG.md` (canonical release history)
-2. Run `pnpm changelog:sync` or any `pnpm start` / `pnpm build`
-3. `docs/changelog.md` is generated from the root file; commit both
+2. `docs/changelog.md` is a symlink to it, so there is no second copy to update
 
 ### Moving or renaming a doc
 
