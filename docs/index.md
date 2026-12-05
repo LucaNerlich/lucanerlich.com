@@ -2,6 +2,7 @@
 order: 3
 slug: /
 title: Home
+hidden: true
 description: "Technical documentation and guides for AEM, Java, JavaScript, Strapi, and software design patterns."
 ---
 
