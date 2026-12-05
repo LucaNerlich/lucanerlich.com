@@ -196,6 +196,7 @@
 .doc {
   width: 100%;
   max-width: var(--content-width);
+  min-width: 0;
 }
 
 /* Sidebar */
