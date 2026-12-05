@@ -17,6 +17,7 @@ export const DEMO_NAMES = [
     'TransitionDemo',
     'AppsIndex',
     'SplitterApp',
+    'WichtelnApp',
 ] as const
 
 export type DemoName = (typeof DEMO_NAMES)[number]

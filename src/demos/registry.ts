@@ -30,4 +30,6 @@ export const demoLoaders: Record<DemoName, () => Promise<DemoComponent>> = {
     AppsIndex: () => import('../apps/AppsIndexDemo').then((mod) => mod.default),
     SplitterApp: () =>
         import('../apps/splitter/SplitterAppDemo').then((mod) => mod.default),
+    WichtelnApp: () =>
+        import('../apps/wichteln/WichtelnAppDemo').then((mod) => mod.default),
 }

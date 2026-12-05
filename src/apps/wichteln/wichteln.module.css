@@ -1,0 +1,324 @@
+.page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+}
+
+.title {
+    margin: 0;
+    font-size: 2rem;
+    line-height: 1.1;
+}
+
+.subtitle {
+    margin: 0;
+    color: var(--custom-muted);
+    max-width: 60ch;
+}
+
+.errorBanner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: color-mix(in srgb, var(--custom-text-negative) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--custom-text-negative) 50%, transparent);
+    border-radius: 8px;
+    color: var(--ifm-font-color-base);
+    font-size: 0.9rem;
+}
+
+.errorClose {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 1.25rem;
+    cursor: pointer;
+    padding: 0 0.25rem;
+    line-height: 1;
+}
+
+.errorClose:focus-visible {
+    outline: 2px solid var(--ifm-color-primary);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.sectionTitle {
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.85rem;
+    color: var(--custom-muted);
+}
+
+.input {
+    background: var(--ifm-background-color);
+    color: var(--ifm-font-color-base);
+    border: 1px solid var(--ifm-color-emphasis-200);
+    border-radius: 6px;
+    padding: 0.5rem 0.625rem;
+    font: inherit;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.input:focus {
+    outline: 2px solid var(--ifm-color-primary);
+    outline-offset: 1px;
+    border-color: transparent;
+}
+
+.input[aria-invalid='true'] {
+    border-color: var(--custom-text-negative);
+}
+
+.fieldError {
+    margin: 0;
+    color: var(--custom-text-negative);
+    font-size: 0.85rem;
+}
+
+.formActions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.primaryButton {
+    background: var(--ifm-color-primary-dark);
+    color: #fff;
+    border: 1px solid var(--ifm-color-primary-dark);
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    transition: background 120ms ease;
+}
+
+.primaryButton:hover:not(:disabled) {
+    background: var(--ifm-color-primary-darker);
+    border-color: var(--ifm-color-primary-darker);
+}
+
+.primaryButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.primaryButton:focus-visible,
+.secondaryButton:focus-visible,
+.actionButton:focus-visible,
+.actionButtonDanger:focus-visible {
+    outline: 2px solid var(--ifm-color-primary);
+    outline-offset: 2px;
+}
+
+.secondaryButton {
+    background: transparent;
+    color: var(--ifm-font-color-base);
+    border: 1px solid var(--ifm-color-emphasis-300);
+    border-radius: 6px;
+    padding: 0.5rem 0.875rem;
+    cursor: pointer;
+    font: inherit;
+}
+
+.secondaryButton:hover:not(:disabled) {
+    background: var(--ifm-color-emphasis-100);
+}
+
+.secondaryButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.participantList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.participantItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--ifm-background-surface-color);
+    border: 1px solid var(--ifm-color-emphasis-200);
+    border-radius: 10px;
+}
+
+.participantInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+}
+
+.participantName {
+    font-weight: 600;
+    font-size: 0.9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.participantProfile {
+    font-size: 0.75rem;
+    color: var(--custom-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.participantProfile:hover {
+    color: var(--ifm-color-primary);
+}
+
+.participantActions {
+    display: flex;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.actionButton {
+    background: none;
+    border: 1px solid var(--ifm-color-emphasis-200);
+    border-radius: 6px;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+    color: var(--ifm-font-color-base);
+    cursor: pointer;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease;
+}
+
+.actionButton:hover {
+    background: var(--ifm-color-emphasis-100);
+    border-color: var(--ifm-color-emphasis-400);
+}
+
+.actionButtonDanger {
+    background: none;
+    border: 1px solid var(--ifm-color-emphasis-200);
+    border-radius: 6px;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+    color: var(--custom-text-negative);
+    cursor: pointer;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease;
+}
+
+.actionButtonDanger:hover {
+    background: color-mix(in srgb, var(--custom-text-negative) 10%, transparent);
+    border-color: var(--custom-text-negative);
+}
+
+.actionGroup {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.hint {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--custom-muted);
+}
+
+.assignmentList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.assignmentItem {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: var(--ifm-background-surface-color);
+    border: 1px solid var(--ifm-color-emphasis-200);
+    border-radius: 10px;
+    font-size: 0.9rem;
+}
+
+.assignmentGiver {
+    font-weight: 600;
+}
+
+.assignmentArrow {
+    color: var(--custom-muted);
+}
+
+.assignmentReceiver {
+    color: var(--custom-muted);
+}
+
+.assignmentItem .actionButton {
+    margin-left: auto;
+}
+
+@media (max-width: 640px) {
+    .participantItem {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .participantActions {
+        width: 100%;
+    }
+
+    .actionGroup {
+        flex-direction: column;
+    }
+
+    .actionGroup > * {
+        width: 100%;
+    }
+
+    .assignmentItem {
+        flex-wrap: wrap;
+    }
+}

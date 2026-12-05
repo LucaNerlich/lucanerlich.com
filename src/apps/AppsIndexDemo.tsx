@@ -16,6 +16,13 @@ const APPS: AppEntry[] = [
             'Who owes whom how much. Per-expense participants, unequal splits, multi-currency, shareable ?s= URL sessions.',
         icon: '🧮',
     },
+    {
+        slug: 'wichteln',
+        title: 'Wichteln',
+        description:
+            'Run a gift exchange: manage participants, draw names at random, and export a secret assignment file for each person.',
+        icon: '🎁',
+    },
 ]
 
 export default function AppsIndexDemo(): ReactNode {
