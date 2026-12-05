@@ -44,18 +44,25 @@ export default function App({ initialPath }: AppProps) {
     }
 
     const pathname = normalizePath(url.pathname)
-    const finish = () => {
+    const currentPath = normalizePath(window.location.pathname)
+    const finish = (bumpHtml: boolean) => {
       window.history.pushState(null, '', `${pathname}${url.search}${url.hash}`)
       setRoute({ pathname, hash: url.hash })
       setSearchOpen(false)
       setSidebarOpen(false)
+      if (bumpHtml) setHtmlVersion((value) => value + 1)
+    }
+
+    // Same-page hash jumps must not remount article HTML (TOC scroll spy + demos).
+    if (pathname === currentPath && pageMap[pathname]) {
+      finish(false)
+      return
     }
 
     if (pageMap[pathname]) {
       void ensurePageHtml(pathname)
         .then(() => {
-          setHtmlVersion((value) => value + 1)
-          finish()
+          finish(true)
         })
         .catch(() => {
           window.location.assign(`${pathname}${url.search}${url.hash}`)
@@ -63,7 +70,7 @@ export default function App({ initialPath }: AppProps) {
       return
     }
 
-    finish()
+    finish(false)
   }, [])
 
   useEffect(() => {

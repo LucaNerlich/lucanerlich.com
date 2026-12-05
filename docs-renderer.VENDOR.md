@@ -10,6 +10,12 @@ Site-specific (not from upstream): `SiteFooter`, Umami, demos, redirects, conten
 symlinked-Markdown support in `plugins/docs.ts` (`docs/changelog.md` links to the root
 `CHANGELOG.md`).
 
+**Upstream candidate:** mobile in-page TOC (`src/components/Toc.tsx` + `.toc-mobile*` in
+`src/styles/app.css`). Below 1180px the desktop rail was `display: none` with no
+replacement; this site ships a floating “On this page” control + bottom sheet. Prefer
+landing the same UX in [docs-renderer](https://github.com/LucaNerlich/docs-renderer)
+when syncing the vendor again.
+
 Kept in sync manually for now (copy of `plugins/`, `scripts/prerender.mjs` + chrome SSI,
 app shell under `src/`, `vite.config.ts`).
 
