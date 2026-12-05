@@ -150,6 +150,12 @@ docs-renderer.VENDOR.md  # Engine provenance
 1. Append `{ from, to }` in `redirects.ts` (trailing slashes)
 2. Run `pnpm build` (fails on duplicate/shadow/missing target)
 
+### Updating the changelog
+
+1. Edit the root `CHANGELOG.md` (canonical release history)
+2. Run `pnpm changelog:sync` or any `pnpm start` / `pnpm build`
+3. `docs/changelog.md` is generated from the root file; commit both
+
 ### Moving or renaming a doc
 
 1. Move/rename the file

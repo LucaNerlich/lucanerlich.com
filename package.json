@@ -4,11 +4,12 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "start": "vite",
-        "dev": "vite",
-        "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs && node scripts/assemble-coolify-nginx.mjs",
+        "start": "node scripts/sync-changelog.mjs && vite",
+        "dev": "node scripts/sync-changelog.mjs && vite",
+        "build": "node scripts/sync-changelog.mjs && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs && node scripts/assemble-coolify-nginx.mjs",
         "preview": "vite preview",
         "coolify:nginx": "node scripts/assemble-coolify-nginx.mjs",
+        "changelog:sync": "node scripts/sync-changelog.mjs",
         "test": "node --experimental-loader ./scripts/ts-ext-resolve.mjs --experimental-strip-types --test plugins/*.test.ts src/lib/*.test.ts src/apps/*/_lib/*.test.ts && node scripts/check-demo-contrast.mjs",
         "clean": "rm -rf dist dist-ssr"
     },
