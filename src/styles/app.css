@@ -463,7 +463,7 @@
 
 /* Table of contents */
 
-.toc {
+.toc-rail {
   position: sticky;
   top: calc(var(--topbar-height) + 28px);
   max-height: calc(100vh - var(--topbar-height) - 56px);
@@ -496,6 +496,7 @@
   color: var(--text-muted);
   font-size: 13px;
   line-height: 1.45;
+  overflow-wrap: anywhere;
   text-decoration: none;
 }
 
@@ -512,6 +513,12 @@
   border-left-color: var(--accent);
   color: var(--accent-strong);
   font-weight: 600;
+}
+
+/* Mobile / narrow: floating "On this page" (desktop rail stays above 1180px) */
+
+.toc-mobile {
+  display: none;
 }
 
 /* Not found */
@@ -791,8 +798,148 @@
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   }
 
-  .toc {
+  .toc-rail {
     display: none;
+  }
+
+  .toc-mobile {
+    display: block;
+  }
+
+  /*
+   * Default CSS placement for non-overflowing pages. When the layout viewport
+   * expands (common with wide tables on mobile), Toc.tsx pins this dock to
+   * window.visualViewport via inline left/width/bottom.
+   */
+  .toc-mobile-dock {
+    position: fixed;
+    z-index: 35;
+    left: 0;
+    bottom: max(20px, env(safe-area-inset-bottom, 0px));
+    display: flex;
+    width: 100%;
+    max-width: 100vw;
+    max-width: 100dvw;
+    justify-content: flex-end;
+    padding-inline: max(16px, env(safe-area-inset-left, 0px))
+      max(16px, env(safe-area-inset-right, 0px));
+    box-sizing: border-box;
+    pointer-events: none;
+  }
+
+  .toc-mobile-trigger {
+    display: inline-flex;
+    min-height: 44px;
+    max-width: min(100%, 220px);
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
+    box-shadow: var(--shadow-sm);
+    color: var(--text-strong);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    backdrop-filter: blur(10px);
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .toc-mobile-trigger:hover {
+    border-color: var(--accent-border);
+    color: var(--accent-strong);
+  }
+
+  .toc-mobile-trigger-icon {
+    flex: none;
+  }
+
+  .toc-mobile-trigger span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .toc-mobile.is-open .toc-mobile-dock {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .toc-mobile-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+  }
+
+  .toc-mobile-panel {
+    position: fixed;
+    z-index: 50;
+    left: max(12px, env(safe-area-inset-left, 0px));
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    display: flex;
+    width: calc(100% - 24px);
+    max-width: min(420px, calc(100vw - 24px));
+    max-width: min(420px, calc(100dvw - 24px));
+    max-height: min(70vh, 520px);
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-lg);
+    box-sizing: border-box;
+  }
+
+  .toc-mobile-header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 14px 8px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .toc-mobile-header .toc-title {
+    margin: 0;
+  }
+
+  .toc-mobile-nav {
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 10px 16px 18px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .toc-mobile-nav .toc-list {
+    border-left: 0;
+  }
+
+  .toc-mobile-nav .toc-item a {
+    margin-left: 0;
+    padding: 10px 8px;
+    border-left: 0;
+    border-radius: var(--radius-sm);
+  }
+
+  .toc-mobile-nav .toc-depth-3 a {
+    padding-left: 20px;
+  }
+
+  .toc-mobile-nav .toc-item a.is-active {
+    background: var(--accent-bg);
+    color: var(--accent-strong);
   }
 
   .search-overlay,

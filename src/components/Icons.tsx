@@ -82,3 +82,12 @@ export function ArrowIcon(props: IconProps) {
     </svg>
   )
 }
+
+export function ListIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M9 6h11M9 12h11M9 18h11" />
+      <path d="M4 6h2M4 12h2M4 18h2" />
+    </svg>
+  )
+}
