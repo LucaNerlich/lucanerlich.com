@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.2.0] - 2026-12-05
+
+### Added
+- Wichteln gift exchange app at `/apps/wichteln/`: participant management, random assignments, cross-tab sync, and per-person Markdown exports.
+- English/German UI with automatic browser-locale detection.
+
 ## [2.1.0] - 2026-12-05
 
 ### Added
