@@ -1,94 +1,105 @@
-import {
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-    type ReactNode,
-} from 'react'
+import {useCallback, useEffect, useRef, useState, type ReactNode} from 'react'
 import BuilderPanel from './_components/BuilderPanel'
 import PreviewPane from './_components/PreviewPane'
 import SnippetPanel from './_components/SnippetPanel'
 import {DEFAULT_SOURCE} from './_lib/defaultSource'
 import type {Snippet} from './_lib/snippets'
+import {usePlaygroundSource} from './_lib/usePlaygroundSource'
 import styles from './mermaid-playground.module.css'
-
-const STORAGE_KEY = 'lucanerlich-mermaid-playground:v1'
 
 type WorkspaceTab = 'editor' | 'builder' | 'snippets'
 type MobilePane = 'workspace' | 'preview'
 
-function readStoredSource(): string {
-    try {
-        const raw = window.localStorage.getItem(STORAGE_KEY)
-        if (!raw) return DEFAULT_SOURCE
-        const parsed = JSON.parse(raw) as {source?: unknown}
-        return typeof parsed.source === 'string' && parsed.source.trim()
-            ? parsed.source
-            : DEFAULT_SOURCE
-    } catch {
-        return DEFAULT_SOURCE
-    }
-}
-
 export default function MermaidPlayground(): ReactNode {
-    const [hydrated, setHydrated] = useState(false)
-    const [source, setSource] = useState(DEFAULT_SOURCE)
+    const {
+        source,
+        hydrated,
+        canUndo,
+        canRedo,
+        setDraft,
+        commit,
+        undo,
+        redo,
+        copyShareUrl,
+    } = usePlaygroundSource()
     const [tab, setTab] = useState<WorkspaceTab>('editor')
     const [mobilePane, setMobilePane] = useState<MobilePane>('workspace')
     const [banner, setBanner] = useState<string | null>(null)
+    const [copied, setCopied] = useState(false)
     const editorRef = useRef<HTMLTextAreaElement>(null)
 
     useEffect(() => {
-        setSource(readStoredSource())
-        setHydrated(true)
-    }, [])
-
-    useEffect(() => {
-        if (!hydrated) return
-        try {
-            window.localStorage.setItem(
-                STORAGE_KEY,
-                JSON.stringify({source, updatedAt: Date.now()}),
-            )
-        } catch {
-            // Private mode / quota -- keep the session usable in memory.
-        }
-    }, [source, hydrated])
-
-    const insertSnippet = useCallback((snippet: Snippet) => {
-        if (snippet.fragment) {
-            const editor = editorRef.current
-            if (editor) {
-                const start = editor.selectionStart
-                const end = editor.selectionEnd
-                const next =
-                    source.slice(0, start) +
-                    (start > 0 && source[start - 1] !== '\n' ? '\n' : '') +
-                    snippet.source +
-                    source.slice(end)
-                setSource(next)
-                window.requestAnimationFrame(() => {
-                    const caret = start + snippet.source.length + 1
-                    editor.focus()
-                    editor.setSelectionRange(caret, caret)
-                })
-            } else {
-                setSource((prev) => `${prev.trimEnd()}\n${snippet.source}`)
+        const onKeyDown = (event: KeyboardEvent) => {
+            const meta = event.metaKey || event.ctrlKey
+            if (!meta || event.altKey) return
+            const key = event.key.toLowerCase()
+            if (key === 'z' && !event.shiftKey) {
+                event.preventDefault()
+                undo()
+                return
             }
-        } else {
-            setSource(snippet.source)
+            if ((key === 'z' && event.shiftKey) || key === 'y') {
+                event.preventDefault()
+                redo()
+            }
         }
-        setTab('editor')
-        setMobilePane('preview')
-        setBanner(null)
-    }, [source])
+        window.addEventListener('keydown', onKeyDown)
+        return () => window.removeEventListener('keydown', onKeyDown)
+    }, [undo, redo])
 
-    const applyBuilder = useCallback((next: string) => {
-        setSource(next)
-        setTab('editor')
-        setMobilePane('preview')
+    const insertSnippet = useCallback(
+        (snippet: Snippet) => {
+            let next = source
+            if (snippet.fragment) {
+                const editor = editorRef.current
+                if (editor) {
+                    const start = editor.selectionStart
+                    const end = editor.selectionEnd
+                    next =
+                        source.slice(0, start) +
+                        (start > 0 && source[start - 1] !== '\n' ? '\n' : '') +
+                        snippet.source +
+                        source.slice(end)
+                    commit(next)
+                    window.requestAnimationFrame(() => {
+                        const caret = start + snippet.source.length + 1
+                        editor.focus()
+                        editor.setSelectionRange(caret, caret)
+                    })
+                } else {
+                    next = `${source.trimEnd()}\n${snippet.source}`
+                    commit(next)
+                }
+            } else {
+                commit(snippet.source)
+            }
+            setTab('editor')
+            setMobilePane('preview')
+            setBanner(null)
+        },
+        [source, commit],
+    )
+
+    const applyBuilder = useCallback(
+        (next: string) => {
+            commit(next)
+            setTab('editor')
+            setMobilePane('preview')
+            setBanner(null)
+        },
+        [commit],
+    )
+
+    const handleShare = async () => {
+        const ok = await copyShareUrl()
+        if (!ok) {
+            setBanner('Could not copy share link')
+            return
+        }
+        setCopied(true)
+        window.setTimeout(() => setCopied(false), 1500)
         setBanner(null)
-    }, [])
+    }
 
     if (!hydrated) {
         return (
@@ -105,15 +116,43 @@ export default function MermaidPlayground(): ReactNode {
                     <h1 className={styles.title}>Mermaid playground</h1>
                     <p className={styles.subtitle}>
                         Draft with forms or snippets, edit the Mermaid text, and
-                        preview live with Pele. Download PNG uses the site theme.
+                        preview live with Pele. Changes autosave to this browser
+                        and into a shareable <code>?s=</code> URL.
                     </p>
                 </div>
                 <div className={styles.headerActions}>
+                    <div className={styles.historyGroup} role="group" aria-label="History">
+                        <button
+                            type="button"
+                            className={styles.secondaryButton}
+                            onClick={undo}
+                            disabled={!canUndo}
+                            title="Undo (Ctrl/Cmd+Z)"
+                        >
+                            Undo
+                        </button>
+                        <button
+                            type="button"
+                            className={styles.secondaryButton}
+                            onClick={redo}
+                            disabled={!canRedo}
+                            title="Redo (Ctrl/Cmd+Shift+Z)"
+                        >
+                            Redo
+                        </button>
+                    </div>
+                    <button
+                        type="button"
+                        className={styles.secondaryButton}
+                        onClick={() => void handleShare()}
+                    >
+                        {copied ? 'Copied link' : 'Copy share link'}
+                    </button>
                     <button
                         type="button"
                         className={styles.secondaryButton}
                         onClick={() => {
-                            setSource(DEFAULT_SOURCE)
+                            commit(DEFAULT_SOURCE)
                             setBanner(null)
                         }}
                     >
@@ -216,7 +255,7 @@ export default function MermaidPlayground(): ReactNode {
                                 value={source}
                                 spellCheck={false}
                                 onChange={(event) =>
-                                    setSource(event.target.value)
+                                    setDraft(event.target.value)
                                 }
                             />
                         </label>

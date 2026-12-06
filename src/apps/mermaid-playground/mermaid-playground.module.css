@@ -49,6 +49,22 @@
     align-items: center;
 }
 
+.historyGroup {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.secondaryButton:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.subtitle code {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.85em;
+}
+
 .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
