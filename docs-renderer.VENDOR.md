@@ -10,6 +10,12 @@ Site-specific (not from upstream): `SiteFooter`, Umami, demos, redirects, conten
 symlinked-Markdown support in `plugins/docs.ts` (`docs/changelog.md` links to the root
 `CHANGELOG.md`).
 
+**Callouts:** `plugins/callouts.ts` (+ `.callout*` styles in `src/styles/markdown.css`)
+ports the GitHub Alert / Obsidian `> [!type]` transformer from upstream
+`plugins/obsidian.ts` (`remarkCallouts`) without pulling wiki-link / image-embed wiring
+this vendor snapshot still lacks. Prefer syncing full `obsidian.ts` on the next vendor
+bump and deleting the local extract.
+
 **Upstream candidate:** mobile in-page TOC (`src/components/Toc.tsx` + `.toc-mobile*` in
 `src/styles/app.css`). Below 1180px the desktop rail was `display: none` with no
 replacement; this site ships a floating “On this page” control + bottom sheet. Prefer

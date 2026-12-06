@@ -14,12 +14,11 @@ This page covers the most critical security topics every AEM developer and archi
 The sections progress from repository-level controls (service users, ACLs, CUGs) through request-level
 defences (CSRF, referrer filter, XSS) to infrastructure-level hardening (Dispatcher, production-ready mode).
 
-:::tip[Core principles]
-- **Least privilege** for every user, service account, and Dispatcher rule.
-- **Validate all input** and never execute dynamic code.
-- **Defence in depth** - never rely on a single layer.
-- **Keep secrets out** of the repository, clientlibs, and version control.
-:::
+> [!tip] Core principles
+> - **Least privilege** for every user, service account, and Dispatcher rule.
+> - **Validate all input** and never execute dynamic code.
+> - **Defence in depth** - never rely on a single layer.
+> - **Keep secrets out** of the repository, clientlibs, and version control.
 
 ---
 
@@ -28,11 +27,10 @@ defences (CSRF, referrer filter, XSS) to infrastructure-level hardening (Dispatc
 AEM code that accesses the JCR must authenticate. In older versions, `loginAdministrative()` was commonly
 used to obtain a session with full admin rights. This is **deprecated and dangerous**.
 
-:::danger[Never use `loginAdministrative()`]
-`loginAdministrative()` grants unrestricted repository access to your code. If an attacker can trigger
-your servlet or workflow, they inherit those permissions. Always use a dedicated service user with
-minimal privileges instead.
-:::
+> [!danger] Never use `loginAdministrative()`
+> `loginAdministrative()` grants unrestricted repository access to your code. If an attacker can trigger
+> your servlet or workflow, they inherit those permissions. Always use a dedicated service user with
+> minimal privileges instead.
 
 ### Creating a service user mapping
 
@@ -51,17 +49,16 @@ Service user mappings are defined as OSGi factory configurations for
 The format is `<bundle-symbolic-name>:<sub-service-name>=<service-user-id>`. Always scope to a
 **sub-service name** so different parts of your code can use different privilege levels.
 
-:::info[AEMaaCS vs AEM 6.5]
-The factory PID and JSON shape are identical on both runtimes - only the delivery differs.
-
-- **AEMaaCS:** ship the `.cfg.json` in `ui.config` and create the service users plus their ACLs
-  via `repoinit` statements in `org.apache.sling.jcr.repoinit.RepositoryInitializer` configs.
-  `admin`-level users cannot be created, and filesystem writes outside the repository don't
-  survive restarts.
-- **AEM 6.5 / on-prem:** the same `.cfg.json` works in `ui.config`, or you can create the mapping
-  through the OSGi Console (`/system/console/configMgr`) on a running instance. Service users can
-  also be created manually in the Users admin UI.
-:::
+> [!info] AEMaaCS vs AEM 6.5
+> The factory PID and JSON shape are identical on both runtimes - only the delivery differs.
+>
+> - **AEMaaCS:** ship the `.cfg.json` in `ui.config` and create the service users plus their ACLs
+>   via `repoinit` statements in `org.apache.sling.jcr.repoinit.RepositoryInitializer` configs.
+>   `admin`-level users cannot be created, and filesystem writes outside the repository don't
+>   survive restarts.
+> - **AEM 6.5 / on-prem:** the same `.cfg.json` works in `ui.config`, or you can create the mapping
+>   through the OSGi Console (`/system/console/configMgr`) on a running instance. Service users can
+>   also be created manually in the Users admin UI.
 
 ### Obtaining a service ResourceResolver
 
@@ -96,11 +93,10 @@ public String readTitle(String path) {
 }
 ```
 
-:::warning[Always close service resolvers]
-A leaked `ResourceResolver` holds an open JCR session, consuming heap memory and repository
-connections. In high-traffic scenarios this leads to memory exhaustion and instance instability.
-Always use try-with-resources.
-:::
+> [!warning] Always close service resolvers
+> A leaked `ResourceResolver` holds an open JCR session, consuming heap memory and repository
+> connections. In high-traffic scenarios this leads to memory exhaustion and instance instability.
+> Always use try-with-resources.
 
 ### Minimal permission principle
 
@@ -183,10 +179,9 @@ scripts=[
 ]
 ```
 
-:::tip
-Use `repoinit` over manual ACL setup in CRX/DE. It ensures consistent permissions across
-environments, is version-controlled, and survives content package re-installations.
-:::
+> [!tip]
+> Use `repoinit` over manual ACL setup in CRX/DE. It ensures consistent permissions across
+> environments, is version-controlled, and survives content package re-installations.
 
 ---
 
@@ -217,10 +212,9 @@ A `rep:cugPolicy` node is placed on the root of the restricted subtree. It conta
 CUGs are ideal for **member-only content sections** such as gated documentation, premium articles,
 or partner portals where certain subtrees should only be visible after authentication.
 
-:::warning
-CUGs only control **read access**. They do not protect against write operations or API calls.
-Always combine CUGs with proper ACLs and Dispatcher rules.
-:::
+> [!warning]
+> CUGs only control **read access**. They do not protect against write operations or API calls.
+> Always combine CUGs with proper ACLs and Dispatcher rules.
 
 ---
 
@@ -278,10 +272,9 @@ token-based auth). Configure exemptions via the CSRF filter OSGi config:
 }
 ```
 
-:::danger
-Only exempt paths that are protected by an alternative authentication mechanism (e.g., API keys,
-OAuth bearer tokens). Never exempt paths that accept session-cookie-authenticated requests.
-:::
+> [!danger]
+> Only exempt paths that are protected by an alternative authentication mechanism (e.g., API keys,
+> OAuth bearer tokens). Never exempt paths that accept session-cookie-authenticated requests.
 
 ---
 
@@ -309,11 +302,10 @@ protecting against cross-site POST attacks where a malicious page submits a form
 }
 ```
 
-:::warning
-Setting `allow.empty` to `true` allows requests with no `Referer` header. Some legitimate clients
-strip this header, but allowing empty referrers weakens the protection. Only enable this when
-absolutely necessary and compensate with other controls (CSRF tokens, authentication).
-:::
+> [!warning]
+> Setting `allow.empty` to `true` allows requests with no `Referer` header. Some legitimate clients
+> strip this header, but allowing empty referrers weakens the protection. Only enable this when
+> absolutely necessary and compensate with other controls (CSRF tokens, authentication).
 
 ---
 
@@ -343,11 +335,10 @@ HTL automatically applies context-appropriate escaping based on the output conte
 <div>${properties.trustedHtml @ context='unsafe'}</div>
 ```
 
-:::danger
-Never use `context='unsafe'` with user-supplied content. This completely disables escaping and
-opens the door to stored XSS attacks. If you need to render rich text, sanitise it server-side
-with XSSAPI first.
-:::
+> [!danger]
+> Never use `context='unsafe'` with user-supplied content. This completely disables escaping and
+> opens the door to stored XSS attacks. If you need to render rich text, sanitise it server-side
+> with XSSAPI first.
 
 ---
 
@@ -413,11 +404,10 @@ On publish, most paths should only respond to `GET` and `HEAD`. Allowing `POST`,
 /0010 { /type "allow" /method '(GET|HEAD)' /url "/content/*" }
 ```
 
-:::tip
-Even if AEM requires authentication for write operations, the Dispatcher should still block
-unsafe methods as an additional layer. Defence in depth means not relying solely on AEM-level
-authentication.
-:::
+> [!tip]
+> Even if AEM requires authentication for write operations, the Dispatcher should still block
+> unsafe methods as an additional layer. Defence in depth means not relying solely on AEM-level
+> authentication.
 
 ---
 
@@ -445,11 +435,10 @@ on-premise or AMS deployments, set the following run mode:
 -Dsling.run.modes=publish,prod,nosamplecontent
 ```
 
-:::warning
-Never deploy an AEM publish instance to production without production-ready mode enabled.
-Leaving CRX/DE or debug servlets accessible on publish is one of the most common and critical
-misconfigurations.
-:::
+> [!warning]
+> Never deploy an AEM publish instance to production without production-ready mode enabled.
+> Leaving CRX/DE or debug servlets accessible on publish is one of the most common and critical
+> misconfigurations.
 
 ---
 
@@ -477,10 +466,9 @@ forcing the browser to download rather than render the content inline.
 
 Content types after the `:` are exclusions; every other binary under `/content/dam` - including SVG, HTML, and XML - is served with `Content-Disposition: attachment`.
 
-:::tip
-On AEMaaCS, the Content Disposition Filter is pre-configured with sensible defaults. Verify
-the settings match your security requirements, especially if you allow user-uploaded SVG files.
-:::
+> [!tip]
+> On AEMaaCS, the Content Disposition Filter is pre-configured with sensible defaults. Verify
+> the settings match your security requirements, especially if you allow user-uploaded SVG files.
 
 ---
 
@@ -512,10 +500,9 @@ to cross-site request forgery attacks.
 7. **Wildcard `allow.hosts` in referrer filter** - Using `*` or overly broad regex patterns
 in the Sling Referrer Filter effectively disables the protection.
 
-:::danger
-Audit every custom servlet, workflow step, and scheduled job for proper authentication,
-authorisation, and resource resolver lifecycle management before going to production.
-:::
+> [!danger]
+> Audit every custom servlet, workflow step, and scheduled job for proper authentication,
+> authorisation, and resource resolver lifecycle management before going to production.
 
 ---
 

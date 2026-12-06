@@ -291,9 +291,8 @@ OSGi:
 
 Schedulers execute code at specific times or intervals. AEM supports two patterns.
 
-:::warning[AEMaaCS cluster behaviour]
-Schedulers are local triggers and fire on every instance, so a `Runnable` that enqueues a Sling Job enqueues one job per instance. For once-per-cluster schedules use the Sling Jobs scheduler (`jobManager.createJob(topic).schedule()`), as Adobe recommends.
-:::
+> [!warning] AEMaaCS cluster behaviour
+> Schedulers are local triggers and fire on every instance, so a `Runnable` that enqueues a Sling Job enqueues one job per instance. For once-per-cluster schedules use the Sling Jobs scheduler (`jobManager.createJob(topic).schedule()`), as Adobe recommends.
 
 ### Pattern 1: OSGi Scheduler service (recommended)
 

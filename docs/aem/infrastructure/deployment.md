@@ -23,9 +23,8 @@ Cloud Manager is the sole deployment mechanism for AEMaaCS. You cannot install c
 | **Config-Only** | CDN, log forwarding, and maintenance configuration | Traffic routing, redirect rules, cache headers |
 | **Web-Tier** | Dispatcher configuration only | Updating vhost or rewrite rules independently |
 
-:::tip
-Frontend-only pipelines can cut deployment times from ~45 minutes down to ~10 minutes when only CSS/JS changes are involved.
-:::
+> [!tip]
+> Frontend-only pipelines can cut deployment times from ~45 minutes down to ~10 minutes when only CSS/JS changes are involved.
 
 ### Pipeline Stages
 
@@ -61,12 +60,11 @@ The [AEM Project Archetype](https://github.com/adobe/aem-project-archetype) gene
 | `ui.frontend/` | Immutable | Author + Publish | Webpack/Vite frontend build; output copied to `ui.apps` clientlibs |
 | `dispatcher/` | Config | CDN/Dispatcher | Apache/Dispatcher configuration files |
 
-:::warning
-On AEMaaCS, **mutable content** (`ui.content`) can be installed by pipelines, but it
-must be packaged with safe import modes (typically `merge`) so deployments do not
-overwrite author-owned content. Use `repoinit` for deterministic bootstrap paths,
-service users, groups, and ACLs.
-:::
+> [!warning]
+> On AEMaaCS, **mutable content** (`ui.content`) can be installed by pipelines, but it
+> must be packaged with safe import modes (typically `merge`) so deployments do not
+> overwrite author-owned content. Use `repoinit` for deterministic bootstrap paths,
+> service users, groups, and ACLs.
 
 ### Container Package (`all/`)
 
@@ -119,9 +117,8 @@ mvn clean install -PautoInstallPackage -pl ui.apps
 mvn clean install -PautoInstallSinglePackage -Daem.host=localhost -Daem.port=4502
 ```
 
-:::tip
-Use `-PautoInstallBundle -pl core` during backend development - it skips the full package build and installs only the OSGi bundle, completing in seconds rather than minutes.
-:::
+> [!tip]
+> Use `-PautoInstallBundle -pl core` during backend development - it skips the full package build and installs only the OSGi bundle, completing in seconds rather than minutes.
 
 ## Content Package Filters
 
@@ -160,9 +157,8 @@ The `filter.xml` file in each content package declares which repository paths th
 | `/etc` | **Mutable** | Workflow models, designs (legacy) |
 | `/var` | **Mutable** | Workflow instances, audit logs - never package |
 
-:::warning
-Deploying mutable content (e.g., `/content`) with `mode="replace"` in AEMaaCS will overwrite author changes. Always use `mode="merge"` or rely on `repoinit` scripts for content initialization.
-:::
+> [!warning]
+> Deploying mutable content (e.g., `/content`) with `mode="replace"` in AEMaaCS will overwrite author changes. Always use `mode="merge"` or rely on `repoinit` scripts for content initialization.
 
 ## Rapid Development Environments (RDE)
 
@@ -199,9 +195,8 @@ aio aem:rde:reset
 aio aem:rde:logs --target author
 ```
 
-:::tip
-RDE deployments typically complete in **under 30 seconds**, compared to 30–60 minutes for a full Cloud Manager pipeline. Use them as your primary cloud testing tool during development.
-:::
+> [!tip]
+> RDE deployments typically complete in **under 30 seconds**, compared to 30–60 minutes for a full Cloud Manager pipeline. Use them as your primary cloud testing tool during development.
 
 ## On-Prem / AMS Deployment
 
@@ -216,9 +211,8 @@ The Package Manager (`/crx/packmgr`) allows manual upload and installation of co
 3. Click **Install** and review the import options
 4. Verify the installation log for errors
 
-:::warning
-Never use CRX Package Manager for production deployments in a CI/CD workflow. It bypasses quality gates and leaves no audit trail. Reserve it for emergency hotfixes only.
-:::
+> [!warning]
+> Never use CRX Package Manager for production deployments in a CI/CD workflow. It bypasses quality gates and leaves no audit trail. Reserve it for emergency hotfixes only.
 
 ### Oak-Run for Repository Maintenance
 
@@ -257,9 +251,8 @@ This requires duplicate infrastructure and load balancer integration, but elimin
 | **Blue-green switch** | On-prem/AMS with dual environments | Seconds | Low - previous version still running |
 | **Git revert + redeploy** | Any environment | Varies | Low - uses standard pipeline |
 
-:::tip
-On AEMaaCS, the safest rollback is always **reverting the Git commit and redeploying** through the pipeline. Cloud Manager does not support "rollback to previous deployment" as a native action.
-:::
+> [!tip]
+> On AEMaaCS, the safest rollback is always **reverting the Git commit and redeploying** through the pipeline. Cloud Manager does not support "rollback to previous deployment" as a native action.
 
 ## Common Pitfalls
 

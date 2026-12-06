@@ -214,9 +214,8 @@ docker rm -f my-nginx
 docker container prune
 ```
 
-:::tip
-A stopped container still exists (you can `docker start` it again) and still occupies disk space in the writable layer. If you will never need the container again, remove it.
-:::
+> [!tip]
+> A stopped container still exists (you can `docker start` it again) and still occupies disk space in the writable layer. If you will never need the container again, remove it.
 
 ---
 

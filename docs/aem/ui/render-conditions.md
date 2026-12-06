@@ -294,10 +294,9 @@ For simpler cases or when you need quick scripting. The JSP calls a Java class t
     minDepth="{Long}4"/>
 ```
 
-:::tip
-Prefer the servlet approach over JSP. Servlets are testable, support dependency injection, and follow
-modern AEM development patterns. JSPs are harder to debug and maintain.
-:::
+> [!tip]
+> Prefer the servlet approach over JSP. Servlets are testable, support dependency injection, and follow
+> modern AEM development patterns. JSPs are harder to debug and maintain.
 
 ---
 
@@ -573,11 +572,10 @@ Type hints in XML:
 | **`sling:hideResource` / `sling:hideChildren`** | Request-time, during Sling Resource Merger resolution | Dialog inheritance and overlays | Removes inherited UI nodes; not a permission check |
 | **Client-side JS (`showhide`)** | Browser, after dialog loads | Coral UI `show`/`hide` listeners | Not secure - DOM elements exist but are hidden |
 
-:::warning
-**Never use client-side show/hide for security-sensitive fields.** DOM elements hidden via JavaScript
-can be revealed with browser DevTools. If a field should not be visible to a user, use a server-side
-render condition.
-:::
+> [!warning]
+> **Never use client-side show/hide for security-sensitive fields.** DOM elements hidden via JavaScript
+> can be revealed with browser DevTools. If a field should not be visible to a user, use a server-side
+> render condition.
 
 ---
 

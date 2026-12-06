@@ -45,10 +45,9 @@ flowchart LR
 
 A line that starts with `%%` is a comment. Mermaid drops it before parsing.
 
-:::tip
-Mermaid diagrams are **text-based and version-controlled**. They live alongside your documentation in Git,
-making them easy to review, diff, and update. No external image files needed.
-:::
+> [!tip]
+> Mermaid diagrams are **text-based and version-controlled**. They live alongside your documentation in Git,
+> making them easy to review, diff, and update. No external image files needed.
 
 ## Diagram type selection guide
 

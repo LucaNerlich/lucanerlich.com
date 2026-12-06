@@ -91,10 +91,9 @@ and JSON exporter for free. You only override what you need to customise.
 `sling:hideChildren` (see [Dialog Inheritance](./component-dialogs.md#dialog-inheritance))
 - Bug fixes and accessibility improvements from Core Component updates are inherited automatically
 
-:::tip
-Even if your component looks very different from the Core Component you extend, you still benefit from
-the inherited dialog, JSON export, and data layer. Override only the HTL template and Sling Model.
-:::
+> [!tip]
+> Even if your component looks very different from the Core Component you extend, you still benefit from
+> the inherited dialog, JSON export, and data layer. Override only the HTL template and Sling Model.
 
 ### Approach B: Building from Scratch
 
@@ -111,10 +110,9 @@ a standalone component without a super type:
           componentGroup="My Project - Content"/>
 ```
 
-:::info
-The rest of this guide builds the component **from scratch** (Approach B) so that every artifact is shown
-explicitly. If you chose Approach A, you would skip or simplify many of these files because they're inherited.
-:::
+> [!info]
+> The rest of this guide builds the component **from scratch** (Approach B) so that every artifact is shown
+> explicitly. If you chose Approach A, you would skip or simplify many of these files because they're inherited.
 
 ## Step 2: The Dialog
 
@@ -749,11 +747,10 @@ checkbox:
 })(jQuery(document));
 ```
 
-:::info
-The `cq.authoring.dialog` category is automatically loaded by AEM when any Touch UI dialog is opened.
-This means your JS runs for **all** dialogs on the instance. Use specific selectors (like the
-`granite:class` values set in the dialog XML) to scope your logic to this component only.
-:::
+> [!info]
+> The `cq.authoring.dialog` category is automatically loaded by AEM when any Touch UI dialog is opened.
+> This means your JS runs for **all** dialogs on the instance. Use specific selectors (like the
+> `granite:class` values set in the dialog XML) to scope your logic to this component only.
 
 For more show/hide patterns, see [Component Dialogs - Dynamic show/hide](./component-dialogs.md#dynamic-showhide-based-on-a-selection).
 
@@ -838,11 +835,10 @@ articlecard.css
 }
 ```
 
-:::tip
-**Inline clientlibs vs `ui.frontend`**: For small components with minimal CSS, inline clientlibs
-(like above) are simple and self-contained. For larger projects with SCSS, TypeScript, or shared design
-tokens, use the `ui.frontend` module (see next section). Both approaches can coexist.
-:::
+> [!tip]
+> **Inline clientlibs vs `ui.frontend`**: For small components with minimal CSS, inline clientlibs
+> (like above) are simple and self-contained. For larger projects with SCSS, TypeScript, or shared design
+> tokens, use the `ui.frontend` module (see next section). Both approaches can coexist.
 
 ## Frontend via ui.frontend Module
 
@@ -1014,11 +1010,10 @@ mvn clean install -PautoInstallPackage
 | **Hot reload** | No (manual deploy) | Yes (with `npm run start`) |
 | **Can coexist?** | Yes - dialog clientlibs are always inline | Yes - runtime clientlibs can come from either |
 
-:::tip
-For most projects, use `ui.frontend` for the main site bundle (compiled SCSS + JS shared across all
-components) and inline clientlibs only for dialog-specific authoring JS. This gives you the best of both
-worlds: a modern build pipeline for production CSS/JS and simple inline scripts for authoring UX.
-:::
+> [!tip]
+> For most projects, use `ui.frontend` for the main site bundle (compiled SCSS + JS shared across all
+> components) and inline clientlibs only for dialog-specific authoring JS. This gives you the best of both
+> worlds: a modern build pipeline for production CSS/JS and simple inline scripts for authoring UX.
 
 Still on webpack? [`@aemvite`](./aemvite.md) is a drop-in Vite + esbuild toolchain for exactly
 this module - it replaces webpack, Babel, PostCSS, ESLint, and `aem-clientlib-generator` while keeping

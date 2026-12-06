@@ -41,18 +41,17 @@ end-to-end.
 | UI tests | **Cypress** via the AEM Archetype `ui.tests` module, or **Playwright** | Hobbes.js is deprecated - avoid starting new tests on it |
 | Dispatcher config | **AEM Dispatcher SDK validator** (`bin/validate.sh` / `bin/validator`) | Validates the AEMaaCS Dispatcher source tree offline |
 
-:::info[AEM Mocks vs Sling Mocks - what's the difference?]
-**Sling Mocks** is the upstream Apache project. It gives you a Sling-aware in-memory environment
-(`SlingContext`, resource resolution, adaptable, OSGi service registry).
-
-**AEM Mocks** (`io.wcm.testing.mock.aem`) wraps Sling Mocks and preloads the AEM-specific
-classloader state: Page / PageManager, Tag / TagManager, `com.day.cq.commons.jcr` utilities,
-Designer stubs, and so on. The `AemContext` class you see in nearly every example **is** the
-AEM-Mocks extension of `SlingContext`.
-
-Use AEM Mocks by default. Drop to plain Sling Mocks only for pure Sling/OSGi code that never
-touches `com.day.cq.*`.
-:::
+> [!info] AEM Mocks vs Sling Mocks - what's the difference?
+> **Sling Mocks** is the upstream Apache project. It gives you a Sling-aware in-memory environment
+> (`SlingContext`, resource resolution, adaptable, OSGi service registry).
+>
+> **AEM Mocks** (`io.wcm.testing.mock.aem`) wraps Sling Mocks and preloads the AEM-specific
+> classloader state: Page / PageManager, Tag / TagManager, `com.day.cq.commons.jcr` utilities,
+> Designer stubs, and so on. The `AemContext` class you see in nearly every example **is** the
+> AEM-Mocks extension of `SlingContext`.
+>
+> Use AEM Mocks by default. Drop to plain Sling Mocks only for pure Sling/OSGi code that never
+> touches `com.day.cq.*`.
 
 ## `AemContext` - the building block
 
@@ -199,13 +198,12 @@ class TeaserModelTest {
 }
 ```
 
-:::tip[`adaptTo` returned `null`? Run this checklist.]
-- `addModelsForClasses(Foo.class)` - Sling Models aren't auto-scanned in tests.
-- `@Model(adaptables = ...)` - a test adapting from `Resource` won't match a model declared
-  `adaptables = SlingHttpServletRequest.class`.
-- Required injections - a missing `@ValueMapValue(...)` without a default causes adaptation to
-  fail silently. Check the test log: wcm.io writes the reason at DEBUG.
-:::
+> [!tip] `adaptTo` returned `null`? Run this checklist.
+> - `addModelsForClasses(Foo.class)` - Sling Models aren't auto-scanned in tests.
+> - `@Model(adaptables = ...)` - a test adapting from `Resource` won't match a model declared
+>   `adaptables = SlingHttpServletRequest.class`.
+> - Required injections - a missing `@ValueMapValue(...)` without a default causes adaptation to
+>   fail silently. Check the test log: wcm.io writes the reason at DEBUG.
 
 ### Testing a Sling Model that needs the request
 
@@ -335,10 +333,9 @@ class FragmentFinderTest {
 }
 ```
 
-:::warning[Oak mocks are slow to boot]
-Each `AemContext(JCR_OAK)` class pays a 200-500 ms startup cost. Batch query-dependent tests into
-one class rather than sprinkling them across your suite.
-:::
+> [!warning] Oak mocks are slow to boot
+> Each `AemContext(JCR_OAK)` class pays a 200-500 ms startup cost. Batch query-dependent tests into
+> one class rather than sprinkling them across your suite.
 
 ### Testing Context-Aware Configuration
 

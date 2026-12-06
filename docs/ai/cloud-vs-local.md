@@ -92,13 +92,12 @@ The tooling has matured to the point where a laptop can run useful models.
 The practical limit is **VRAM**: pick the largest parameter count that fits your GPU memory, which is
 where quantization comes in.
 
-:::warning
-Local does not automatically mean safe. Ollama binds to localhost by default, but exposing it with
-`OLLAMA_HOST=0.0.0.0:11434` makes an unauthenticated model API reachable on the network unless you add a
-proxy, firewall, or VPN. LM Studio network serving also needs its optional API-token auth enabled. Open WebUI
-auth is on by default through `WEBUI_AUTH=True`; do not disable it on shared instances. See the fuller setup
-note in [Build a Local LLM App](./local-llm-app.md).
-:::
+> [!warning]
+> Local does not automatically mean safe. Ollama binds to localhost by default, but exposing it with
+> `OLLAMA_HOST=0.0.0.0:11434` makes an unauthenticated model API reachable on the network unless you add a
+> proxy, firewall, or VPN. LM Studio network serving also needs its optional API-token auth enabled. Open WebUI
+> auth is on by default through `WEBUI_AUTH=True`; do not disable it on shared instances. See the fuller setup
+> note in [Build a Local LLM App](./local-llm-app.md).
 
 Context length is another local-vs-cloud trade-off. Ollama now documents VRAM-based default context windows
 and supports `OLLAMA_CONTEXT_LENGTH`, API `num_ctx`, and Modelfile `PARAMETER num_ctx`; larger windows grow

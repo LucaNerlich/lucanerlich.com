@@ -16,10 +16,9 @@ The result: one Maven build produces multiple tenant-specific clientlibs (`clien
 `clientlib-site-y`, ...) that are loaded by the corresponding page templates. Backend components and
 HTL templates remain shared.
 
-:::info[Prerequisites]
-This guide assumes familiarity with [AEM Client Libraries](../client-libraries.md) and basic
-webpack/Node.js tooling. If you're new to clientlibs, read the clientlibs page first.
-:::
+> [!info] Prerequisites
+> This guide assumes familiarity with [AEM Client Libraries](../client-libraries.md) and basic
+> webpack/Node.js tooling. If you're new to clientlibs, read the clientlibs page first.
 
 ## Architecture Overview
 
@@ -181,11 +180,10 @@ first, then the tenant-specific overrides.
 @import '../components/teaser/site-X/teaser';
 ```
 
-:::tip[SCSS import order]
-Import **tenant variables first**, then shared code. This way, the shared stylesheets use the
-tenant's overridden `$color-primary` etc. If a tenant doesn't override a variable, the shared
-default applies.
-:::
+> [!tip] SCSS import order
+> Import **tenant variables first**, then shared code. This way, the shared stylesheets use the
+> tenant's overridden `$color-primary` etc. If a tenant doesn't override a variable, the shared
+> default applies.
 
 ```typescript title="src/main/webpack/site-X/main.ts"
 // Import stylesheets (webpack processes SCSS via loaders)
@@ -362,11 +360,10 @@ module.exports = {
 };
 ```
 
-:::info[Preserve resource paths]
-Keeping `flatten: false` on the resources section preserves folders such as `fonts/` and `images/`
-under the generated clientlib's `resources/` folder. This ensures that relative paths like
-`url('../resources/fonts/roboto.woff2')` continue to resolve after clientlib generation.
-:::
+> [!info] Preserve resource paths
+> Keeping `flatten: false` on the resources section preserves folders such as `fonts/` and `images/`
+> under the generated clientlib's `resources/` folder. This ensures that relative paths like
+> `url('../resources/fonts/roboto.woff2')` continue to resolve after clientlib generation.
 
 ### 4. Loading tenant clientlibs in page templates
 
@@ -492,12 +489,11 @@ tenant they're on - they just pick "Featured" in the Style System dropdown.
 For new projects, [Vite](https://vitejs.dev/) is a faster alternative to webpack. The same
 multi-tenancy concept applies.
 
-:::tip[Vite alternative]
-[`@aemvite`](../aemvite.md) packages this exact pattern: declare
-one `clientlibs` entry per tenant in a typed `aem.config.mjs`, and both the Vite build and the
-byte-identical `.content.xml` / `js.txt` / `css.txt` emission are handled for you - see
-[Multiple clientlibs for multi-tenant setups](../aemvite.md#71-multiple-clientlibs-for-multi-tenant-setups).
-:::
+> [!tip] Vite alternative
+> [`@aemvite`](../aemvite.md) packages this exact pattern: declare
+> one `clientlibs` entry per tenant in a typed `aem.config.mjs`, and both the Vite build and the
+> byte-identical `.content.xml` / `js.txt` / `css.txt` emission are handled for you - see
+> [Multiple clientlibs for multi-tenant setups](../aemvite.md#71-multiple-clientlibs-for-multi-tenant-setups).
 
 ## Common Shared Dependencies
 

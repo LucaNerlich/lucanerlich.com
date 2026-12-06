@@ -262,9 +262,8 @@ Access it at: `https://dev-console-<env-id>.adobeaemcloud.com/`
 | **Repository browser** | Browse the JCR tree (read-only)                              |
 | **Query performance**  | View slow queries and index usage                            |
 
-:::tip
-For production debugging, download logs from Cloud Manager or tail them with the Adobe I/O CLI.
-:::
+> [!tip]
+> For production debugging, download logs from Cloud Manager or tail them with the Adobe I/O CLI.
 
 ---
 

@@ -310,10 +310,9 @@ When exported as HTML, the XF is rendered to a self-contained HTML snippet that 
 inject into any page. A JSON offer can be used when the consuming application wants to render
 the component structure itself.
 
-:::note[Link rewriting]
-By default AEM rewrites internal links in exported XF HTML with the Link Externalizer (`publishLink()`).
-To customize this, implement `com.adobe.cq.xf.ExperienceFragmentLinkRewriterProvider` as an OSGi service.
-:::
+> [!note] Link rewriting
+> By default AEM rewrites internal links in exported XF HTML with the Link Externalizer (`publishLink()`).
+> To customize this, implement `com.adobe.cq.xf.ExperienceFragmentLinkRewriterProvider` as an OSGi service.
 
 ---
 

@@ -472,10 +472,9 @@ You can also restrict to a predefined palette by providing custom swatches:
     name="./apiKey"/>
 ```
 
-:::warning
-Dialog passwords are stored as plain text in the JCR. For actual secrets, use
-[OSGi secret configurations](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/deploying/configuring-osgi#secret-configuration-values) instead.
-:::
+> [!warning]
+> Dialog passwords are stored as plain text in the JCR. For actual secrets, use
+> [OSGi secret configurations](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/deploying/configuring-osgi#secret-configuration-values) instead.
 
 ### Button Group
 
@@ -618,16 +617,14 @@ How Adobe's script resolves it:
 3. For each target, it reads the target's `showhidetargetvalue` and compares to the current select value.
 4. Matching targets lose the `hide` class; the others gain it. On `dialog-ready` the script runs against the saved value, so a field can start with `hide` and still be visible when the stored value matches.
 
-:::warning[A hidden required field still blocks save]
-The script toggles `hide`. It does not disable Foundation validation. A target with `required="{Boolean}true"` fails the dialog while it is hidden. Leave `required` off fields that can be hidden, or register a validator that skips `.hide` ancestors. See [Dialog Validation](./components/dialog-validation.md).
-:::
+> [!warning] A hidden required field still blocks save
+> The script toggles `hide`. It does not disable Foundation validation. A target with `required="{Boolean}true"` fails the dialog while it is hidden. Leave `required` off fields that can be hidden, or register a validator that skips `.hide` ancestors. See [Dialog Validation](./components/dialog-validation.md).
 
-:::tip[Scope the selector inside multifields]
-Adobe's script queries the **whole document** by default. Inside a composite multifield every item
-has its own controller and target, so a global `.cmp-link-type-target` selector matches rows other
-than the one the author is editing and toggles them all together. For per-row behaviour, use the
-custom JS pattern shown below - it scopes lookups to `closest("coral-multifield-item")`.
-:::
+> [!tip] Scope the selector inside multifields
+> Adobe's script queries the **whole document** by default. Inside a composite multifield every item
+> has its own controller and target, so a global `.cmp-link-type-target` selector matches rows other
+> than the one the author is editing and toggles them all together. For per-row behaviour, use the
+> custom JS pattern shown below - it scopes lookups to `closest("coral-multifield-item")`.
 
 ### Dynamic show/hide based on a selection
 
@@ -856,9 +853,8 @@ public class CategoryDatasourceServlet extends org.apache.sling.api.servlets.Sli
 }
 ```
 
-:::tip[The saved value selects itself]
-The select compares each option's `value` with the property already stored on the component. A datasource item with that `value` is selected on open, the same as a static item. Set `selected="{Boolean}true"` only for the default, when the property is still missing.
-:::
+> [!tip] The saved value selects itself
+> The select compares each option's `value` with the property already stored on the component. A datasource item with that `value` is selected on open, the same as a static item. Set `selected="{Boolean}true"` only for the default, when the property is still missing.
 
 ### Radio Select
 
@@ -1080,12 +1076,11 @@ public String getTwitter() {
 }
 ```
 
-:::tip[Fieldset vs Well vs Multifield]
-- **Well** - visual grouping only. No name prefix, no subnode.
-- **Fieldset** - visual grouping only; prefix field names (`./social/...`) to persist into a subnode.
-- **Multifield** - use only when authors can add *n* repeating items. A fieldset is almost always
-  the right choice for a fixed group of fields.
-:::
+> [!tip] Fieldset vs Well vs Multifield
+> - **Well** - visual grouping only. No name prefix, no subnode.
+> - **Fieldset** - visual grouping only; prefix field names (`./social/...`) to persist into a subnode.
+> - **Multifield** - use only when authors can add *n* repeating items. A fieldset is almost always
+>   the right choice for a fixed group of fields.
 
 ### Accordion
 
@@ -1553,11 +1548,10 @@ By default, AEM refreshes only the edited component. If a component's HTML depen
 | `REFRESH_PAGE` | Reload the whole page |
 | Custom JS function name | Called with the edit event - use for targeted DOM updates |
 
-:::warning[`REFRESH_PAGE` is a sledgehammer]
-Every change forces a full page reload, which is slow and loses any unsaved edits in other
-components. Reach for `REFRESH_SELF` or `REFRESH_PARENT` first; only escalate to `REFRESH_PAGE`
-when siblings genuinely depend on each other.
-:::
+> [!warning] `REFRESH_PAGE` is a sledgehammer
+> Every change forces a full page reload, which is slow and loses any unsaved edits in other
+> components. Reach for `REFRESH_SELF` or `REFRESH_PARENT` first; only escalate to `REFRESH_PAGE`
+> when siblings genuinely depend on each other.
 
 ### Disabling default actions
 

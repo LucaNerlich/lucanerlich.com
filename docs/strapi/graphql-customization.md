@@ -10,17 +10,14 @@ tags: [strapi, graphql, api, resolvers, schema]
 Strapi auto-generates a full GraphQL schema from your content types. This page covers how to extend that schema, add
 custom resolvers, apply middleware, secure queries, and avoid performance traps.
 
-:::danger[Mutations are exposed by default]
-
-When you install `@strapi/plugin-graphql`, Strapi generates **full CRUD mutations** (`create`, `update`, `delete`) for
-**every** content type. Authorization still goes through API tokens or the Users & Permissions plugin, but the mutation
-fields exist in the schema unless you explicitly lock them down.
-
-**Any client with a token or role that can reach those mutations can create, update, or delete content** if you don't
-take action.
-See [Securing the default schema](#securing-the-default-schema-critical) below.
-
-:::
+> [!danger] Mutations are exposed by default
+> When you install `@strapi/plugin-graphql`, Strapi generates **full CRUD mutations** (`create`, `update`, `delete`) for
+> **every** content type. Authorization still goes through API tokens or the Users & Permissions plugin, but the mutation
+> fields exist in the schema unless you explicitly lock them down.
+>
+> **Any client with a token or role that can reach those mutations can create, update, or delete content** if you don't
+> take action.
+> See [Securing the default schema](#securing-the-default-schema-critical) below.
 
 ## Enabling GraphQL
 

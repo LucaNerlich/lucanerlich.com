@@ -690,13 +690,12 @@ await loadPosts();
 initPosts();
 ```
 
-:::warning[Interpolating into innerHTML]
-`innerHTML` interprets strings as HTML. In this tutorial the content comes
-from your own `posts.json`, but never interpolate untrusted or user-generated
-content (titles, bodies, tags, comments) this way - it allows stored XSS. For
-data that could contain user input, build elements with `textContent` or
-escape HTML before interpolating.
-:::
+> [!warning] Interpolating into innerHTML
+> `innerHTML` interprets strings as HTML. In this tutorial the content comes
+> from your own `posts.json`, but never interpolate untrusted or user-generated
+> content (titles, bodies, tags, comments) this way - it allows stored XSS. For
+> data that could contain user input, build elements with `textContent` or
+> escape HTML before interpolating.
 
 Because this uses top-level `await`, change the script tag in `index.html` to a module. "Module" just means a
 JavaScript file that can use `import` and top-level `await`; the browser treats modules slightly more strictly than
@@ -772,12 +771,10 @@ Because your blog is just HTML, CSS, and JavaScript (no database, no backend cod
 are two paths: the quickest way (drop your files into a cloud bucket) and the more hands-on way (run your own tiny
 server with nginx).
 
-:::tip[What do I actually upload?]
-
-- If you stayed with plain files, upload `index.html`, `styles.css`, `app.js`, and `posts.json` (if you did Step 5).
-- If you used the Vite bonus, run `npm run build`. It creates a `dist/` folder - upload the **contents** of that
-  folder, not the folder itself.
-:::
+> [!tip] What do I actually upload?
+> - If you stayed with plain files, upload `index.html`, `styles.css`, `app.js`, and `posts.json` (if you did Step 5).
+> - If you used the Vite bonus, run `npm run build`. It creates a `dist/` folder - upload the **contents** of that
+>   folder, not the folder itself.
 
 ### Option A - put it in an AWS S3 bucket
 
@@ -820,15 +817,13 @@ website. For a small blog you will pay cents per month.
    `http://my-first-blog-1234.s3-website-eu-central-1.amazonaws.com`) and open it in a new tab. That is your blog,
    live on the internet.
 
-:::caution[A few honest caveats]
-
-- The S3 website endpoint is **HTTP only**. To get HTTPS (the padlock) and a real domain like `blog.example.com`, you
-  put **CloudFront** in front of the bucket and point your DNS at it. That is a whole separate guide.
-- A tiny blog costs cents per month, but the credit card is on file - keep an eye on the billing dashboard.
-- If you want free HTTPS + a custom domain with zero fuss, **Netlify**, **Cloudflare Pages**, and **GitHub Pages** all
-  let you drag-and-drop a folder (or point at a git repo) and get a secure URL immediately. S3 is great for learning
-  how the pieces fit; those three are great for *done*.
-:::
+> [!caution] A few honest caveats
+> - The S3 website endpoint is **HTTP only**. To get HTTPS (the padlock) and a real domain like `blog.example.com`, you
+>   put **CloudFront** in front of the bucket and point your DNS at it. That is a whole separate guide.
+> - A tiny blog costs cents per month, but the credit card is on file - keep an eye on the billing dashboard.
+> - If you want free HTTPS + a custom domain with zero fuss, **Netlify**, **Cloudflare Pages**, and **GitHub Pages** all
+>   let you drag-and-drop a folder (or point at a git repo) and get a secure URL immediately. S3 is great for learning
+>   how the pieces fit; those three are great for *done*.
 
 ### Option B - run your own server with nginx
 

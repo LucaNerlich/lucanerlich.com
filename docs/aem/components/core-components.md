@@ -49,9 +49,8 @@ need to be added to the root POM, the `all` POM, the `core` POM, and the `ui.app
 
 If you bootstrap your development environment via the Maven AEM Project Archetype, this will have already been done for you.
 
-:::tip[Check for the latest version]
-Always verify the current release at the [Core Components GitHub Releases](https://github.com/adobe/aem-core-wcm-components/releases) page before pinning a version - the examples below use a recent release but a newer one may be available.
-:::
+> [!tip] Check for the latest version
+> Always verify the current release at the [Core Components GitHub Releases](https://github.com/adobe/aem-core-wcm-components/releases) page before pinning a version - the examples below use a recent release but a newer one may be available.
 
 ##### Root POM
 

@@ -30,9 +30,8 @@ Use native multimodal models when the non-text signal matters. Use pipelines whe
 
 Vision-language models can answer questions about photos, diagrams, receipts, forms, charts, and UI screenshots. OpenAI's current [Images and vision guide](https://developers.openai.com/api/docs/guides/images-vision) documents the Responses API `input_image` block, URL images, Base64 data URLs, file IDs, and model-specific `detail` controls.
 
-:::warning
-Images are input tokens. OpenAI documents patch-based and tile-based image tokenization, model-specific detail levels, and an image cost calculator. A higher-resolution screenshot can cost more, hit rate limits sooner, or be rejected by patch limits. Always budget images separately from the surrounding prompt.
-:::
+> [!warning]
+> Images are input tokens. OpenAI documents patch-based and tile-based image tokenization, model-specific detail levels, and an image cost calculator. A higher-resolution screenshot can cost more, hit rate limits sooner, or be rejected by patch limits. Always budget images separately from the surrounding prompt.
 
 For OpenAI vision requests, `detail` is the main preprocessing control. Supported values depend on the model and include `low`, `high`, `original`, and `auto`; omitted detail defaults to `auto`. Use lower detail for coarse classification and higher or original detail when small text, coordinates, or dense UI details matter. Even `original` can still be resized to meet model limits.
 
@@ -86,9 +85,8 @@ ColPali-style retrieval is one important pattern. The [ColPali project](https://
 
 Multimodal embeddings are another pattern. Google's [multimodal embeddings docs](https://cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-multimodal-embeddings) describe image and text vectors in the same semantic space, enabling searches such as text-to-image and image-to-video; the same docs list `gemini-embedding-2` as accepting interleaved inputs across image, text, document, audio, and video.
 
-:::tip
-Keep the original artifact. If retrieval returns an OCR chunk, also keep the page number and page image. If retrieval returns a page image, keep the source PDF and OCR text. This lets the answerer verify the visual evidence before responding.
-:::
+> [!tip]
+> Keep the original artifact. If retrieval returns an OCR chunk, also keep the page number and page image. If retrieval returns a page image, keep the source PDF and OCR text. This lets the answerer verify the visual evidence before responding.
 
 ## Image generation is different from image understanding
 
@@ -173,9 +171,8 @@ Replay fixed audio and screenshot fixtures before every launch. For live systems
 
 Multimodal systems collect more sensitive data than text chat. A camera frame can reveal faces, screens, addresses, documents, health data, children, or bystanders. Audio can reveal identity, emotion, location, and background conversations.
 
-:::danger
-Do not deploy voice or vision features without consent, retention rules, and access controls. For privacy basics, see [Privacy & Data Handling](./privacy-and-data.md). For safety controls, see [AI Safety & Guardrails](./safety.md).
-:::
+> [!danger]
+> Do not deploy voice or vision features without consent, retention rules, and access controls. For privacy basics, see [Privacy & Data Handling](./privacy-and-data.md). For safety controls, see [AI Safety & Guardrails](./safety.md).
 
 Practical controls: disclose AI-generated voices and recordings, get consent for recording and human review, avoid using voice as a biometric authenticator unless you have a dedicated biometric security program, redact screenshots before logging, keep raw media only when needed, rate-limit realtime sessions, protect ephemeral token endpoints, and human-review high-impact actions.
 

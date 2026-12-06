@@ -59,10 +59,9 @@ führe keine fremden Skripte ohne Prüfung mit deinem Hauptkonto aus.
    `download` und anschließend `verify` aus, damit auch neu entdeckte oder geänderte Dateien heruntergeladen
    und geprüft werden.
 
-:::tip[Archivstrategie]
-Speichere das Archiv auf mindestens zwei physischen Medien oder nach der 3-2-1-Regel. Ein Backup ist erst
-brauchbar, wenn du einen Installer auf einem separaten System testweise wiederherstellen kannst.
-:::
+> [!tip] Archivstrategie
+> Speichere das Archiv auf mindestens zwei physischen Medien oder nach der 3-2-1-Regel. Ein Backup ist erst
+> brauchbar, wenn du einen Installer auf einem separaten System testweise wiederherstellen kannst.
 
 
 Danke fürs Lesen.

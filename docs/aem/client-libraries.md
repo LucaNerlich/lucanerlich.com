@@ -88,10 +88,9 @@ Rules:
 - Files are concatenated in the order listed
 - Missing files cause a build warning (but not a hard failure)
 
-:::warning
-If you omit `#base=`, AEM looks for files directly inside the clientlib folder root. This is a common
-source of "file not found" errors when your files are inside subdirectories.
-:::
+> [!warning]
+> If you omit `#base=`, AEM looks for files directly inside the clientlib folder root. This is a common
+> source of "file not found" errors when your files are inside subdirectories.
 
 ### The resources folder
 
@@ -187,10 +186,9 @@ Now a single request to `myproject.site` serves the combined output of all four 
 | **Use when** | Shared vendor libraries (jQuery, etc.) that other clientlibs also depend on | Component-specific CSS/JS that should be bundled into the main site file |
 | **Risk** | More HTTP requests | Larger single file; embedded lib can't be cached separately |
 
-:::tip
-A common pattern: use `dependencies` for large shared vendor libraries (so they're cached once and reused),
-and `embed` for your own component clientlibs (so they're bundled into a single site-wide file).
-:::
+> [!tip]
+> A common pattern: use `dependencies` for large shared vendor libraries (so they're cached once and reused),
+> and `embed` for your own component clientlibs (so they're bundled into a single site-wide file).
 
 ### Channels
 
@@ -216,12 +214,11 @@ Proxy URL:        /etc.clientlibs/myproject/clientlibs/clientlib-site/css/styles
 
 The proxy URL mirrors the path structure under `/apps/` but is served from the Dispatcher-friendly `/etc.clientlibs/` prefix.
 
-:::danger
-Always set `allowProxy="{Boolean}true"`. Without it:
-- On AEM as a Cloud Service: clientlibs **will not load** on publish
-- On AEM 6.5: clientlibs load on author but 404 on publish through Dispatcher
-- It is a hard requirement, not just a best practice
-:::
+> [!danger]
+> Always set `allowProxy="{Boolean}true"`. Without it:
+> - On AEM as a Cloud Service: clientlibs **will not load** on publish
+> - On AEM 6.5: clientlibs load on author but 404 on publish through Dispatcher
+> - It is a hard requirement, not just a best practice
 
 ## Loading Clientlibs in HTL
 
@@ -343,10 +340,9 @@ AEM's **HTML Library Manager** handles minification and aggregation at runtime.
 | `htmllibmanager.timing` | Log timing information for clientlib processing | `false` |
 | `htmllibmanager.maxage` | Cache-Control max-age in seconds (604800 = 7 days) | `< 0` (disabled) |
 
-:::warning[AEM as a Cloud Service]
-Do not rely on the HTML Library Manager OSGi configuration to set system-wide minifiers in an AEMaaCS full-stack
-pipeline. Define `cssProcessor` and `jsProcessor` on each `cq:ClientLibraryFolder` instead.
-:::
+> [!warning] AEM as a Cloud Service
+> Do not rely on the HTML Library Manager OSGi configuration to set system-wide minifiers in an AEMaaCS full-stack
+> pipeline. Define `cssProcessor` and `jsProcessor` on each `cq:ClientLibraryFolder` instead.
 
 ### Aggregation behaviour
 
@@ -394,11 +390,10 @@ a long `max-age` header, this gives you instant cache invalidation without stale
 On the Dispatcher side, ensure your cache rules allow `/etc.clientlibs/` paths. On AEM 6.5/AMS, enable equivalent
 versioned-clientlib handling (for example, a long-cache-key transformer) before using long browser TTLs.
 
-:::tip
-On AEM as a Cloud Service, clientlib versioning and Dispatcher invalidation are handled automatically
-by the CDN. On AEM 6.5 / AMS, configure your Dispatcher and CDN cache rules to respect the
-`lc-*-lc` hash pattern in the URL.
-:::
+> [!tip]
+> On AEM as a Cloud Service, clientlib versioning and Dispatcher invalidation are handled automatically
+> by the CDN. On AEM 6.5 / AMS, configure your Dispatcher and CDN cache rules to respect the
+> `lc-*-lc` hash pattern in the URL.
 
 ## Debugging Clientlibs
 
@@ -411,10 +406,9 @@ aggregated bundle. This makes it easy to identify which file contains a problem:
 http://localhost:4502/content/my-site/en/home.html?debugClientLibs=true
 ```
 
-:::warning
-This parameter only works on **author** instances (or where the HTML Library Manager debug mode is not
-explicitly disabled). It does not work on publish through Dispatcher.
-:::
+> [!warning]
+> This parameter only works on **author** instances (or where the HTML Library Manager debug mode is not
+> explicitly disabled). It does not work on publish through Dispatcher.
 
 ### Dump libs tool
 

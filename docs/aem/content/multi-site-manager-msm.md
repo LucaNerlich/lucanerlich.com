@@ -274,11 +274,10 @@ To handle page moves, create a **separate** rollout configuration with only the 
 </jcr:root>
 ```
 
-:::warning
-The `PageMoveAction` **copies** (not moves) the Live Copy page to the new location. The page at the
-old location remains with a broken relationship. You should clean up orphaned pages manually or via
-a custom workflow after performing page moves.
-:::
+> [!warning]
+> The `PageMoveAction` **copies** (not moves) the Live Copy page to the new location. The page at the
+> old location remains with a broken relationship. You should clean up orphaned pages manually or via
+> a custom workflow after performing page moves.
 
 ---
 
@@ -658,10 +657,9 @@ Best for: Holding companies with multiple brands sharing core content.
     └── jp/
 ```
 
-:::info
-Nested blueprints (multi-level inheritance) add complexity. Rollouts at the top level cascade
-through intermediate levels. Test thoroughly before adopting this pattern.
-:::
+> [!info]
+> Nested blueprints (multi-level inheritance) add complexity. Rollouts at the top level cascade
+> through intermediate levels. Test thoroughly before adopting this pattern.
 
 ---
 

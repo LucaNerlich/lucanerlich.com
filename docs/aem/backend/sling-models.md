@@ -180,11 +180,10 @@ public class ArticleModel implements ComponentExporter {
 | `Resource.class` | Utility models, child models for `@ChildResource`, unit tests | Resource properties, child resources, OSGi services |
 | Both (`{Request.class, Resource.class}`) | Models used from both contexts | No `@Via` needed: `@ValueMapValue`/`@ChildResource` read the request's resource automatically; `@Via("resource")` injects null when adapted from a `Resource` |
 
-:::tip
-Always prefer `SlingHttpServletRequest.class` for component models. Use `Resource.class` only for
-child models (e.g. multifield items via `@ChildResource`) or utility models that don't need
-request context.
-:::
+> [!tip]
+> Always prefer `SlingHttpServletRequest.class` for component models. Use `Resource.class` only for
+> child models (e.g. multifield items via `@ChildResource`) or utility models that don't need
+> request context.
 
 ### Binding to a resource type
 
@@ -432,16 +431,15 @@ public boolean isAuthoringMode(SlingHttpServletRequest request) {
 | `READ_ONLY` | Author | Read-only view |
 | `DISABLED` | Publish | WCM is disabled (normal rendering) |
 
-:::tip
-In HTL, you can use `wcmmode.edit`, `wcmmode.preview`, and `wcmmode.disabled` directly without a
-Sling Model:
-
-```html
-<div data-sly-test="${wcmmode.edit}" class="cq-placeholder">
-    Click to configure this component.
-</div>
-```
-:::
+> [!tip]
+> In HTL, you can use `wcmmode.edit`, `wcmmode.preview`, and `wcmmode.disabled` directly without a
+> Sling Model:
+>
+> ```html
+> <div data-sly-test="${wcmmode.edit}" class="cq-placeholder">
+>     Click to configure this component.
+> </div>
+> ```
 
 ### TagManager
 
@@ -596,16 +594,15 @@ public void doPrivilegedOperation() {
 }
 ```
 
-:::warning
-**Never close an implicit ResourceResolver.** Closing the request's resolver (`request.getResourceResolver()`)
-kills the underlying JCR session for the entire request, breaking all subsequent processing.
-
-**Always close explicit ResourceResolvers.** Service resolvers opened via `ResourceResolverFactory` must be
-closed, ideally using `try-with-resources`.
-
-**Rule of thumb:** close the resolver where you opened it. If a resolver is passed as a parameter,
-the caller is responsible for its lifecycle.
-:::
+> [!warning]
+> **Never close an implicit ResourceResolver.** Closing the request's resolver (`request.getResourceResolver()`)
+> kills the underlying JCR session for the entire request, breaking all subsequent processing.
+>
+> **Always close explicit ResourceResolvers.** Service resolvers opened via `ResourceResolverFactory` must be
+> closed, ideally using `try-with-resources`.
+>
+> **Rule of thumb:** close the resolver where you opened it. If a resolver is passed as a parameter,
+> the caller is responsible for its lifecycle.
 
 ### Common operations
 
@@ -700,11 +697,10 @@ see [OSGi Configuration](./osgi-configuration.md).
 A `TransportHandler` intercepts the replication pipeline and lets you route content to external
 systems (CI/CD pipelines, CDNs, search indexes, etc.) during activation:
 
-:::warning[AEM as a Cloud Service]
-Cloud Service has no configurable replication agents, so a `TransportHandler` cannot be wired there.
-Use Sling Content Distribution, eventing, or the CDN invalidation APIs instead. The sample below
-targets AEM 6.5 and AMS.
-:::
+> [!warning] AEM as a Cloud Service
+> Cloud Service has no configurable replication agents, so a `TransportHandler` cannot be wired there.
+> Use Sling Content Distribution, eventing, or the CDN invalidation APIs instead. The sample below
+> targets AEM 6.5 and AMS.
 
 ```java title="core/.../replication/ExternalCDNTransportHandler.java"
 @Component(
@@ -759,11 +755,10 @@ public class ExternalCDNTransportHandler implements TransportHandler {
 
 ## JavaScript Use-API (Legacy)
 
-:::warning
-The JavaScript Use-API (server-side Rhino, ES5 only) is **legacy**. Always prefer Sling Models for
-new components. It is slower, harder to test, and has limited API access. This section is included
-for reference when working with legacy codebases.
-:::
+> [!warning]
+> The JavaScript Use-API (server-side Rhino, ES5 only) is **legacy**. Always prefer Sling Models for
+> new components. It is slower, harder to test, and has limited API access. This section is included
+> for reference when working with legacy codebases.
 
 ```text title="Component file structure"
 mycomponent/

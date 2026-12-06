@@ -67,10 +67,9 @@ tool-use security: you control exactly which tools exist and what they are permi
 fixes several of the things [LLMs are bad at](./llm.md#what-llms-are-not-good-at): stale knowledge (call
 search), unreliable math (call a calculator), and inability to act (call APIs that change state).
 
-:::tip
-Tool descriptions are prompts. The quality of a tool's name and description directly drives whether the
-model calls it correctly - treat them as prompt engineering.
-:::
+> [!tip]
+> Tool descriptions are prompts. The quality of a tool's name and description directly drives whether the
+> model calls it correctly - treat them as prompt engineering.
 
 ## Multi-agent patterns
 

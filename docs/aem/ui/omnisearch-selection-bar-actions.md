@@ -152,16 +152,15 @@ The `granite:rendercondition` here is the DM feature flag check - it only asks "
 this AEM instance", not "does this asset have smart crops". That per-asset question is handled
 client-side.
 
-:::note[Feature flag identifiers]
-The flag strings `com.adobe.dam.asset.dynamicmedia.feature.flag` (DM hybrid/on-prem) and
-`com.adobe.dam.asset.scene7.feature.flag` (DM with Scene7 / Cloud Service) are not listed in
-public Adobe documentation. They can be discovered by inspecting Adobe's own `/libs/dam/gui/`
-nodes in CRXDE Lite - the built-in Smart Crop action already uses these same flags.
-
-The underlying `granite/ui/components/coral/foundation/renderconditions/feature` component is
-documented in the Granite UI API reference:
-[AEM 6.5 Granite UI API reference](https://developer.adobe.com/experience-manager/reference-materials/6-5/granite-ui/api/jcr_root/libs/granite/ui/components/coral/foundation/renderconditions/feature/index.html).
-:::
+> [!note] Feature flag identifiers
+> The flag strings `com.adobe.dam.asset.dynamicmedia.feature.flag` (DM hybrid/on-prem) and
+> `com.adobe.dam.asset.scene7.feature.flag` (DM with Scene7 / Cloud Service) are not listed in
+> public Adobe documentation. They can be discovered by inspecting Adobe's own `/libs/dam/gui/`
+> nodes in CRXDE Lite - the built-in Smart Crop action already uses these same flags.
+>
+> The underlying `granite/ui/components/coral/foundation/renderconditions/feature` component is
+> documented in the Granite UI API reference:
+> [AEM 6.5 Granite UI API reference](https://developer.adobe.com/experience-manager/reference-materials/6-5/granite-ui/api/jcr_root/libs/granite/ui/components/coral/foundation/renderconditions/feature/index.html).
 
 You also need to create the intermediate path nodes. FileVault requires them:
 
@@ -191,19 +190,18 @@ existing nodes:
 <filter root="/apps/granite/omnisearch"/>
 ```
 
-:::warning
-Do not use a narrow filter root like `...selection/smartcrop` directly. The FileVault
-`jackrabbit-filter` validator reports (WARN by default):
-
-```text
-Filter root's ancestor '.../actions/selection' is not covered
-by any of the specified dependencies nor a valid root.
-```
-
-The validator checks each filter root's parent: it must be a valid root (by default `/`, `/libs`,
-`/apps`, `/etc`, `/var`, `/tmp`, `/content`, `/etc/packages`) or be covered by a dependency, so add
-`<filter><root>/apps/granite</root></filter>` to `ui.apps.structure`.
-:::
+> [!warning]
+> Do not use a narrow filter root like `...selection/smartcrop` directly. The FileVault
+> `jackrabbit-filter` validator reports (WARN by default):
+>
+> ```text
+> Filter root's ancestor '.../actions/selection' is not covered
+> by any of the specified dependencies nor a valid root.
+> ```
+>
+> The validator checks each filter root's parent: it must be a valid root (by default `/`, `/libs`,
+> `/apps`, `/etc`, `/var`, `/tmp`, `/content`, `/etc/packages`) or be covered by a dependency, so add
+> `<filter><root>/apps/granite</root></filter>` to `ui.apps.structure`.
 
 ---
 

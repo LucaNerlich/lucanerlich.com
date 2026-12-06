@@ -17,14 +17,13 @@ author and publish instances.
 **Access the console** at [/groovyconsole](http://localhost:4502/groovyconsole) (or the legacy
 path `/apps/groovyconsole.html`).
 
-:::note[Community tool - not an Adobe product]
-The Groovy Console is an open-source, community-maintained tool, **not** part of AEM and **not**
-supported by Adobe Customer Care. On AEM as a Cloud Service it must be added as a project dependency
-and is intended for **author / RDE / local SDK** use; do not ship it to production publish tiers.
-On Adobe Managed Services (AMS) Adobe blocks its installation on production publish for the same
-reason. Treat every script as code: review it, test it locally, and keep it out of your production
-deployment pipeline unless it is deliberately scoped and access-controlled.
-:::
+> [!note] Community tool - not an Adobe product
+> The Groovy Console is an open-source, community-maintained tool, **not** part of AEM and **not**
+> supported by Adobe Customer Care. On AEM as a Cloud Service it must be added as a project dependency
+> and is intended for **author / RDE / local SDK** use; do not ship it to production publish tiers.
+> On Adobe Managed Services (AMS) Adobe blocks its installation on production publish for the same
+> reason. Treat every script as code: review it, test it locally, and keep it out of your production
+> deployment pipeline unless it is deliberately scoped and access-controlled.
 
 ## Installation
 
@@ -143,11 +142,10 @@ Restrict console access to trusted admin groups only:
 | `threadTimeout` | Seconds before a script is interrupted (0 = no timeout) | `0` |
 | `distributedExecutionEnabled` | Enable distributed execution for scripts replicated from author to publish/preview | `false` |
 
-:::danger
-Never leave the Groovy Console accessible on publish instances in production. It provides full JCR access
-and can execute arbitrary code. Adobe Managed Services currently blocks Groovy Console installation on
-production publish environments for this reason.
-:::
+> [!danger]
+> Never leave the Groovy Console accessible on publish instances in production. It provides full JCR access
+> and can execute arbitrary code. Adobe Managed Services currently blocks Groovy Console installation on
+> production publish environments for this reason.
 
 ## Available Bindings
 
@@ -780,16 +778,15 @@ out.println("Exported ${count} rows")
 return count
 ```
 
-:::tip[The `table` helper]
-For tabular output, use the built-in `table` method instead of assigning to a variable:
-
-```groovy
-table {
-    columns 'Path', 'Title', 'Template'
-    row '/content/my-site/en', 'Home', '/conf/my-site/settings/wcm/templates/content-page'
-}
-```
-:::
+> [!tip] The `table` helper
+> For tabular output, use the built-in `table` method instead of assigning to a variable:
+>
+> ```groovy
+> table {
+>     columns 'Path', 'Title', 'Template'
+>     row '/content/my-site/en', 'Home', '/conf/my-site/settings/wcm/templates/content-page'
+> }
+> ```
 
 ### Count nodes by type
 
@@ -882,12 +879,11 @@ out.println("Possible orphans (no full-text reference found): ${orphans}")
 return orphans
 ```
 
-:::warning["Unreferenced" is not "safe to delete"]
-This is a **full-text heuristic**: it can miss references (external systems, hardcoded URLs, rich-text
-HTML, paths split across properties) and is only as good as the search index. For an authoritative
-answer, enumerate the known reference properties or use `com.day.cq.wcm.commons.ReferenceSearch`.
-Always review the list (and back up) before deleting.
-:::
+> [!warning] "Unreferenced" is not "safe to delete"
+> This is a **full-text heuristic**: it can miss references (external systems, hardcoded URLs, rich-text
+> HTML, paths split across properties) and is only as good as the search index. For an authoritative
+> answer, enumerate the known reference properties or use `com.day.cq.wcm.commons.ReferenceSearch`.
+> Always review the list (and back up) before deleting.
 
 ### Permission report for a path
 
@@ -1020,10 +1016,9 @@ curl -d "scriptPaths=/conf/groovyconsole/scripts/cleanup.groovy&scriptPaths=/con
      http://localhost:4502/bin/groovyconsole/post.json
 ```
 
-:::warning
-Protect the `/bin/groovyconsole/*` path with Dispatcher rules and authentication. Anyone who can reach this
-endpoint can execute arbitrary code on your AEM instance.
-:::
+> [!warning]
+> Protect the `/bin/groovyconsole/*` path with Dispatcher rules and authentication. Anyone who can reach this
+> endpoint can execute arbitrary code on your AEM instance.
 
 ## Extensions
 

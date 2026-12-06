@@ -13,9 +13,8 @@ AEM stores all content in the Java Content Repository (JCR). When working with J
 - **Sling Resource API** (recommended) - higher-level abstraction that works with `Resource` objects and `ResourceResolver`. Portable, testable, and the idiomatic way to work in AEM.
 - **JCR Node API** - the lower-level `javax.jcr` API that operates directly on `Node`, `Session`, and `Property` objects. Use when the Sling API does not expose the feature you need (versioning, workspace operations).
 
-:::tip
-Prefer the Sling Resource API for everyday CRUD operations. Fall back to the JCR API only when you need capabilities like versioning or workspace-level copy.
-:::
+> [!tip]
+> Prefer the Sling Resource API for everyday CRUD operations. Fall back to the JCR API only when you need capabilities like versioning or workspace-level copy.
 
 ---
 
@@ -59,9 +58,8 @@ public void createNodeViaJcr(Session session) throws Exception {
 }
 ```
 
-:::warning
-Always call `resolver.commit()` or `session.save()` after making changes. Without it, your modifications exist only in the transient session and will be lost.
-:::
+> [!warning]
+> Always call `resolver.commit()` or `session.save()` after making changes. Without it, your modifications exist only in the transient session and will be lost.
 
 ---
 
@@ -151,9 +149,8 @@ public void updatePropertiesViaJcr(Session session) throws Exception {
 }
 ```
 
-:::warning
-If `resource.adaptTo(ModifiableValueMap.class)` returns `null`, it typically means the service user lacks write permission to that path. Check your service user mappings.
-:::
+> [!warning]
+> If `resource.adaptTo(ModifiableValueMap.class)` returns `null`, it typically means the service user lacks write permission to that path. Check your service user mappings.
 
 ---
 
@@ -187,28 +184,27 @@ public void deleteNodeViaJcr(Session session) throws Exception {
 }
 ```
 
-:::warning
-When deleting multiple child nodes in a loop, **collect paths first**, then delete in a separate pass. Deleting while iterating causes a `ConcurrentModificationException`.
-
-```java
-// Collect paths first
-List<String> pathsToDelete = new ArrayList<>();
-for (Resource child : parentResource.getChildren()) {
-    if (shouldDelete(child)) {
-        pathsToDelete.add(child.getPath());
-    }
-}
-
-// Then delete
-for (String path : pathsToDelete) {
-    Resource r = resolver.getResource(path);
-    if (r != null) {
-        resolver.delete(r);
-    }
-}
-resolver.commit();
-```
-:::
+> [!warning]
+> When deleting multiple child nodes in a loop, **collect paths first**, then delete in a separate pass. Deleting while iterating causes a `ConcurrentModificationException`.
+>
+> ```java
+> // Collect paths first
+> List<String> pathsToDelete = new ArrayList<>();
+> for (Resource child : parentResource.getChildren()) {
+>     if (shouldDelete(child)) {
+>         pathsToDelete.add(child.getPath());
+>     }
+> }
+>
+> // Then delete
+> for (String path : pathsToDelete) {
+>     Resource r = resolver.getResource(path);
+>     if (r != null) {
+>         resolver.delete(r);
+>     }
+> }
+> resolver.commit();
+> ```
 
 ---
 
@@ -250,12 +246,11 @@ public void moveOrCopyResource(ResourceResolver resolver) throws Exception {
 }
 ```
 
-:::tip
-`session.move()` is transient - it requires `session.save()` to persist, and takes the destination path
-including the new node name (useful for in-place renames). In contrast, Sling `resolver.move()` and
-`resolver.copy()` take the destination *parent* path under which the resource is placed. They are
-persisted with `resolver.commit()`. Copy duplicates the entire subtree including child nodes and properties.
-:::
+> [!tip]
+> `session.move()` is transient - it requires `session.save()` to persist, and takes the destination path
+> including the new node name (useful for in-place renames). In contrast, Sling `resolver.move()` and
+> `resolver.copy()` take the destination *parent* path under which the resource is placed. They are
+> persisted with `resolver.commit()`. Copy duplicates the entire subtree including child nodes and properties.
 
 ---
 
@@ -342,9 +337,8 @@ public void reorderChildren(Session session) throws Exception {
 }
 ```
 
-:::tip
-Node ordering matters for navigation menus, content lists, and anything that renders children in repository order. Pass `null` as the second argument to `orderBefore` to move a node to the end of the list.
-:::
+> [!tip]
+> Node ordering matters for navigation menus, content lists, and anything that renders children in repository order. Pass `null` as the second argument to `orderBefore` to move a node to the end of the list.
 
 ---
 
@@ -376,9 +370,8 @@ public void createAndRestoreVersion(Session session) throws Exception {
 }
 ```
 
-:::warning
-Restoring a version replaces the current content of the node. The `removeExisting` parameter (third argument) controls whether conflicting nodes with the same UUID are removed. Set to `true` in most cases.
-:::
+> [!warning]
+> Restoring a version replaces the current content of the node. The `removeExisting` parameter (third argument) controls whether conflicting nodes with the same UUID are removed. Set to `true` in most cases.
 
 ---
 
@@ -414,9 +407,8 @@ public void batchUpdate(ResourceResolver resolver, List<Resource> resources) thr
 }
 ```
 
-:::tip
-A batch size of **1000** is a good starting point. For nodes with large binary properties, reduce the batch size to avoid excessive memory usage. For scripted bulk operations, consider using the [Groovy Console](../groovy-console.md) which provides built-in batching utilities.
-:::
+> [!tip]
+> A batch size of **1000** is a good starting point. For nodes with large binary properties, reduce the batch size to avoid excessive memory usage. For scripted bulk operations, consider using the [Groovy Console](../groovy-console.md) which provides built-in batching utilities.
 
 ---
 

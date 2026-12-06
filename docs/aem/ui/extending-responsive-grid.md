@@ -554,10 +554,9 @@ public class ManualContainerModel implements ComponentExporter, ContainerExporte
 }
 ```
 
-:::tip
-The Lombok `@Delegate` approach is significantly less boilerplate. If you're already using Lombok in
-your project (most AEM projects do), prefer it over manual delegation.
-:::
+> [!tip]
+> The Lombok `@Delegate` approach is significantly less boilerplate. If you're already using Lombok in
+> your project (most AEM projects do), prefer it over manual delegation.
 
 ---
 

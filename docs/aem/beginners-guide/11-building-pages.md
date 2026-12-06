@@ -126,10 +126,9 @@ Select an asset and open **Properties** to edit metadata (title, description, `d
 Good metadata powers search, accessibility (alt text), and dynamic lists. Metadata lives under
 `jcr:content/metadata` on the `dam:Asset` node.
 
-:::tip[Alt text and accessibility]
-The Image Core Component can pull its `alt` text from the asset's description metadata. Encourage
-authors to fill in descriptions on upload so images are accessible by default.
-:::
+> [!tip] Alt text and accessibility
+> The Image Core Component can pull its `alt` text from the asset's description metadata. Encourage
+> authors to fill in descriptions on upload so images are accessible by default.
 
 For the full asset lifecycle (processing profiles, Smart Tags, Dynamic Media, bulk import) see Adobe's
 [Assets documentation](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/assets/overview).

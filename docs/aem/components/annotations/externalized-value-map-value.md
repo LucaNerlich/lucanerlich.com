@@ -372,10 +372,9 @@ for each environment:
 | `author` | Author instance | `https://author.my-site.com/en/about` |
 | `publish` | Publish / public facing | `https://www.my-site.com/en/about` |
 
-:::info[AEMaaCS]
-On AEM as a Cloud Service, the Externalizer domains are configured automatically by Cloud Manager.
-Do not deploy this file on AEMaaCS - keep the default `$[env:AEM_EXTERNALIZER_*]` mappings; to change the publish or preview domain set the `AEM_CDN_DOMAIN_PUBLISH` / `AEM_CDN_DOMAIN_PREVIEW` Cloud Manager environment variables.
-:::
+> [!info] AEMaaCS
+> On AEM as a Cloud Service, the Externalizer domains are configured automatically by Cloud Manager.
+> Do not deploy this file on AEMaaCS - keep the default `$[env:AEM_EXTERNALIZER_*]` mappings; to change the publish or preview domain set the `AEM_CDN_DOMAIN_PUBLISH` / `AEM_CDN_DOMAIN_PREVIEW` Cloud Manager environment variables.
 
 ## Alternative Approaches
 
@@ -431,11 +430,10 @@ public String getAbsoluteUrl() {
 | Built-in `Externalizer` | Absolute URLs (emails, sitemaps, OG tags) | Low |
 | HTL `@ context='uri'` | Simple links in templates (no JSON export) | Lowest |
 
-:::tip
-The custom `@ExternalizedValueMapValue` annotation pays off in larger SPA projects where dozens of
-components have path properties. For simpler projects, manual externalization in `@PostConstruct` or
-using the built-in `Externalizer` directly is often sufficient.
-:::
+> [!tip]
+> The custom `@ExternalizedValueMapValue` annotation pays off in larger SPA projects where dozens of
+> components have path properties. For simpler projects, manual externalization in `@PostConstruct` or
+> using the built-in `Externalizer` directly is often sufficient.
 
 ## Best Practices and Common Pitfalls
 

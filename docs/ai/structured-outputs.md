@@ -75,13 +75,12 @@ Design schemas for **machine consumption**:
   `required`; represent optional values with a `null` union there.
 - Split large outputs into multiple calls or nested objects rather than one giant schema.
 
-:::note
-This example uses `minimum` and `maximum`, which OpenAI strict structured outputs support. Anthropic's
-structured outputs do not support numeric constraints: send the schema without them (Anthropic's Python
-and TypeScript SDK helpers strip them automatically and validate the response client-side). The example
-avoids `minLength` / `maxLength` because neither provider's strict mode lists them. Keep application
-validation for business-critical ranges, lengths, regexes, and formats either way.
-:::
+> [!note]
+> This example uses `minimum` and `maximum`, which OpenAI strict structured outputs support. Anthropic's
+> structured outputs do not support numeric constraints: send the schema without them (Anthropic's Python
+> and TypeScript SDK helpers strip them automatically and validate the response client-side). The example
+> avoids `minLength` / `maxLength` because neither provider's strict mode lists them. Keep application
+> validation for business-critical ranges, lengths, regexes, and formats either way.
 
 ## Provider caveats {#provider-caveats}
 

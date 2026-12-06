@@ -23,11 +23,10 @@ adds becomes a child node in the JCR.
 | Multifield with `composite=true` | `@ChildResource` | Each entry is a child node |
 | Non-composite multifield | `@ValueMapValue` with `String[]` | Multi-value property (one per field) |
 
-:::tip
-Always use `composite="{Boolean}true"` on your multifield dialogs. It stores entries as structured child nodes,
-which makes them easy to inject with `@ChildResource`. Without it, all values are stored as flat multi-value
-properties on the same node, which is harder to work with and doesn't support multiple fields per entry.
-:::
+> [!tip]
+> Always use `composite="{Boolean}true"` on your multifield dialogs. It stores entries as structured child nodes,
+> which makes them easy to inject with `@ChildResource`. Without it, all values are stored as flat multi-value
+> properties on the same node, which is harder to work with and doesn't support multiple fields per entry.
 
 ## How It Works
 
@@ -136,10 +135,9 @@ node name in the JCR.
 | `composite="{Boolean}true"` | Stores each entry as a child node (required for `@ChildResource`) |
 | `name="./products"` | The JCR child node name under the component node |
 
-:::warning
-If you forget `composite="{Boolean}true"`, the multifield stores values as flat multi-value properties.
-`@ChildResource` will not work, and you will get `null` injected at runtime.
-:::
+> [!warning]
+> If you forget `composite="{Boolean}true"`, the multifield stores values as flat multi-value properties.
+> `@ChildResource` will not work, and you will get `null` injected at runtime.
 
 ## Sling Model Examples
 
@@ -203,11 +201,10 @@ public class Product {
 }
 ```
 
-:::info
-The child model **must** use `adaptables = Resource.class`. `@ChildResource` adapts each child node as a
-`Resource`, not as a `SlingHttpServletRequest`. If you use `SlingHttpServletRequest.class`, the injection will
-silently return `null`.
-:::
+> [!info]
+> The child model **must** use `adaptables = Resource.class`. `@ChildResource` adapts each child node as a
+> `Resource`, not as a `SlingHttpServletRequest`. If you use `SlingHttpServletRequest.class`, the injection will
+> silently return `null`.
 
 ### Named child resource
 
@@ -253,11 +250,10 @@ private List<Product> products;
 private List<Product> products;
 ```
 
-:::tip
-Prefer setting `defaultInjectionStrategy = DefaultInjectionStrategy.OPTIONAL` on the `@Model` annotation and
-only override with `REQUIRED` on fields that truly must exist. This prevents the entire model from returning
-`null` when a single optional field is missing.
-:::
+> [!tip]
+> Prefer setting `defaultInjectionStrategy = DefaultInjectionStrategy.OPTIONAL` on the `@Model` annotation and
+> only override with `REQUIRED` on fields that truly must exist. This prevents the entire model from returning
+> `null` when a single optional field is missing.
 
 ## Rendering in HTL
 

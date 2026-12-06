@@ -86,16 +86,14 @@ Add the path to your `filter.xml`:
 <filter root="/apps/cq/core/content/nav"/>
 ```
 
-:::tip[Filter roots and import modes]
-`replace` (the default) only affects the `/apps` subtree under the filter root and never touches `/libs`. Scope the root to the overlay nodes your package owns. If other packages write below the same root, use `update_properties` (FileVault 3.5.0+), not the deprecated `merge`, which never updates existing nodes.
-:::
+> [!tip] Filter roots and import modes
+> `replace` (the default) only affects the `/apps` subtree under the filter root and never touches `/libs`. Scope the root to the overlay nodes your package owns. If other packages write below the same root, use `update_properties` (FileVault 3.5.0+), not the deprecated `merge`, which never updates existing nodes.
 
-:::warning[AEM as a Cloud Service]
-`/libs` is immutable on AEM as a Cloud Service. Keep overlays in `/apps`, keep them minimal, and
-only overlay supported public or abstract product areas. Nodes marked with mixins such as
-`granite:InternalArea` or `granite:FinalArea` are implementation details and can change without
-compatibility guarantees.
-:::
+> [!warning] AEM as a Cloud Service
+> `/libs` is immutable on AEM as a Cloud Service. Keep overlays in `/apps`, keep them minimal, and
+> only overlay supported public or abstract product areas. Nodes marked with mixins such as
+> `granite:InternalArea` or `granite:FinalArea` are implementation details and can change without
+> compatibility guarantees.
 
 ---
 
@@ -212,11 +210,10 @@ Change the default value or behaviour of a product dialog field. For example, in
 </jcr:root>
 ```
 
-:::tip
-When overlaying dialogs, you only need to include the nodes on the **path** to the field you want
-to change. The Sling Resource Merger merges your changes with the original dialog. You do not need
-to copy the entire dialog XML.
-:::
+> [!tip]
+> When overlaying dialogs, you only need to include the nodes on the **path** to the field you want
+> to change. The Sling Resource Merger merges your changes with the original dialog. You do not need
+> to copy the entire dialog XML.
 
 ### Hide dialog fields with `sling:hideChildren`
 

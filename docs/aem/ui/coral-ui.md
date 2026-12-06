@@ -42,10 +42,9 @@ When you write dialog XML like `sling:resourceType="granite/ui/components/coral/
 Granite UI renders the server-side HTML, and Coral UI's JavaScript enhances it into an interactive
 text field in the browser.
 
-:::tip
-You interact with Granite UI when writing **dialog XML** (server-side). You interact with Coral UI
-when writing **client-side JavaScript** for dialog customisation, custom fields, or admin pages.
-:::
+> [!tip]
+> You interact with Granite UI when writing **dialog XML** (server-side). You interact with Coral UI
+> when writing **client-side JavaScript** for dialog customisation, custom fields, or admin pages.
 
 ---
 
@@ -442,18 +441,17 @@ as an `extraClientlibs` property on the component:
     dependencies="[coralui3]"/>
 ```
 
-:::tip
-The `cq.authoring.dialog` category is loaded for **all** dialogs. If your script should only run
-for a specific component, scope it by checking for a field unique to that dialog:
-
-```javascript
-$(document).on('dialog-ready', function() {
-    var $myField = $('[name="./myUniqueFieldName"]');
-    if (!$myField.length) return; // Not our dialog
-    // ... custom logic ...
-});
-```
-:::
+> [!tip]
+> The `cq.authoring.dialog` category is loaded for **all** dialogs. If your script should only run
+> for a specific component, scope it by checking for a field unique to that dialog:
+>
+> ```javascript
+> $(document).on('dialog-ready', function() {
+>     var $myField = $('[name="./myUniqueFieldName"]');
+>     if (!$myField.length) return; // Not our dialog
+>     // ... custom logic ...
+> });
+> ```
 
 ---
 

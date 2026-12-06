@@ -89,12 +89,11 @@ main().catch((err) => {
 The access token comes from a technical account (service credentials) in the Developer Console.
 Never ship it to a browser.
 
-:::warning
-Legacy ingestion patterns from AEM 6.5 - posting the binary to the Assets HTTP API, or streaming
-large binaries through the JVM with `AssetManager.createAsset(...)` - are not the recommended way to
-ingest assets on AEMaaCS. Use direct binary upload so the binary goes straight to cloud storage
-and processing is triggered correctly.
-:::
+> [!warning]
+> Legacy ingestion patterns from AEM 6.5 - posting the binary to the Assets HTTP API, or streaming
+> large binaries through the JVM with `AssetManager.createAsset(...)` - are not the recommended way to
+> ingest assets on AEMaaCS. Use direct binary upload so the binary goes straight to cloud storage
+> and processing is triggered correctly.
 
 ## 2. Asset microservices and processing profiles
 

@@ -18,11 +18,10 @@ order: 5
 The DCA operates on static JSON chat exports, downloaded by the
 [DiscordChatExporter](https://github.com/Tyrrrz/DiscordChatExporter).
 
-:::warning[Privacy and authorization]
-Chat exports can contain messages, usernames, IDs, attachments, and other personal data. Analyze only data
-you are authorized to access, keep the exports out of version control, and remove or anonymize personal data
-before sharing a report. Do not expose Discord account tokens to this tool or commit them to scripts.
-:::
+> [!warning] Privacy and authorization
+> Chat exports can contain messages, usernames, IDs, attachments, and other personal data. Analyze only data
+> you are authorized to access, keep the exports out of version control, and remove or anonymize personal data
+> before sharing a report. Do not expose Discord account tokens to this tool or commit them to scripts.
 
 ## Architecture and Output
 

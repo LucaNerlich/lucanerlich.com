@@ -191,11 +191,10 @@ Replaces the tag name of the host element.
 <!-- <h3>My Title</h3> -->
 ```
 
-:::caution
-For security, validate the element name in your Sling Model and expose only a small allowlist
-(for example `h2` through `h4`). HTL also filters invalid element names through the XSS protection
-service, but your model should not pass arbitrary author input to `data-sly-element`.
-:::
+> [!caution]
+> For security, validate the element name in your Sling Model and expose only a small allowlist
+> (for example `h2` through `h4`). HTL also filters invalid element names through the XSS protection
+> service, but your model should not pass arbitrary author input to `data-sly-element`.
 
 ### data-sly-include
 
@@ -427,9 +426,8 @@ with `@ context='...'`. Always use the most restrictive context that works for y
 | `unsafe`       | Disables all escaping (use only for trusted data) |
 | `jsonString`   | Escapes text for JSON string grammar (Sling extension) |
 
-:::danger
-Never use `context='unsafe'` with user-provided content. This completely disables XSS protection. Use `context='html'` instead, which filters dangerous tags while allowing safe markup.
-:::
+> [!danger]
+> Never use `context='unsafe'` with user-provided content. This completely disables XSS protection. Use `context='html'` instead, which filters dangerous tags while allowing safe markup.
 
 ### XSS Protection Configuration (AntiSamy)
 
@@ -458,10 +456,9 @@ at the corresponding `/apps` path:
 /apps/cq/xssprotection/config.xml
 ```
 
-:::warning
-You must overlay the **entire** `config.xml` file. Partial overlays (e.g. only the `<iframe>` section) are not
-supported by the AntiSamy loader - the whole policy file is read as one unit.
-:::
+> [!warning]
+> You must overlay the **entire** `config.xml` file. Partial overlays (e.g. only the `<iframe>` section) are not
+> supported by the AntiSamy loader - the whole policy file is read as one unit.
 
 A typical reason to customise the policy is to allow specific tags or attributes that AntiSamy strips by default.
 For example, allowing `<iframe>` elements from trusted sources:
@@ -571,11 +568,10 @@ public class SafeTextModel {
 </sly>
 ```
 
-:::tip
-**Double protection**: Even when your Sling Model sanitises values via XSSAPI, still apply the correct
-`@ context` in HTL. This gives you defense in depth - if one layer fails or is bypassed, the other still protects
-against XSS.
-:::
+> [!tip]
+> **Double protection**: Even when your Sling Model sanitises values via XSSAPI, still apply the correct
+> `@ context` in HTL. This gives you defense in depth - if one layer fails or is bypassed, the other still protects
+> against XSS.
 
 #### Avoiding context='unsafe' - real-world patterns
 
@@ -1035,12 +1031,11 @@ use(['utils.js'], function (Utils) {
 </div>
 ```
 
-:::warning
-JavaScript Use-objects are deprecated on AEM as a Cloud Service, slower than Sling Models, and harder to test.
-Prefer the Java Use-API (Sling Models) for production components. Also, use the loose equality operator (`==`)
-instead of strict equality (`===`) when comparing Java objects in Rhino, because `===` does not perform type
-coercion between Java and JavaScript types.
-:::
+> [!warning]
+> JavaScript Use-objects are deprecated on AEM as a Cloud Service, slower than Sling Models, and harder to test.
+> Prefer the Java Use-API (Sling Models) for production components. Also, use the loose equality operator (`==`)
+> instead of strict equality (`===`) when comparing Java objects in Rhino, because `===` does not perform type
+> coercion between Java and JavaScript types.
 
 #### JavaScript caveats with strict equality
 

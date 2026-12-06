@@ -19,11 +19,10 @@ and prompts. **A2A** connects one agentic system to another without exposing eit
 memory, tools, or implementation. Use them when a protocol boundary is worth the extra governance.
 For a single app with a few local functions, ordinary function calling or an API call is often enough.
 
-:::warning
-Protocol support does not make a server trustworthy. Treat tool descriptions, Agent Cards, registry
-metadata, and remote outputs as untrusted supply-chain inputs until you have reviewed, pinned, and
-monitored them.
-:::
+> [!warning]
+> Protocol support does not make a server trustworthy. Treat tool descriptions, Agent Cards, registry
+> metadata, and remote outputs as untrusted supply-chain inputs until you have reviewed, pinned, and
+> monitored them.
 
 ## MCP architecture recap
 
@@ -127,10 +126,9 @@ pre-registration if already available, Client ID Metadata Documents when the aut
 supports them, Dynamic Client Registration only as a deprecated fallback, and manual user-provided
 client information if none of those work.
 
-:::note
-For stdio, the MCP authorization spec says not to use the HTTP OAuth flow. Local stdio servers should
-obtain credentials from environment or host-managed configuration instead.
-:::
+> [!note]
+> For stdio, the MCP authorization spec says not to use the HTTP OAuth flow. Local stdio servers should
+> obtain credentials from environment or host-managed configuration instead.
 
 ### Token passthrough and confused deputies
 

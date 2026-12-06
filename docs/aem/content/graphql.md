@@ -71,10 +71,9 @@ Request URL:     /content/_cq_graphql/myproject/endpoint.json
 | **Global** | `/content/_cq_graphql/global/endpoint.json` | Access models from all configurations |
 | **Site-specific** | `/content/_cq_graphql/myproject/endpoint.json` | Models from `/conf/myproject` plus `/conf/global` |
 
-:::tip
-Use site-specific endpoints in production to limit the schema scope and improve security. The global
-endpoint exposes all models across all sites.
-:::
+> [!tip]
+> Use site-specific endpoints in production to limit the schema scope and improve security. The global
+> endpoint exposes all models across all sites.
 
 ---
 
@@ -625,11 +624,10 @@ JSON endpoints that must not be cached:
 }
 ```
 
-:::note
-AEM sets `Cache-Control` and `Surrogate-Control` TTL headers for persisted queries by default
-(Publish default: max-age 60, s-maxage 7200). Change them per query, via OSGi or via Cloud Manager
-variables, not with `Header set` directives in the vhost.
-:::
+> [!note]
+> AEM sets `Cache-Control` and `Surrogate-Control` TTL headers for persisted queries by default
+> (Publish default: max-age 60, s-maxage 7200). Change them per query, via OSGi or via Cloud Manager
+> variables, not with `Header set` directives in the vhost.
 
 ### CORS configuration
 
@@ -670,10 +668,9 @@ to allow cross-origin GraphQL requests from your frontend domains:
 }
 ```
 
-:::warning
-Prefer explicit domain allowlists in `alloworigin` over wildcards. On AEMaaCS, use `alloworiginregexp`
-for preview/staging URLs but always enumerate production domains explicitly.
-:::
+> [!warning]
+> Prefer explicit domain allowlists in `alloworigin` over wildcards. On AEMaaCS, use `alloworiginregexp`
+> for preview/staging URLs but always enumerate production domains explicitly.
 
 ### Referrer filter
 
@@ -779,10 +776,9 @@ curl -u admin:admin \
   "http://localhost:4502/graphql/execute.json/myproject/latest-articles"
 ```
 
-:::warning
-Never embed Author credentials in client-side JavaScript. Author queries should only run from
-server-side code (API routes, serverless functions, build-time data fetching).
-:::
+> [!warning]
+> Never embed Author credentials in client-side JavaScript. Author queries should only run from
+> server-side code (API routes, serverless functions, build-time data fetching).
 
 ---
 

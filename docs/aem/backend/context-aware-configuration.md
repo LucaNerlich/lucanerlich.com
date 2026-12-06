@@ -81,10 +81,9 @@ path where the configuration is stored.
 │   └── en/
 ```
 
-:::warning[Do not store secrets in CA Config]
-CA Config is content and is replicated like content. Store only author-manageable or public values
-there. Use OSGi configuration with `$[env:...]` or `$[secret:...]` placeholders for credentials.
-:::
+> [!warning] Do not store secrets in CA Config
+> CA Config is content and is replicated like content. Store only author-manageable or public values
+> there. Use OSGi configuration with `$[env:...]` or `$[secret:...]` placeholders for credentials.
 
 ---
 
@@ -123,11 +122,10 @@ public @interface SiteConfig {
 }
 ```
 
-:::note[Register CA Config classes in the bundle]
-The CA Config annotations must be discoverable by Sling. Either add the
-`Sling-ContextAware-Configuration-Classes` bundle header listing your configuration class names (comma-separated), or use the
-Sling CA Config bnd scanner plugin (`org.apache.sling.caconfig.bndplugin.ConfigurationClassScannerPlugin`).
-:::
+> [!note] Register CA Config classes in the bundle
+> The CA Config annotations must be discoverable by Sling. Either add the
+> `Sling-ContextAware-Configuration-Classes` bundle header listing your configuration class names (comma-separated), or use the
+> Sling CA Config bnd scanner plugin (`org.apache.sling.caconfig.bndplugin.ConfigurationClassScannerPlugin`).
 
 ### Supported property types
 
@@ -235,11 +233,10 @@ Expose the config values through your Sling Model and use them in HTL:
 </script>
 ```
 
-:::tip[Always set `@ context` inside `<script>`]
-HTL does not auto-detect a context inside `<script>`: an expression without `@ context` is
-replaced with an empty string (the compiler logs a warning). For JSON payloads, render the
-value via a `<meta>` tag instead.
-:::
+> [!tip] Always set `@ context` inside `<script>`
+> HTL does not auto-detect a context inside `<script>`: an expression without `@ context` is
+> replaced with an empty string (the compiler logs a warning). For JSON payloads, render the
+> value via a `<meta>` tag instead.
 
 ---
 
