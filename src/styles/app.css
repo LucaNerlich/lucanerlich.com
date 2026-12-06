@@ -157,6 +157,22 @@
   padding: 44px 52px 96px;
 }
 
+/* Apps: fill the main column under chrome (no article max-width). */
+.docs-layout.is-apps .docs-main {
+  justify-content: stretch;
+  padding: 28px 28px 64px;
+}
+
+.docs-layout.is-apps .doc,
+.doc--app {
+  max-width: none;
+  width: 100%;
+}
+
+.docs-layout.is-apps .doc-content > :first-child {
+  margin-top: 0;
+}
+
 .site-footer {
   display: flex;
   flex-wrap: wrap;
@@ -1028,6 +1044,10 @@
 
   .docs-main {
     padding: 34px 24px 80px;
+  }
+
+  .docs-layout.is-apps .docs-main {
+    padding: 20px 16px 56px;
   }
 
   .search-overlay,
