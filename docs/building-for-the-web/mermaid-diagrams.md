@@ -2216,6 +2216,9 @@ the same pass as the rest of the site, so every page ships plain SVG:
 - The site does not install Mermaid at all.
 - The color mode switches with CSS variables. A diagram does not redraw.
 - A diagram that does not parse fails `pnpm build`.
+- Each diagram has a **Download as PNG** control under the graphic. The PNG uses the **current**
+  light or dark `--pele-*` colors (resolved when you click), with a solid `--pele-bg` background so
+  the file stays readable outside the site. The control stays out of Pele zoom's top-right corner.
 - A diagram that had to shrink to fit its column gets pan and zoom. That fragment loads on demand, so a
   diagram that fits stays a plain SVG.
 
@@ -2253,6 +2256,7 @@ and fonts come from CSS, not from the diagram:
 | `%%{init}%%` | Parsed, but `theme` and `themeVariables` do not apply |
 | `click node "https://..."` | Rendered as a link; JavaScript callbacks are ignored |
 | Sizing | The SVG scales down to the column |
+| PNG download | Current theme colors + `--pele-bg` fill; see bullet above |
 | Zoom | Only for diagrams that had to shrink; see [Responsive diagrams](#responsive-diagrams) |
 
 The root of every diagram is `<svg class="pele">`. Style a diagram, or one element of it, through the

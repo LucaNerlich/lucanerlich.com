@@ -291,6 +291,7 @@ html[data-theme="dark"] .doc-content .callout[data-callout="example"] {
   --pele-font-mono: var(--font-mono);
   --pele-radius: 6px;
 
+  position: relative;
   margin: 1.6em 0;
   padding: 18px;
   overflow-x: auto;
@@ -304,6 +305,61 @@ html[data-theme="dark"] .doc-content .callout[data-callout="example"] {
   display: inline-block;
   max-width: 100%;
   height: auto;
+}
+
+/*
+ * PNG download sits in normal flow under the SVG (right-aligned), not absolute
+ * over the graphic -- absolute placement covered nodes on narrow viewports.
+ * Pele zoom controls stay top-right on the SVG and are unaffected.
+ */
+.mermaid-download {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin: 12px 0 0 auto;
+  min-height: 36px;
+  min-width: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.mermaid-download:hover {
+  border-color: var(--text-faint);
+  color: var(--text-strong);
+}
+
+.mermaid-download:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mermaid-download[aria-invalid='true'] {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.mermaid-download svg {
+  display: block;
+  flex: 0 0 auto;
+  max-width: none;
+}
+
+@media (max-width: 640px) {
+  .mermaid-download {
+    min-height: 40px;
+    padding: 8px 12px;
+  }
 }
 
 .mermaid-error {
