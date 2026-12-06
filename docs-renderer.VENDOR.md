@@ -6,6 +6,13 @@ nested folders collapsed by default + `docs-collapsed-folders-v2`; includes
 [#11](https://github.com/LucaNerlich/docs-renderer/pull/11) search overlay scrollbar/alignment,
 #10 `expanded` + Vite serve `page.html`, #7 SSI chrome, #6 sharp).
 
+**Partial sync:** mobile sidebar drawer scrollport from upstream
+[#23](https://github.com/LucaNerlich/docs-renderer/pull/23) / `6dff513` — `.sidebar` is a
+flex column with `overflow: hidden` + `100dvh`; `.sidebar-nav` is the scrollport
+(`overflow-y: auto`, `overscroll-behavior: contain`, `-webkit-overflow-scrolling: touch`);
+`html` overflow lock also applies while the drawer is open (same path as search). Not a
+full engine re-vendor.
+
 Site-specific (not from upstream): `SiteFooter`, Umami, demos, redirects, content, and
 symlinked-Markdown support in `plugins/docs.ts` (`docs/changelog.md` links to the root
 `CHANGELOG.md`).
