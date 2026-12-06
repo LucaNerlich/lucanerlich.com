@@ -1,16 +1,8 @@
 ---
 title: "JSON Parsing in JavaScript: Safe Patterns and Practical Tips"
-sidebar_label: "JSON Parsing"
+order: 5
 description: Learn safe JSON parsing and serialization in JavaScript with TypeScript examples. Cover JSON.parse, JSON.stringify, revivers, validation, and common pitfalls.
 slug: /javascript/json-parsing
-tags: [javascript, typescript, json, parsing]
-keywords:
-  - JSON parsing
-  - JSON.parse
-  - JSON.stringify
-  - safe JSON parsing
-  - JSON validation
-sidebar_position: 5
 ---
 
 # JSON Parsing in JavaScript: Safe Patterns and Practical Tips

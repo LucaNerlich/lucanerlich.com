@@ -1,14 +1,6 @@
 ---
 title: "Multimodal & Voice"
 description: How multimodal models handle images, documents, audio, speech, and realtime voice agents, with practical architecture, latency, retrieval, evaluation, safety, and privacy guidance.
-tags: [ai, multimodal, voice, vision]
-keywords:
-    - multimodal ai
-    - vision language models
-    - voice agents
-    - speech to speech
-    - multimodal rag
-    - image input
 order: 22
 ---
 

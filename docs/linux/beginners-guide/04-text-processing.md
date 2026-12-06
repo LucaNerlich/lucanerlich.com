@@ -1,16 +1,7 @@
 ---
 title: "Text Processing"
-sidebar_label: "Text Processing"
 description: Read, search, and transform text files using cat, grep, sed, awk, and shell pipes and redirection.
 slug: /linux/beginners-guide/text-processing
-tags: [linux, bash, shell, beginners]
-keywords:
-  - grep sed awk
-  - linux pipes redirection
-  - cat less head tail
-  - sort uniq wc cut
-  - shell text processing
-sidebar_position: 4
 order: 4
 ---
 

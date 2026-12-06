@@ -1,16 +1,7 @@
 ---
 title: "Variables, Types & Operators"
-sidebar_label: "Variables & Types"
 description: Learn Java's primitive types, String basics, type casting, var, final, arithmetic, comparison, and logical operators.
 slug: /java/beginners-guide/variables-and-types
-tags: [java, beginners, variables, types]
-keywords:
-  - java variables
-  - java data types
-  - primitive types
-  - type casting
-  - java operators
-sidebar_position: 2
 order: 2
 ---
 

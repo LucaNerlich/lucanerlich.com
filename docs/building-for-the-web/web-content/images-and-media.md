@@ -1,17 +1,7 @@
 ---
 title: "Images and Media"
-sidebar_label: "Images & media"
 description: Meaningful alt text, decorative images, video controls, captions, and audio practices for accessible, scannable pages.
 slug: /web-content/images-and-media
-tags: [ux, accessibility, images, video, alt-text, captions]
-keywords:
-  - alt text
-  - decorative image
-  - captions
-  - transcripts
-  - autoplay
-  - alt empty
-sidebar_position: 7
 order: 7
 ---
 

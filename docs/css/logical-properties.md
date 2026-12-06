@@ -1,16 +1,7 @@
 ---
 title: "Logical Properties"
-sidebar_label: "Logical Properties"
 description: Build direction-aware layouts with CSS logical properties - inset, margin-inline, padding-block, inline-size, and how they map to physical top/right/bottom/left.
 slug: /css/logical-properties
-tags: [css, layout, i18n]
-keywords:
-    - css logical properties
-    - margin-inline
-    - inset
-    - inline-size
-    - writing-mode
-    - rtl css
 order: 3
 ---
 

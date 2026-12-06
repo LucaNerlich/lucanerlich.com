@@ -1,7 +1,5 @@
 ---
 title: Touch UI (Author UI)
-sidebar_position: 1
-tags: [aem, ui, authoring]
 order: 1
 ---
 

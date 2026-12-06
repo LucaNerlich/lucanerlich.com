@@ -1,13 +1,6 @@
 ---
 title: AEM Recipes
 description: Task-oriented how-to recipes that stitch the AEM deep-dive pages into end-to-end workflows - build a component, deliver headless content, make a query fast, publish, secure, and debug.
-sidebar_position: 3
-tags: [aem, recipes, how-to]
-keywords:
-    - aem how-to
-    - aem recipes
-    - aem tasks
-    - aem workflow guide
 order: 4
 ---
 

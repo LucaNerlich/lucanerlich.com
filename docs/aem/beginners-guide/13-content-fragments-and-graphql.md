@@ -1,16 +1,7 @@
 ---
 title: "Content Fragments & GraphQL"
-sidebar_label: "Content Fragments & GraphQL"
 description: Content Fragment Models, creating and managing fragments, the AEM GraphQL API, persisted queries, and headless content delivery.
 slug: /aem/beginners-guide/content-fragments-and-graphql
-tags: [aem, beginners]
-keywords:
-  - aem content fragments
-  - aem graphql
-  - aem headless
-  - aem content fragment models
-  - aem persisted queries
-sidebar_position: 13
 order: 13
 ---
 

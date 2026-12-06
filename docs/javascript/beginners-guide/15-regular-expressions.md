@@ -1,16 +1,7 @@
 ---
 title: "Regular Expressions"
-sidebar_label: "Regular Expressions"
 description: Master JavaScript regular expressions - patterns, character classes, quantifiers, groups, lookaheads, and practical validation examples.
 slug: /javascript/beginners-guide/regular-expressions
-tags: [javascript, beginners, regex, validation]
-keywords:
-  - javascript regex
-  - regular expressions
-  - pattern matching
-  - form validation regex
-  - string matching
-sidebar_position: 15
 order: 15
 ---
 

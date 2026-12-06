@@ -1,7 +1,6 @@
 ---
 title: Composite
-sidebar_position: 3
-tags: [design-patterns, structural]
+order: 3
 ---
 
 # Composite

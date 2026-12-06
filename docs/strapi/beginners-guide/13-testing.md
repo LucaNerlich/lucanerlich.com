@@ -1,16 +1,7 @@
 ---
 title: "Testing Strapi Applications"
-sidebar_label: "Testing"
 description: Unit testing services and controllers, integration testing API endpoints, and end-to-end testing strategies for Strapi 5.
 slug: /strapi/beginners-guide/testing
-tags: [strapi, beginners, testing]
-keywords:
-  - strapi testing
-  - strapi unit tests
-  - strapi integration tests
-  - strapi jest
-  - strapi test database
-sidebar_position: 13
 order: 13
 ---
 

@@ -1,16 +1,7 @@
 ---
 title: "Introduction & Environment Setup"
-sidebar_label: "Introduction"
 description: What JavaScript is, where it runs, how to set up your development environment, and writing your first program.
 slug: /javascript/beginners-guide/introduction
-tags: [javascript, beginners]
-keywords:
-  - javascript introduction
-  - learn javascript
-  - javascript setup
-  - node.js install
-  - browser console
-sidebar_position: 1
 order: 1
 ---
 

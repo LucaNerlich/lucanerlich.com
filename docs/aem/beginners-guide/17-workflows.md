@@ -1,16 +1,7 @@
 ---
 title: "Workflows"
-sidebar_label: "Workflows"
 description: Automating content operations with the Granite Workflow engine - workflow models, launchers, process and participant steps, starting workflows, and when to use Sling Jobs instead.
 slug: /aem/beginners-guide/workflows
-tags: [aem, beginners]
-keywords:
-    - aem workflow
-    - aem workflow launcher
-    - aem workflow process step
-    - aem granite workflow
-    - aem sling jobs
-sidebar_position: 17
 order: 17
 ---
 

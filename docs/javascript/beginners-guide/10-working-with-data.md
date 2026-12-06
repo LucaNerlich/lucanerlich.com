@@ -1,16 +1,7 @@
 ---
 title: "Working with Data"
-sidebar_label: "Working with Data"
 description: Learn how to fetch data from APIs, handle JSON responses, use async/await, and store data with localStorage and sessionStorage.
 slug: /javascript/beginners-guide/working-with-data
-tags: [javascript, beginners, fetch, api, storage]
-keywords:
-  - fetch api
-  - javascript fetch
-  - async await
-  - localStorage
-  - JSON
-sidebar_position: 10
 order: 10
 ---
 

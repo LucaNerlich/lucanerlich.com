@@ -1,8 +1,6 @@
 ---
 title: "Editorial Workflow Features"
-sidebar_position: 4
 description: "Strapi 5 editorial workflow features: Content History, Review Workflows, Preview, Releases, Strapi AI, Audit Logs, and Draft & Publish."
-tags: [strapi, editorial-workflow, preview, releases, audit-logs]
 order: 5
 ---
 

@@ -1,15 +1,7 @@
 ---
 title: "View Transitions API"
-sidebar_label: "View Transitions"
 description: Animate between UI states with the View Transitions API - same-document transitions, view-transition names, pseudo-elements, reduced motion, and a brief look at cross-document MPA support.
 slug: /css/view-transitions
-tags: [css, animation, view-transitions]
-keywords:
-    - css view transitions
-    - view-transition-name
-    - document startViewTransition
-    - ::view-transition
-    - page transitions css
 order: 5
 ---
 

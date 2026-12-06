@@ -1,14 +1,6 @@
 ---
 title: Knowledge Management with LLMs
 description: The design axis behind RAG, just-in-time retrieval, structured note-taking, the LLM-wiki pattern, and llms.txt - where synthesized knowledge lives, who maintains it, and when to use each.
-tags: [ai, knowledge-management, rag, context-engineering]
-keywords:
-    - knowledge management llm
-    - llm wiki pattern
-    - llms.txt
-    - persistent synthesis
-    - just-in-time retrieval
-    - memex
 order: 15
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: Dispatcher Configuration
-sidebar_position: 4
-tags: [aem, dispatcher, caching]
+order: 4
 ---
 
 # Dispatcher Configuration

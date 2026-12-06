@@ -1,16 +1,7 @@
 ---
 title: "Working with Databases"
-sidebar_label: "Databases"
 description: Relational databases, PDO, CRUD operations, prepared statements, transactions, and building a simple task manager.
 slug: /php/beginners-guide/working-with-databases
-tags: [php, beginners]
-keywords:
-  - php PDO
-  - php database
-  - php MySQL
-  - php prepared statements
-  - php CRUD
-sidebar_position: 12
 order: 12
 ---
 

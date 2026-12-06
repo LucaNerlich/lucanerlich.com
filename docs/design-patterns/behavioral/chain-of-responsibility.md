@@ -1,7 +1,6 @@
 ---
 title: Chain of Responsibility
-sidebar_position: 1
-tags: [design-patterns, behavioral]
+order: 1
 ---
 
 # Chain of Responsibility

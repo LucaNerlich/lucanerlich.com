@@ -1,7 +1,6 @@
 ---
 title: Performance
-sidebar_position: 5
-tags: [aem, performance, optimization]
+order: 5
 ---
 
 # Performance

@@ -1,7 +1,5 @@
 ---
 title: Anti-Patterns and Misuse
-sidebar_position: 2
-tags: [design-patterns, anti-patterns]
 order: 2
 ---
 

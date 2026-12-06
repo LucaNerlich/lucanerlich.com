@@ -1,16 +1,7 @@
 ---
 title: "Filesystem Navigation"
-sidebar_label: "Filesystem Navigation"
 description: Navigate the Linux filesystem with pwd, ls, cd, and tree, and understand the standard directory hierarchy.
 slug: /linux/beginners-guide/filesystem-navigation
-tags: [linux, bash, shell, beginners]
-keywords:
-  - linux filesystem
-  - pwd ls cd
-  - linux directory structure
-  - absolute relative path
-  - /etc /var /usr /tmp /proc
-sidebar_position: 2
 order: 2
 ---
 

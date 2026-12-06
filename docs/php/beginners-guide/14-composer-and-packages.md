@@ -1,16 +1,7 @@
 ---
 title: "Composer & Packages"
-sidebar_label: "Composer"
 description: Dependency management with Composer, installing packages, PSR-4 autoloading, semantic versioning, and security best practices.
 slug: /php/beginners-guide/composer-and-packages
-tags: [php, beginners]
-keywords:
-  - php composer
-  - composer packages
-  - php dependency management
-  - composer autoload
-  - php packages
-sidebar_position: 14
 order: 14
 ---
 

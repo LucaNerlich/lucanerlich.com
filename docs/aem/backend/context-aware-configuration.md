@@ -1,7 +1,6 @@
 ---
 title: Context-Aware Configuration
-sidebar_position: 6
-tags: [aem, caconfig, osgi, configuration]
+order: 6
 ---
 
 # Context-Aware Configuration (Sling CA Config)

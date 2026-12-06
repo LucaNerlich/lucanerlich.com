@@ -1,16 +1,7 @@
 ---
 title: "Functions and Script Patterns"
-sidebar_label: "Functions & Script Patterns"
 description: Write reusable bash functions with local variables, arguments, error handling with set -e and trap, and heredocs.
 slug: /linux/beginners-guide/functions-and-script-patterns
-tags: [linux, bash, shell, beginners]
-keywords:
-  - bash functions
-  - set -e set -u bash
-  - trap bash
-  - bash error handling
-  - heredoc bash
-sidebar_position: 8
 order: 8
 ---
 

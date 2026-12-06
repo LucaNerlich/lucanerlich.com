@@ -1,17 +1,7 @@
 ---
 title: "TypeScript in Practice"
-sidebar_label: "TypeScript in Practice"
 description: TypeScript with Node.js, TypeScript with React including event types and hooks, common real-world patterns, and migrating a JavaScript project to TypeScript.
 slug: /typescript/beginners-guide/typescript-in-practice
-tags: [typescript, beginners]
-keywords:
-  - typescript nodejs
-  - typescript react
-  - React.FC typescript
-  - event types typescript
-  - migrate javascript to typescript
-  - typescript patterns
-sidebar_position: 12
 order: 12
 ---
 

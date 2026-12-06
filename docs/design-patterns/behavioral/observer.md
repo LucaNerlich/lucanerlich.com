@@ -1,7 +1,6 @@
 ---
 title: Observer
-sidebar_position: 7
-tags: [design-patterns, behavioral]
+order: 7
 ---
 
 # Observer

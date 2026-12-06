@@ -1,17 +1,7 @@
 ---
 title: "Git Workflows"
-sidebar_label: "Workflows"
 description: GitHub Flow, GitFlow, trunk-based development, and the fork workflow for open source - and how to choose the right one.
 slug: /git/beginners-guide/workflows
-tags: [git, beginners, version-control]
-keywords:
-  - github flow
-  - gitflow
-  - trunk-based development
-  - fork workflow
-  - branching strategy
-  - feature branch workflow
-sidebar_position: 10
 order: 10
 ---
 

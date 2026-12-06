@@ -1,14 +1,6 @@
 ---
 title: AI Safety & Guardrails
 description: What guardrails are and how they work, their documented limitations, the attack surface (prompt injection and jailbreaking), red-teaming as an evaluation method, and the layered, defense-in-depth approach to deploying LLMs responsibly.
-tags: [ai, ai-safety, guardrails, security]
-keywords:
-    - ai guardrails
-    - prompt injection
-    - jailbreaking
-    - red teaming
-    - llm safety
-    - content moderation
 order: 13
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: Content Fragments
-sidebar_position: 3
-tags: [aem, content-fragments, headless]
+order: 3
 ---
 
 # Content Fragments

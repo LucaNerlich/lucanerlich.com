@@ -1,7 +1,6 @@
 ---
 title: "Sling Model Annotations Reference"
-sidebar_position: 0
-tags: [aem, annotations, sling-models, reference]
+order: 0
 ---
 
 # Sling Model Annotations Reference

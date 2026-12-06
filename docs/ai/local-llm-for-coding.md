@@ -1,14 +1,6 @@
 ---
 title: Local & offline Copilot alternative
 description: Run a local coding assistant with Ollama and Continue - which model fits your RAM, how quantization and context behave, and a config you can paste.
-tags: [ai, local-models, ollama, coding]
-keywords:
-    - local copilot alternative
-    - continue dev ollama
-    - offline coding assistant
-    - qwen3-coder
-    - gemma 4 local
-    - ollama context length
 order: 34
 ---
 

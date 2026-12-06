@@ -1,7 +1,5 @@
 ---
 title: Templates and Policies
-sidebar_position: 7
-tags: [aem, templates, policies, editable-templates]
 order: 5
 ---
 

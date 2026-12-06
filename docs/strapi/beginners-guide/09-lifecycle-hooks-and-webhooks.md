@@ -1,16 +1,7 @@
 ---
 title: "Lifecycle Hooks & Webhooks"
-sidebar_label: "Lifecycle Hooks & Webhooks"
 description: Reacting to content events with Document Service middleware, configuring webhooks, and integrating with external services.
 slug: /strapi/beginners-guide/lifecycle-hooks-and-webhooks
-tags: [strapi, beginners]
-keywords:
-  - strapi lifecycle hooks
-  - strapi document service middleware
-  - strapi webhooks
-  - strapi events
-  - strapi integrations
-sidebar_position: 9
 order: 9
 ---
 

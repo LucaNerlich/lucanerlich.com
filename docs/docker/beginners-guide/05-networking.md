@@ -1,17 +1,7 @@
 ---
 title: "Docker Networking"
-sidebar_label: "Networking"
 description: Learn how Docker networks work, how containers communicate with each other by name, and how port mapping exposes services to the host.
 slug: /docker/beginners-guide/networking
-tags: [docker, beginners, devops]
-keywords:
-  - docker networking
-  - bridge network
-  - docker network create
-  - container communication
-  - port mapping
-  - dns resolution
-sidebar_position: 5
 order: 5
 ---
 

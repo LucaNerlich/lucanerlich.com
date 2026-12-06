@@ -1,16 +1,7 @@
 ---
 title: "Events & Interactivity"
-sidebar_label: "Events"
 description: Learn how to handle user interactions in JavaScript - event listeners, the event object, bubbling, delegation, forms, and keyboard/mouse events.
 slug: /javascript/beginners-guide/events
-tags: [javascript, beginners, events, dom]
-keywords:
-  - javascript events
-  - addEventListener
-  - event delegation
-  - form handling
-  - click events
-sidebar_position: 9
 order: 9
 ---
 

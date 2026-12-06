@@ -1,7 +1,6 @@
 ---
 title: "@ChildResource"
-sidebar_position: 1
-tags: [aem, annotations, sling-models]
+order: 1
 ---
 
 # @ChildResource

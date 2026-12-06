@@ -15,8 +15,8 @@
     gap: 0.6rem;
     padding: 0.85rem;
     border-radius: 8px;
-    border: 1px solid var(--ifm-color-emphasis-200);
-    background: var(--ifm-background-color);
+    border: 1px solid var(--border);
+    background: var(--bg);
 }
 
 .label {
@@ -31,10 +31,10 @@
     width: 100%;
     resize: vertical;
     min-height: 84px;
-    border: 1px solid var(--ifm-color-emphasis-300);
+    border: 1px solid var(--border-strong);
     border-radius: 6px;
-    background: var(--ifm-background-surface-color);
-    color: var(--ifm-font-color-base);
+    background: var(--bg-elevated);
+    color: var(--text);
     padding: 0.5rem 0.65rem;
     font: inherit;
     font-size: 0.9rem;

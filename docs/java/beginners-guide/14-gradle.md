@@ -1,16 +1,7 @@
 ---
 title: "Gradle"
-sidebar_label: "Gradle"
 description: Learn Gradle with Kotlin DSL - project structure, dependency management, building fat JARs, and improving the REST API project with Jackson for JSON handling.
 slug: /java/beginners-guide/gradle
-tags: [java, beginners, gradle, build-tools]
-keywords:
-  - java gradle
-  - gradle kotlin dsl
-  - build.gradle.kts
-  - gradle dependencies
-  - gradle fat jar
-sidebar_position: 14
 order: 14
 ---
 

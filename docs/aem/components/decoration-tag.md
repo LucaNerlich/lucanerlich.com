@@ -1,8 +1,6 @@
 ---
 title: Decoration Tag (cq:htmlTag)
 description: How AEM wraps components in a decoration element, and how to control its tag name and CSS classes with cq:htmlTag.
-sidebar_position: 8
-tags: [aem, components, cq-htmlTag, decoration-tag, htl]
 order: 6
 ---
 

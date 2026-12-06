@@ -1,17 +1,7 @@
 ---
 title: "Pattern Matching"
-sidebar_label: "Pattern Matching"
 description: "match exhaustiveness, destructuring structs and enums, if let, while let, the matches! macro, match guards, the wildcard pattern, nested patterns, and matching on Option and Result."
 slug: /rust/beginners-guide/pattern-matching
-tags: [rust, beginners]
-keywords:
-  - rust pattern matching
-  - rust match
-  - rust if let
-  - rust destructuring
-  - rust match guard
-  - rust while let
-sidebar_position: 7
 order: 7
 ---
 

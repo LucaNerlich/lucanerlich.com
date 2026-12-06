@@ -1,17 +1,7 @@
 ---
 title: "Modules & Declaration Files"
-sidebar_label: "Modules & Declarations"
 description: ES modules in TypeScript, import and export patterns, declaration files (.d.ts), DefinitelyTyped, and writing your own type declarations.
 slug: /typescript/beginners-guide/modules-and-declaration-files
-tags: [typescript, beginners]
-keywords:
-  - typescript modules
-  - import export typescript
-  - declaration files
-  - d.ts files
-  - DefinitelyTyped
-  - "@types packages"
-sidebar_position: 10
 order: 10
 ---
 

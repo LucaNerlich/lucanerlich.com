@@ -1,16 +1,7 @@
 ---
 title: "Specificity & the Cascade"
-sidebar_label: "Specificity & Cascade"
 description: How CSS decides which rule wins - the cascade algorithm, specificity calculation, inheritance, the !important keyword, and cascade layers.
 slug: /css/beginners-guide/specificity-and-the-cascade
-tags: [css, beginners]
-keywords:
-    - css specificity
-    - css cascade
-    - css inheritance
-    - css important
-    - css cascade layers
-sidebar_position: 14
 order: 14
 ---
 

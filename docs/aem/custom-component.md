@@ -1,7 +1,5 @@
 ---
 title: Custom Component Guide
-sidebar_position: 2
-tags: [aem, components, sling-models, htl, clientlibs]
 order: 6
 ---
 

@@ -1,14 +1,6 @@
 ---
 title: "GoAccess Page Statistics Dashboard"
 description: How to set up self-hosted page visit statistics on an nginx server using the Visitors tool or GoAccess, including a scheduled Node.js script for automated HTML report generation.
-tags: [nginx, analytics, self-hosted, linux, nodejs]
-keywords:
-  - goaccess
-  - nginx statistics
-  - self-hosted analytics
-  - page visit tracking
-  - nginx access log
-sidebar_position: 2
 order: 6
 ---
 

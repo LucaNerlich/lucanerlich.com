@@ -1,16 +1,7 @@
 ---
 title: "Building a REST API"
-sidebar_label: "REST API"
 description: Build a REST API with Java's built-in HttpServer - HTTP basics, request handling, JSON serialization, routing, and exposing the task manager over HTTP.
 slug: /java/beginners-guide/rest-api
-tags: [java, beginners, rest, api, http]
-keywords:
-  - java rest api
-  - java httpserver
-  - json java
-  - http server java
-  - api without framework
-sidebar_position: 11
 order: 11
 ---
 

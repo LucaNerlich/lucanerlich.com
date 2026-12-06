@@ -1,7 +1,6 @@
 ---
 title: Security Basics
-sidebar_position: 6
-tags: [aem, security, best-practices]
+order: 6
 ---
 
 # Security Basics

@@ -1,16 +1,7 @@
 ---
 title: "Multi-Site Manager & i18n"
-sidebar_label: "MSM & i18n"
 description: Blueprints, Live Copies, rollout configurations, language copies, the translation framework, and i18n dictionaries.
 slug: /aem/beginners-guide/multi-site-manager-and-i18n
-tags: [aem, beginners]
-keywords:
-  - aem multi-site manager
-  - aem msm
-  - aem live copy
-  - aem translation
-  - aem i18n
-sidebar_position: 15
 order: 15
 ---
 

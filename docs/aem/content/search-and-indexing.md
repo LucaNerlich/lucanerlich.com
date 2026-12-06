@@ -1,13 +1,6 @@
 ---
 title: Search & Indexing
-sidebar_position: 1.5
-tags: [aem, search, oak, indexing, querybuilder]
-keywords:
-    - aem oak index
-    - aem querybuilder
-    - jcr-sql2
-    - aem lucene index
-    - aem query performance
+order: 1.5
 ---
 
 # Search & Indexing

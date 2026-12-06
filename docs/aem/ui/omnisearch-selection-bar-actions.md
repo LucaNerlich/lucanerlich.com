@@ -1,7 +1,5 @@
 ---
 title: Omnisearch Selection Bar Actions
-sidebar_position: 6
-tags: [aem, omnisearch, clientlibs, granite-ui, dam, servlets, overlays]
 order: 7
 ---
 

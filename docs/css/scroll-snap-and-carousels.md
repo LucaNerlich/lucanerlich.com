@@ -1,15 +1,7 @@
 ---
 title: "Scroll Snap & Carousels"
-sidebar_label: "Scroll Snap & Carousels"
 description: Build CSS-only carousels and galleries with scroll-snap, overflow scrolling, and progressive enhancement - without a carousel library.
 slug: /css/scroll-snap-and-carousels
-tags: [css, scroll, carousel]
-keywords:
-    - css scroll-snap
-    - css carousel
-    - scroll-snap-type
-    - scroll-snap-align
-    - css-only carousel
 order: 6
 ---
 

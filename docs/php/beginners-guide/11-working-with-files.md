@@ -1,16 +1,7 @@
 ---
 title: "Working with Files"
-sidebar_label: "Files"
 description: Reading and writing files, CSV and JSON, directory operations, file uploads, path functions, and security best practices.
 slug: /php/beginners-guide/working-with-files
-tags: [php, beginners]
-keywords:
-  - php file handling
-  - php read write files
-  - php csv json
-  - php file uploads
-  - php file security
-sidebar_position: 11
 order: 11
 ---
 

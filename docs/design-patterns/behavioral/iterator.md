@@ -1,7 +1,6 @@
 ---
 title: Iterator
-sidebar_position: 4
-tags: [design-patterns, behavioral]
+order: 4
 ---
 
 # Iterator

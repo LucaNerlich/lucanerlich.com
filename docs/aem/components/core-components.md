@@ -1,7 +1,5 @@
 ---
 title: Core Components
-sidebar_position: 2
-tags: [aem, core-components]
 order: 2
 ---
 

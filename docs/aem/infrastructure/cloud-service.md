@@ -1,7 +1,6 @@
 ---
 title: AEM as a Cloud Service
-sidebar_position: 2
-tags: [aem, cloud-service, operations]
+order: 2
 ---
 
 # AEM as a Cloud Service

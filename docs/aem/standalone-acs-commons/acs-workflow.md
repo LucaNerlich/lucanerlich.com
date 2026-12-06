@@ -1,12 +1,6 @@
 ---
 title: "acs.workflow - Workflow Package Manager"
 description: Standalone AEM WorkflowPackageManager - create and read multi-path workflow packages under /var/workflow/packages without ACS Commons or a dedicated service user.
-tags: [aem, workflow, osgi, acs-commons, aemaacs]
-keywords:
-  - aem workflow package manager
-  - acs commons workflowpackagemanager
-  - bulk workflow payload
-  - resource collection aem
 order: 6
 ---
 

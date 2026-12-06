@@ -1,13 +1,6 @@
 ---
 title: AI in Products
 description: Product and UX patterns for shipping LLM features to users - interaction models, streaming, trust, when not to use AI, and graceful degradation.
-tags: [ai, product, ux, design]
-keywords:
-    - ai product design
-    - llm ux
-    - streaming ui
-    - when not to use ai
-    - graceful degradation
 order: 23
 ---
 

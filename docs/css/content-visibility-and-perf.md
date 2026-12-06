@@ -1,14 +1,7 @@
 ---
 title: "content-visibility & Rendering Performance"
-sidebar_label: "content-visibility"
 description: Skip rendering off-screen content with content-visibility and contain-intrinsic-size - when it helps, accessibility caveats, and how it pairs with general web performance advice.
 slug: /css/content-visibility-and-perf
-tags: [css, performance]
-keywords:
-    - css content-visibility
-    - contain-intrinsic-size
-    - css containment
-    - lazy rendering css
 order: 13
 ---
 

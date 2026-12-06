@@ -1,17 +1,7 @@
 ---
 title: "Introduction & Environment Setup"
-sidebar_label: "Introduction"
 description: What Rust is, why it exists, how it compares to other languages, installing the toolchain with rustup, writing your first program, understanding Cargo, setting up your editor, and reading compiler errors.
 slug: /rust/beginners-guide/introduction
-tags: [rust, beginners]
-keywords:
-  - rust introduction
-  - learn rust
-  - rustup install
-  - cargo basics
-  - hello world rust
-  - rust beginner
-sidebar_position: 1
 order: 1
 ---
 

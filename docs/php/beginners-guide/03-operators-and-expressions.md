@@ -1,16 +1,7 @@
 ---
 title: "Operators & Expressions"
-sidebar_label: "Operators & Expressions"
 description: Learn how PHP combines values with operators - arithmetic, assignment, comparison, logical, and string concatenation. Understand loose vs strict comparison and operator precedence.
 slug: /php/beginners-guide/operators-and-expressions
-tags: [php, beginners]
-keywords:
-  - php operators
-  - php expressions
-  - php comparison
-  - php string concatenation
-  - php operator precedence
-sidebar_position: 3
 order: 3
 ---
 

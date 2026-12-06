@@ -1,7 +1,6 @@
 ---
 title: Decorator
-sidebar_position: 4
-tags: [design-patterns, structural]
+order: 4
 ---
 
 # Decorator

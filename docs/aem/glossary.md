@@ -1,13 +1,6 @@
 ---
 title: AEM Glossary
 description: Plain-English definitions of the core AEM, Sling, OSGi, and Oak terms used throughout this documentation, with links to the deep-dive pages.
-sidebar_position: 2
-tags: [aem, glossary, reference]
-keywords:
-    - aem glossary
-    - aem terminology
-    - jcr sling osgi terms
-    - aem definitions
 order: 3
 ---
 

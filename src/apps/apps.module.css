@@ -39,8 +39,8 @@
     flex-direction: column;
     gap: 0.5rem;
     padding: 1.25rem;
-    background: var(--ifm-background-surface-color);
-    border: 1px solid var(--ifm-color-emphasis-200);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
     border-radius: 10px;
     color: inherit;
     text-decoration: none;
@@ -49,7 +49,7 @@
 }
 
 .card:hover {
-    border-color: var(--ifm-color-primary);
+    border-color: var(--accent);
     transform: translateY(-2px);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
     text-decoration: none;
@@ -74,11 +74,11 @@
 
 .cardOpen {
     margin-top: 0.25rem;
-    color: var(--ifm-color-primary-dark);
+    color: var(--accent-strong);
     font-weight: 600;
     font-size: 0.9rem;
 }
 
 html[data-theme='dark'] .cardOpen {
-    color: var(--ifm-color-primary-light);
+    color: var(--accent);
 }

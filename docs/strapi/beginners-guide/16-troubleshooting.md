@@ -1,16 +1,7 @@
 ---
 title: "Troubleshooting & Migration Guide"
-sidebar_label: "Troubleshooting"
 description: Common Strapi issues and solutions, debugging techniques, and a complete guide for migrating from Strapi 4 to Strapi 5.
 slug: /strapi/beginners-guide/troubleshooting
-tags: [strapi, beginners, troubleshooting, migration]
-keywords:
-  - strapi troubleshooting
-  - strapi errors
-  - strapi debugging
-  - strapi 4 to 5 migration
-  - strapi common issues
-sidebar_position: 16
 order: 16
 ---
 

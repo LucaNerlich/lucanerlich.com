@@ -1,16 +1,7 @@
 ---
 title: "OOP Advanced"
-sidebar_label: "OOP Advanced"
 description: Inheritance, abstract classes, interfaces, traits, namespaces, autoloading, and building flexible object-oriented systems.
 slug: /php/beginners-guide/oop-advanced
-tags: [php, beginners]
-keywords:
-  - php inheritance
-  - php interfaces
-  - php traits
-  - php namespaces
-  - php autoloading
-sidebar_position: 9
 order: 9
 ---
 

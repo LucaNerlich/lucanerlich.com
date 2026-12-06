@@ -1,15 +1,6 @@
 ---
 title: Touch UI Component Dialogs
 description: "Copy-paste Granite UI / Coral dialog XML for AEM component dialogs - fields, multifields, show/hide, RTE, design dialogs, and the mistakes that drop authored values."
-sidebar_position: 3
-tags: [aem, dialogs, touch-ui]
-keywords:
-  - aem dialog
-  - "cq:dialog"
-  - granite ui
-  - coral ui
-  - aem multifield
-sidebar_class_name: hero-doc
 order: 7
 ---
 

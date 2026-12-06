@@ -1,14 +1,6 @@
 ---
 title: AI Search, GEO & llms.txt
 description: How AI answer engines retrieve and cite web content, what GEO and AEO honestly mean, how AI crawlers identify themselves, where llms.txt fits, and how to make documentation crawlable without chasing myths.
-tags: [ai, ai-search, geo, seo, llms-txt]
-keywords:
-    - ai search
-    - generative engine optimization
-    - answer engine optimization
-    - llms.txt
-    - ai crawlers
-    - robots.txt
 order: 24
 ---
 

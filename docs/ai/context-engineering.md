@@ -1,14 +1,6 @@
 ---
 title: Context & Prompt Engineering
 description: The context window as a finite budget, why prompt engineering grew into context engineering, context rot, and the long-horizon techniques - compaction, structured note-taking, sub-agents, and just-in-time retrieval.
-tags: [ai, context-engineering, prompt-engineering, agents]
-keywords:
-    - context engineering
-    - prompt engineering
-    - context window
-    - context rot
-    - context compaction
-    - just-in-time context
 order: 7
 ---
 

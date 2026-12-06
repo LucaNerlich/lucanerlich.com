@@ -1,8 +1,7 @@
 ---
 title: "Custom Controllers and Services"
-sidebar_position: 1
+order: 1
 description: "Strapi custom controllers and services: extending core CRUD, creating custom actions, delegating business logic to services, and sanitizing output."
-tags: [strapi, controllers, services, backend]
 ---
 
 # Custom Controllers and Services

@@ -1,7 +1,5 @@
 ---
 title: Render Conditions
-sidebar_position: 4
-tags: [aem, ui, render-conditions]
 order: 4
 ---
 

@@ -1,13 +1,6 @@
 ---
 title: Agent Skills
 description: Portable, on-demand workflow packages for coding agents - what they are, how they differ from rules and project memory, how to use them across tools, and how to author your own with examples.
-tags: [ai, skills, agents, context-engineering, ai-assisted-development]
-keywords:
-    - agent skills
-    - SKILL.md
-    - cursor skills
-    - claude code skills
-    - coding agent workflows
 order: 17
 ---
 

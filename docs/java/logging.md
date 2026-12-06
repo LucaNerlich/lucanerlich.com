@@ -1,9 +1,7 @@
 ---
 title: "Logging: SLF4J, Logback, and Log4j2"
-sidebar_label: "Logging"
-sidebar_position: 14
+order: 14
 description: "Java logging guide: SLF4J facade, Logback and Log4j2 configuration, MDC, structured logging, performance tips, and common pitfalls."
-tags: [java, logging, slf4j, logback, log4j2]
 ---
 
 # Logging: SLF4J, Logback, and Log4j2

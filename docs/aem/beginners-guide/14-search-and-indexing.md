@@ -1,16 +1,7 @@
 ---
 title: "Search & Indexing"
-sidebar_label: "Search & Indexing"
 description: Querying content with QueryBuilder and JCR-SQL2, why unindexed queries are dangerous, and how to define and deploy the Oak indexes that keep queries fast.
 slug: /aem/beginners-guide/search-and-indexing
-tags: [aem, beginners]
-keywords:
-    - aem query
-    - aem querybuilder
-    - aem oak index
-    - jcr-sql2
-    - aem traversal
-sidebar_position: 14
 order: 14
 ---
 

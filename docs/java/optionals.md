@@ -1,9 +1,6 @@
 ---
 title: "Optionals: Avoiding NullPointerException"
-sidebar_label: "Optionals"
-sidebar_position: 3
 description: "Java Optional guide: creation, chaining, best practices, anti-patterns, and when to use Optional vs null."
-tags: [java, optional, null-safety]
 order: 4
 ---
 

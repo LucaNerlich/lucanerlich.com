@@ -1,14 +1,6 @@
 ---
 title: RAG (Retrieval-Augmented Generation)
 description: How retrieval-augmented generation grounds an LLM in external knowledge using embeddings and vector databases, how it compares to fine-tuning, and the production levers that make it work.
-tags: [ai, rag, retrieval, embeddings, vector-database]
-keywords:
-    - rag
-    - retrieval augmented generation
-    - vector embeddings
-    - vector database
-    - semantic search
-    - hybrid retrieval
 order: 5
 ---
 

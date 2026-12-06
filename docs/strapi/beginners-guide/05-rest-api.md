@@ -1,16 +1,7 @@
 ---
 title: "REST API"
-sidebar_label: "REST API"
 description: Strapi's auto-generated REST API - endpoints, filtering, sorting, pagination, field selection, population, and testing with curl.
 slug: /strapi/beginners-guide/rest-api
-tags: [strapi, beginners]
-keywords:
-  - strapi rest api
-  - strapi filtering
-  - strapi pagination
-  - strapi populate
-  - strapi api endpoints
-sidebar_position: 5
 order: 5
 ---
 

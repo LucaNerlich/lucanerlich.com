@@ -1,7 +1,6 @@
 ---
 title: Universal Editor
 description: Wiring EDS blocks into the Universal Editor with component-definition.json, component-models.json, component-filters.json, and data-aue-* instrumentation.
-tags: [aem, edge-delivery, universal-editor, ue, component-definition, instrumentation]
 order: 6
 ---
 

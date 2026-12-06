@@ -1,17 +1,7 @@
 ---
 title: "Mocking in JavaScript & TypeScript"
-sidebar_label: "Mocking (JS/TS)"
 description: jest.fn(), jest.spyOn(), jest.mock() for modules, clearing and resetting mocks, mocking fetch and axios, and testing async code.
 slug: /testing/beginners-guide/mocking-javascript
-tags: [testing, beginners, jest, vitest, mocking, javascript, typescript]
-keywords:
-  - jest mock
-  - jest.fn
-  - jest.spyOn
-  - mock fetch jest
-  - mock axios jest
-  - testing async javascript
-sidebar_position: 4
 order: 4
 ---
 

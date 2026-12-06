@@ -1,18 +1,7 @@
 ---
 title: "Structure and Hierarchy"
-sidebar_label: "Structure & hierarchy"
 description: Headings, landmarks, lists, page hierarchy, progressive disclosure, emphasis, calls to action, and whitespace - how to make a page scannable and focused.
 slug: /web-content/structure-and-hierarchy
-tags: [ux, content-design, accessibility, visual-hierarchy]
-keywords:
-  - heading levels
-  - landmarks
-  - page hierarchy
-  - progressive disclosure
-  - calls to action
-  - visual hierarchy
-  - whitespace
-sidebar_position: 3
 order: 3
 ---
 

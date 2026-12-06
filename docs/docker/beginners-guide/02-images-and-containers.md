@@ -1,17 +1,7 @@
 ---
 title: "Images and Containers"
-sidebar_label: "Images & Containers"
 description: Learn how to pull images, run containers with essential flags, manage container lifecycle, and clean up your local environment.
 slug: /docker/beginners-guide/images-and-containers
-tags: [docker, beginners, devops]
-keywords:
-  - docker pull
-  - docker run
-  - docker ps
-  - docker stop
-  - docker rm
-  - docker images
-sidebar_position: 2
 order: 2
 ---
 

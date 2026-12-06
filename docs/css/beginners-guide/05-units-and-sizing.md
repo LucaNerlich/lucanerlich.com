@@ -1,16 +1,7 @@
 ---
 title: "Units & Sizing"
-sidebar_label: "Units & Sizing"
 description: CSS length units - px, em, rem, percentages, viewport units, and when to use each one for font sizes, spacing, and layout.
 slug: /css/beginners-guide/units-and-sizing
-tags: [css, beginners]
-keywords:
-    - css units
-    - css rem vs em
-    - css viewport units
-    - css percentage width
-    - css sizing
-sidebar_position: 5
 order: 5
 ---
 

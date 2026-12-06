@@ -1,16 +1,7 @@
 ---
 title: "Dispatcher & Caching"
-sidebar_label: "Dispatcher & Caching"
 description: Dispatcher architecture, cache rules, filters, rewrites, vanity URLs, cache invalidation, and local Dispatcher SDK testing.
 slug: /aem/beginners-guide/dispatcher-and-caching
-tags: [aem, beginners]
-keywords:
-  - aem dispatcher
-  - aem caching
-  - aem cache invalidation
-  - aem dispatcher sdk
-  - aem cdn
-sidebar_position: 18
 order: 18
 ---
 

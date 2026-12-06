@@ -1,7 +1,6 @@
 ---
 title: Visitor
-sidebar_position: 11
-tags: [design-patterns, behavioral]
+order: 11
 ---
 
 # Visitor

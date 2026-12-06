@@ -1,7 +1,6 @@
 ---
 title: "@ExternalizedValueMapValue"
-sidebar_position: 2
-tags: [aem, annotations, sling-models, externalizer]
+order: 2
 ---
 
 # @ExternalizedValueMapValue

@@ -1,16 +1,7 @@
 ---
 title: "Build a Simple Blog Page"
-sidebar_label: "Build a Simple Blog Page"
 description: A super-beginner, start-to-finish tutorial for building a simple blog page using only HTML, CSS, and vanilla JavaScript - with an optional section on adding Vite later.
 slug: /build-a-blog
-tags: [html, css, javascript, beginners, tutorial]
-keywords:
-  - simple blog html
-  - beginner blog tutorial
-  - vanilla javascript blog
-  - html css js blog
-  - vite blog
-sidebar_position: 6
 order: 5
 ---
 

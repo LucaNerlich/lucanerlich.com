@@ -1,7 +1,6 @@
 ---
 title: Best practices, hybrid AEM, pitfalls
 description: Hybrid routing patterns mixing EDS with traditional AEM Publish, common pitfalls and fixes, licensing, and external resources.
-tags: [aem, edge-delivery, best-practices, hybrid, licensing]
 order: 14
 ---
 

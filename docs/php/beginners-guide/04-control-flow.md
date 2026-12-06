@@ -1,16 +1,7 @@
 ---
 title: "Control Flow"
-sidebar_label: "Control Flow"
 description: Making decisions with if/else/elseif, switch and match, looping with while, do-while, for and foreach, and combining control structures in real programs.
 slug: /php/beginners-guide/control-flow
-tags: [php, beginners]
-keywords:
-  - php control flow
-  - php if else
-  - php loops
-  - php switch match
-  - php foreach
-sidebar_position: 4
 order: 4
 ---
 

@@ -1,12 +1,6 @@
 ---
 title: AI Glossary
 description: Short, plain-English definitions of the core AI, LLM, agent, and RAG terms used across this section, with links to the deep-dive pages.
-tags: [ai, glossary, reference]
-keywords:
-    - ai glossary
-    - llm terminology
-    - agent rag definitions
-    - ai engineering terms
 order: 36
 ---
 

@@ -1,19 +1,7 @@
 ---
 title: "Remote Repositories"
-sidebar_label: "Remote Repositories"
 description: git clone, managing remotes, git fetch, git pull, git push, tracking branches, and upstream relationships.
 slug: /git/beginners-guide/remote-repositories
-tags: [git, beginners, version-control]
-keywords:
-  - git remote
-  - git clone
-  - git fetch
-  - git pull
-  - git push
-  - tracking branch
-  - upstream
-  - origin
-sidebar_position: 6
 order: 6
 ---
 

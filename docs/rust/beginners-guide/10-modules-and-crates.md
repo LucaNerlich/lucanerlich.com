@@ -1,17 +1,7 @@
 ---
 title: "Modules & Crates"
-sidebar_label: "Modules & Crates"
 description: "Organizing code with mod, pub, and use, file-based module structure, re-exports, library vs binary crates, workspaces, Cargo.toml dependencies, crates.io, semantic versioning, and feature flags."
 slug: /rust/beginners-guide/modules-and-crates
-tags: [rust, beginners]
-keywords:
-  - rust modules
-  - rust crates
-  - rust mod
-  - rust pub use
-  - rust Cargo.toml
-  - rust crates.io
-sidebar_position: 10
 order: 10
 ---
 

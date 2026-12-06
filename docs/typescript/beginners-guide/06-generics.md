@@ -1,17 +1,7 @@
 ---
 title: "Generics"
-sidebar_label: "Generics"
 description: Generic functions, interfaces, and classes in TypeScript, plus constraints with extends, default type parameters, and keyof and typeof operators.
 slug: /typescript/beginners-guide/generics
-tags: [typescript, beginners]
-keywords:
-  - typescript generics
-  - generic function
-  - generic interface
-  - type constraints
-  - keyof typeof
-  - default type parameters
-sidebar_position: 6
 order: 6
 ---
 

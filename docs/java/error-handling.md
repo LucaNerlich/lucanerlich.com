@@ -1,9 +1,7 @@
 ---
 title: "Error Handling: Exceptions, Try-with-Resources, and Result Patterns"
-sidebar_label: "Error Handling"
-sidebar_position: 8
+order: 8
 description: "Java error handling guide: checked vs unchecked exceptions, try-with-resources, custom exceptions, Result/Either pattern, and logging exceptions."
-tags: [java, exceptions, error-handling]
 ---
 
 # Error Handling: Exceptions, Try-with-Resources, and Result Patterns

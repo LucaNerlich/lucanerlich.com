@@ -1,16 +1,7 @@
 ---
 title: "Introduction & Setup"
-sidebar_label: "Introduction"
 description: What AEM is, the technology stack (Sling, JCR, OSGi), AEMaaCS vs on-premise, installing the SDK, generating a project with the Maven archetype, and a project structure walkthrough.
 slug: /aem/beginners-guide/introduction
-tags: [ aem, beginners ]
-keywords:
-    - aem introduction
-    - aem as a cloud service
-    - aem sdk
-    - aem maven archetype
-    - aem project structure
-sidebar_position: 1
 order: 1
 ---
 

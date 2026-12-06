@@ -1,16 +1,7 @@
 ---
 title: "Objects"
-sidebar_label: "Objects"
 description: Learn JavaScript objects - literals, properties, methods, this, destructuring, spread, Object methods, and JSON.
 slug: /javascript/beginners-guide/objects
-tags: [javascript, beginners, objects, json]
-keywords:
-  - javascript objects
-  - object destructuring
-  - JSON
-  - object methods
-  - this keyword
-sidebar_position: 6
 order: 6
 ---
 

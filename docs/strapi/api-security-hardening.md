@@ -1,9 +1,7 @@
 ---
 title: "API Security Hardening"
-sidebar_position: 19
+order: 19
 description: "Strapi API security hardening: strict parameter validation, controller sanitization, ownership checks, token types, rate limiting, CORS, CSP, and production checklist."
-tags: [strapi, security, api, authentication, hardening]
-keywords: [strapi api security, strapi strictParams, strapi sanitization, strapi api tokens, strapi rate limiting]
 ---
 
 # API Security Hardening

@@ -1,17 +1,7 @@
 ---
 title: "Enums & Literal Types"
-sidebar_label: "Enums & Literals"
 description: Numeric enums, string enums, const enums, literal types, discriminated unions, and exhaustive checks in TypeScript.
 slug: /typescript/beginners-guide/enums-and-literals
-tags: [typescript, beginners]
-keywords:
-  - typescript enums
-  - string enum
-  - const enum
-  - literal types
-  - discriminated union
-  - exhaustive check typescript
-sidebar_position: 7
 order: 7
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: Abstract Factory
-sidebar_position: 3
-tags: [design-patterns, creational]
+order: 3
 ---
 
 # Abstract Factory

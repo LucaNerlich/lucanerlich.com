@@ -1,16 +1,7 @@
 ---
 title: "Colors & Typography"
-sidebar_label: "Colors & Typography"
 description: CSS colour formats (named, hex, rgb, hsl), opacity, font properties, text styling, web-safe fonts, and loading Google Fonts.
 slug: /css/beginners-guide/colors-and-typography
-tags: [css, beginners]
-keywords:
-    - css colors
-    - css hex rgb hsl
-    - css font-family
-    - css typography
-    - google fonts css
-sidebar_position: 4
 order: 4
 ---
 

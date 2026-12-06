@@ -1,18 +1,7 @@
 ---
 title: "Tags and Releases"
-sidebar_label: "Tags and Releases"
 description: Lightweight vs annotated tags, creating and pushing tags, semantic versioning, deleting tags, and checking out tags.
 slug: /git/beginners-guide/tags-and-releases
-tags: [git, beginners, version-control]
-keywords:
-  - git tag
-  - annotated tag
-  - lightweight tag
-  - semantic versioning
-  - git release
-  - semver
-  - git push tags
-sidebar_position: 7
 order: 7
 ---
 

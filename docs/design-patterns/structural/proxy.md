@@ -1,7 +1,6 @@
 ---
 title: Proxy
-sidebar_position: 7
-tags: [design-patterns, structural]
+order: 7
 ---
 
 # Proxy

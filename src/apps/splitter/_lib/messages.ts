@@ -1,6 +1,6 @@
 // Lightweight UI copy. The docs site is English-first; German is offered when
 // the browser locale starts with `de` (the html lang attribute is only a
-// fallback -- Docusaurus renders the site's single locale there).
+// fallback for the site's single locale).
 // No i18n framework required.
 
 export type Locale = 'en' | 'de';

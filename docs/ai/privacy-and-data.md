@@ -1,13 +1,6 @@
 ---
 title: Privacy & Data Handling
 description: Practical guidance for builders on PII in prompts, retention and residency, logging risks, and minimization patterns when shipping LLM features.
-tags: [ai, privacy, data-protection, compliance]
-keywords:
-    - llm privacy
-    - pii prompts
-    - data residency ai
-    - prompt logging
-    - gdpr llm
 order: 25
 ---
 

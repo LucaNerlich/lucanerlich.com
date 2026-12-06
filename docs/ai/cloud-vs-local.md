@@ -1,14 +1,6 @@
 ---
 title: Cloud vs Local Models
 description: When to use enterprise cloud AI platforms (Bedrock, SageMaker, Azure / Microsoft Foundry, Vertex AI) versus running open-weights models locally with Ollama, LM Studio, llama.cpp, or vLLM - with a decision framework and trade-off tables.
-tags: [ai, cloud, local-models, ollama, deployment]
-keywords:
-    - enterprise cloud ai
-    - amazon bedrock sagemaker
-    - azure ai foundry vertex ai
-    - ollama lm studio llama.cpp
-    - open weights models
-    - local llm
 order: 31
 ---
 

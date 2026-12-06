@@ -1,17 +1,7 @@
 ---
 title: "Introduction & Environment Setup"
-sidebar_label: "Introduction"
 description: What TypeScript is, why it exists, how to install it via npm, tsconfig basics, compiling with tsc, and your first typed program.
 slug: /typescript/beginners-guide/introduction
-tags: [typescript, beginners]
-keywords:
-  - typescript introduction
-  - what is typescript
-  - install typescript
-  - tsconfig basics
-  - tsc compiler
-  - typescript beginner
-sidebar_position: 1
 order: 1
 ---
 

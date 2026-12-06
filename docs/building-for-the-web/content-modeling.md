@@ -1,16 +1,7 @@
 ---
 title: "Content Modeling"
-sidebar_label: "Content Modeling"
 description: How to architect content models in a CMS - content types, field selection, relations, performance pitfalls, complexity traps, and practical patterns.
 slug: /content-modeling
-tags: [cms, architecture, content-modeling]
-keywords:
-  - content modeling
-  - cms architecture
-  - content types
-  - relations performance
-  - headless cms schema
-sidebar_position: 2
 order: 2
 ---
 

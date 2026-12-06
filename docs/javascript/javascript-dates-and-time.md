@@ -1,18 +1,8 @@
 ---
 title: "Dates and Time in JavaScript: Date, Time Zones, and Temporal"
-sidebar_label: "Dates and Time"
+order: 6
 description: Learn JavaScript Date, parsing, time zones, DST, date arithmetic, JSON serialization, and Temporal with safe, modern examples.
 slug: /javascript/dates-and-time
-tags: [javascript, typescript, dates, time-zones, temporal]
-keywords:
-  - JavaScript Date
-  - JavaScript time zones
-  - JavaScript date parsing
-  - Temporal API
-  - daylight saving time JavaScript
-  - date-fns
-  - Luxon
-sidebar_position: 6
 ---
 
 # Dates and Time in JavaScript: Date, Time Zones, and Temporal

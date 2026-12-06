@@ -1,16 +1,7 @@
 ---
 title: "The JCR & Sling"
-sidebar_label: "JCR & Sling"
 description: The Java Content Repository, node types and properties, resource resolution, CRXDE Lite, and how Apache Sling maps URLs to content.
 slug: /aem/beginners-guide/jcr-and-sling
-tags: [ aem, beginners ]
-keywords:
-    - aem jcr
-    - aem sling
-    - aem resource resolution
-    - aem crxde lite
-    - aem content repository
-sidebar_position: 2
 order: 2
 ---
 

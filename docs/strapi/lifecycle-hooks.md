@@ -1,8 +1,7 @@
 ---
 title: "Lifecycle Hooks"
-sidebar_position: 3
+order: 3
 description: "Strapi lifecycle hooks: database lifecycle hooks and Document Service middleware for before/after create, update, delete, and publish events with practical examples."
-tags: [strapi, lifecycle, hooks, events]
 ---
 
 # Lifecycle Hooks

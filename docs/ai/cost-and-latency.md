@@ -1,13 +1,6 @@
 ---
 title: Cost, Latency & Model Routing
 description: Token economics, latency drivers, and practical patterns for choosing model tiers, caching, and fallback chains - without treating cost as an afterthought.
-tags: [ai, cost, latency, model-routing, context-engineering]
-keywords:
-    - llm cost optimization
-    - token pricing
-    - model routing
-    - prompt caching
-    - latency llm
 order: 19
 ---
 

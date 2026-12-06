@@ -1,16 +1,7 @@
 ---
 title: "Maven"
-sidebar_label: "Maven"
 description: Learn Apache Maven - project structure, dependency management, building fat JARs, and improving the REST API project with Gson for JSON handling.
 slug: /java/beginners-guide/maven
-tags: [java, beginners, maven, build-tools]
-keywords:
-  - java maven
-  - pom.xml
-  - maven dependencies
-  - fat jar maven
-  - maven project
-sidebar_position: 13
 order: 13
 ---
 

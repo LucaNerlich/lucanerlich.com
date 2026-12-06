@@ -1,8 +1,7 @@
 ---
 title: "Custom Routes and Endpoints"
-sidebar_position: 6
+order: 6
 description: "Strapi custom routes: creating custom endpoints, URL parameters, regex routes, route configuration, public routes, and route middleware/policy attachment."
-tags: [strapi, routes, endpoints, api]
 ---
 
 # Custom Routes and Endpoints

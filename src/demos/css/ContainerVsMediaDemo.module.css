@@ -39,8 +39,8 @@
     gap: 0.45rem;
     padding: 0.85rem;
     border-radius: 8px;
-    border: 1px solid var(--ifm-color-emphasis-300);
-    background: var(--ifm-background-surface-color);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
 }
 
 .badge {
@@ -77,14 +77,14 @@
 }
 
 .mediaWidget {
-    background: color-mix(in srgb, var(--custom-accent-red) 6%, var(--ifm-background-surface-color));
+    background: color-mix(in srgb, var(--custom-accent-red) 6%, var(--bg-elevated));
 }
 
 @media (min-width: 768px) {
     .mediaWidget {
         flex-direction: row;
         align-items: center;
-        background: color-mix(in srgb, var(--custom-accent-green) 8%, var(--ifm-background-surface-color));
+        background: color-mix(in srgb, var(--custom-accent-green) 8%, var(--bg-elevated));
     }
 
     .mediaWidget .badge {
@@ -106,14 +106,14 @@
 }
 
 .containerWidget {
-    background: color-mix(in srgb, var(--custom-accent-amber) 8%, var(--ifm-background-surface-color));
+    background: color-mix(in srgb, var(--custom-accent-amber) 8%, var(--bg-elevated));
 }
 
 @container compare-slot (min-width: 290px) {
     .containerWidget {
         flex-direction: row;
         align-items: center;
-        background: color-mix(in srgb, var(--custom-accent-purple) 10%, var(--ifm-background-surface-color));
+        background: color-mix(in srgb, var(--custom-accent-purple) 10%, var(--bg-elevated));
     }
 
     .containerWidget .badge {

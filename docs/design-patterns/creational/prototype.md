@@ -1,7 +1,6 @@
 ---
 title: Prototype
-sidebar_position: 5
-tags: [design-patterns, creational]
+order: 5
 ---
 
 # Prototype

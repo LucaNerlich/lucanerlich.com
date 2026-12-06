@@ -1,8 +1,6 @@
 ---
 title: Java Best Practices in AEM
-sidebar_position: 6
-tags: [aem, java, backend, best-practices]
-sidebar_class_name: hero-doc
+order: 6
 ---
 
 # Java Best Practices in AEM

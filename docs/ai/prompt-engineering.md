@@ -1,13 +1,6 @@
 ---
 title: Prompt Engineering Basics
 description: How to write prompts that give language models clear instructions, context, examples, output contracts, and measurable success criteria.
-tags: [ai, prompt-engineering, llm]
-keywords:
-    - prompt engineering
-    - prompt design
-    - few-shot prompting
-    - system prompt
-    - prompt evaluation
 order: 2
 ---
 

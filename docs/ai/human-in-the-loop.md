@@ -1,13 +1,6 @@
 ---
 title: Human-in-the-Loop
 description: Approval gates, escalation, and accountability patterns for agents and LLM features that act in the real world - maker-checker, confidence thresholds, and audit trails.
-tags: [ai, human-in-the-loop, agents, safety]
-keywords:
-    - human in the loop ai
-    - approval workflow agent
-    - maker checker llm
-    - agent accountability
-    - escalation
 order: 28
 ---
 

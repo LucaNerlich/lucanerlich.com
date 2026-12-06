@@ -1,16 +1,7 @@
 ---
 title: "Permissions and Ownership"
-sidebar_label: "Permissions & Ownership"
 description: Understand Linux file permissions, ownership, chmod, chown, umask, and sudo for secure server access control.
 slug: /linux/beginners-guide/permissions-and-ownership
-tags: [linux, bash, shell, beginners]
-keywords:
-  - linux permissions
-  - chmod chown
-  - rwx octal notation
-  - sudo sudoers
-  - umask setuid
-sidebar_position: 5
 order: 5
 ---
 

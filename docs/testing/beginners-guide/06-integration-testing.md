@@ -1,17 +1,7 @@
 ---
 title: "Integration Testing"
-sidebar_label: "Integration Testing"
 description: What makes a test an integration test, testing database interactions, testing HTTP endpoints with Supertest and MockMvc, and Docker-based testing with Testcontainers.
 slug: /testing/beginners-guide/integration-testing
-tags: [testing, beginners, integration, supertest, mockmvc, testcontainers, docker]
-keywords:
-  - integration testing
-  - supertest node
-  - mockmvc spring
-  - testcontainers
-  - testing with docker
-  - database integration test
-sidebar_position: 6
 order: 6
 ---
 

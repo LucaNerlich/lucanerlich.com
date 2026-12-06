@@ -1,13 +1,6 @@
 ---
 title: "acs.email - Templated Email Service for AEM"
 description: Standalone AEM EmailService built on MessageGatewayService and MailTemplate - send parameterized HTML or plain-text emails from JCR templates without depending on the full ACS Commons library.
-tags: [aem, email, osgi, acs-commons, aemaacs]
-keywords:
-  - aem email service
-  - acs commons emailservice
-  - mailtemplate aem
-  - messagegatewayservice
-  - templated email aem
 order: 2
 ---
 

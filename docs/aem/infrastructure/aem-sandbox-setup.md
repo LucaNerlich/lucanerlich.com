@@ -1,7 +1,6 @@
 ---
 title: Cloud Sandbox Setup
-sidebar_position: 1
-tags: [ aem, setup, cloud-development, sandbox ]
+order: 1
 ---
 
 # Cloud Sandbox Setup

@@ -1,8 +1,7 @@
 ---
 title: "Performance and Caching"
-sidebar_position: 15
+order: 15
 description: "Strapi performance: response caching with Redis and in-memory stores, database indexing, query optimization, CDN integration, population pruning, and monitoring."
-tags: [strapi, performance, caching, redis, optimization]
 ---
 
 # Performance and Caching

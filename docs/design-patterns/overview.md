@@ -1,7 +1,5 @@
 ---
 title: Overview
-sidebar_position: 1
-tags: [design-patterns]
 order: 1
 ---
 

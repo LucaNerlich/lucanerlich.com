@@ -1,16 +1,7 @@
 ---
 title: "Optionals"
-sidebar_label: "Optionals"
 description: Avoid NullPointerException with Java's Optional - creation, unwrapping, chaining, and best practices for handling missing values.
 slug: /java/beginners-guide/optionals
-tags: [java, beginners, optional, null-safety]
-keywords:
-  - java optional
-  - nullpointerexception
-  - optional of
-  - optional map
-  - null safety
-sidebar_position: 16
 order: 16
 ---
 

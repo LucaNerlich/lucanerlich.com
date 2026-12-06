@@ -1,13 +1,6 @@
 ---
 title: "Discord Chat Analyzer"
 description: A Java tool that parses Discord chat export JSON files and generates ranked statistics for message count, mentions, reactions, attachments, and the earliest exported messages.
-tags: [java, discord, analytics, open-source]
-keywords:
-  - discord chat analyzer
-  - discord statistics
-  - discord chat export
-  - java discord tool
-sidebar_position: 1
 order: 5
 ---
 

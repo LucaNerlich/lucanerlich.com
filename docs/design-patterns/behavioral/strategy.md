@@ -1,7 +1,6 @@
 ---
 title: Strategy
-sidebar_position: 9
-tags: [design-patterns, behavioral]
+order: 9
 ---
 
 # Strategy

@@ -1,8 +1,7 @@
 ---
 title: "Admin Panel Customization"
-sidebar_position: 7
+order: 7
 description: "Strapi admin panel customization: branding, logos, themes, custom fields, injection zones, locales, bundler config, and extending the content manager."
-tags: [ strapi, admin, customization, frontend ]
 ---
 
 # Admin Panel Customization

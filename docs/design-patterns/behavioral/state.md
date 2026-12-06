@@ -1,7 +1,6 @@
 ---
 title: State
-sidebar_position: 8
-tags: [design-patterns, behavioral]
+order: 8
 ---
 
 # State

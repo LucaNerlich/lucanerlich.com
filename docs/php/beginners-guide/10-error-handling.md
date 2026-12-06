@@ -1,16 +1,7 @@
 ---
 title: "Error Handling & Debugging"
-sidebar_label: "Error Handling"
 description: PHP error levels, configuring error reporting, exceptions with try/catch/finally, custom exception classes, and debugging techniques including Xdebug.
 slug: /php/beginners-guide/error-handling
-tags: [php, beginners]
-keywords:
-  - php error handling
-  - php exceptions
-  - php try catch
-  - php debugging
-  - php xdebug
-sidebar_position: 10
 order: 10
 ---
 

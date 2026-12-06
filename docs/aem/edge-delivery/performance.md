@@ -1,7 +1,6 @@
 ---
 title: Performance
 description: How EDS achieves Lighthouse 100 - LCP optimisation, three-phase loading, and the automatic optimisations the runtime performs.
-tags: [aem, edge-delivery, performance, lighthouse, core-web-vitals]
 order: 11
 ---
 

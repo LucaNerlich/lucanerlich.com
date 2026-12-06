@@ -1,8 +1,7 @@
 ---
 title: "Plugin Development"
-sidebar_position: 10
+order: 10
 description: "Strapi plugin development: scaffolding, server API, admin panel API, content types, services, controllers, lifecycle, and publishing to npm."
-tags: [strapi, plugins, development, extensibility]
 ---
 
 # Plugin Development

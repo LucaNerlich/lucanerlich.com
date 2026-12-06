@@ -1,7 +1,6 @@
 ---
 title: Template Method
-sidebar_position: 10
-tags: [design-patterns, behavioral]
+order: 10
 ---
 
 # Template Method

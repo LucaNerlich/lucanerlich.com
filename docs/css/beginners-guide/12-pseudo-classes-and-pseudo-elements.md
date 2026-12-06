@@ -1,16 +1,7 @@
 ---
 title: "Pseudo-classes & Pseudo-elements"
-sidebar_label: "Pseudo-classes & Elements"
 description: CSS pseudo-classes for targeting element states (:hover, :focus, :nth-child) and pseudo-elements for creating virtual content (::before, ::after).
 slug: /css/beginners-guide/pseudo-classes-and-pseudo-elements
-tags: [css, beginners]
-keywords:
-    - css pseudo-class
-    - css hover focus
-    - css nth-child
-    - css before after
-    - css pseudo-element
-sidebar_position: 12
 order: 12
 ---
 

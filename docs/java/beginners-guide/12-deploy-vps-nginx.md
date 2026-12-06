@@ -1,16 +1,7 @@
 ---
 title: "Deploying to a VPS with Nginx"
-sidebar_label: "Deploy: VPS + Nginx"
 description: Deploy your Java REST API to a VPS - installing the JDK, running as a systemd service, configuring nginx as a reverse proxy, and HTTPS with Let's Encrypt.
 slug: /java/beginners-guide/deploy-vps-nginx
-tags: [java, beginners, deployment, nginx, vps]
-keywords:
-  - deploy java
-  - java vps
-  - systemd java
-  - nginx reverse proxy
-  - java production
-sidebar_position: 12
 order: 12
 ---
 

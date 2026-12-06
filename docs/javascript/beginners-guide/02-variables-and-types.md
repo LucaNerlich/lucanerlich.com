@@ -1,16 +1,7 @@
 ---
 title: "Variables, Types & Operators"
-sidebar_label: "Variables & Types"
 description: Learn about JavaScript variables (let, const, var), primitive data types, type coercion, operators, and template literals.
 slug: /javascript/beginners-guide/variables-and-types
-tags: [javascript, beginners, variables, types]
-keywords:
-  - javascript variables
-  - let const var
-  - javascript data types
-  - type coercion
-  - template literals
-sidebar_position: 2
 order: 2
 ---
 

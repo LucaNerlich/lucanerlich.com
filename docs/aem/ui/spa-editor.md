@@ -1,7 +1,5 @@
 ---
 title: SPA Editor
-sidebar_position: 9
-tags: [aem, spa, react, angular, frontend]
 order: 10
 ---
 

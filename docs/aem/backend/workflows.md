@@ -1,7 +1,6 @@
 ---
 title: Workflows
-sidebar_position: 7
-tags: [aem, workflows, backend]
+order: 7
 ---
 
 # Workflows

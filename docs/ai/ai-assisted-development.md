@@ -1,14 +1,6 @@
 ---
 title: AI-Assisted Software Development
 description: Using LLM coding agents inside an engineering workflow - the alignment-before-generation methodologies (SPDD, architect-as-orchestrator), architecture patterns that suit AI (deep modules, vertical slices), evidence on productivity, and the economics driving adoption.
-tags: [ai, ai-assisted-development, agents, methodology]
-keywords:
-    - ai assisted development
-    - spec driven development
-    - spdd reasons canvas
-    - architect as orchestrator
-    - deep modules
-    - vertical slices
 order: 16
 ---
 

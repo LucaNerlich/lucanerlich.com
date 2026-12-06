@@ -1,15 +1,7 @@
 ---
 title: "Cascade Layers & Scope"
-sidebar_label: "Layers & Scope"
 description: Control the cascade with @layer patterns and encapsulate component styles with @scope - how they compare to BEM, specificity wars, and !important.
 slug: /css/cascade-layers-and-scope
-tags: [css, cascade, architecture]
-keywords:
-    - 'css @layer'
-    - css cascade layers
-    - 'css @scope'
-    - css specificity
-    - bem vs scope
 order: 11
 ---
 

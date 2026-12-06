@@ -1,17 +1,7 @@
 ---
 title: "Interfaces & Type Aliases"
-sidebar_label: "Interfaces & Type Aliases"
 description: Defining object shapes with interface and type, optional and readonly properties, extending interfaces, intersection types, and structural typing.
 slug: /typescript/beginners-guide/interfaces-and-type-aliases
-tags: [typescript, beginners]
-keywords:
-  - typescript interface
-  - type alias
-  - optional properties
-  - readonly typescript
-  - intersection types
-  - structural typing
-sidebar_position: 3
 order: 3
 ---
 

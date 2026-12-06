@@ -1,17 +1,7 @@
 ---
 title: "JavaScript Performance Basics: Measure, Optimize, and Scale"
-sidebar_label: "Performance Basics"
 description: Practical JavaScript performance tips with TypeScript examples. Learn measurement, algorithmic complexity, caching, and avoiding common bottlenecks.
 slug: /javascript/performance-basics
-tags: [javascript, typescript, performance, optimization]
-keywords:
-  - JavaScript performance
-  - performance optimization
-  - Big O
-  - memoization
-  - JS profiling
-  - array performance
-sidebar_position: 3
 order: 3
 ---
 

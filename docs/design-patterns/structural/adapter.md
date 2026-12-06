@@ -1,7 +1,6 @@
 ---
 title: Adapter
-sidebar_position: 1
-tags: [design-patterns, structural]
+order: 1
 ---
 
 # Adapter

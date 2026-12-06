@@ -1,16 +1,7 @@
 ---
 title: "File Management"
-sidebar_label: "File Management"
 description: Create, copy, move, delete, and find files and directories with touch, mkdir, cp, mv, rm, ln, and find.
 slug: /linux/beginners-guide/file-management
-tags: [linux, bash, shell, beginners]
-keywords:
-  - touch mkdir cp mv rm
-  - linux find command
-  - hard link soft link
-  - linux file management
-  - locate which whereis
-sidebar_position: 3
 order: 3
 ---
 

@@ -1,16 +1,7 @@
 ---
 title: "Templates & Policies"
-sidebar_label: "Templates & Policies"
 description: Editable templates, template types, structure vs initial content, component policies, allowed components, and page structure.
 slug: /aem/beginners-guide/templates-and-policies
-tags: [aem, beginners]
-keywords:
-  - aem editable templates
-  - aem component policies
-  - aem page component
-  - aem template types
-  - aem allowed components
-sidebar_position: 9
 order: 9
 ---
 

@@ -1,13 +1,6 @@
 ---
 title: AI Regulation for Builders
 description: A practical, builder-focused snapshot of AI regulation, including the EU AI Act, GDPR interplay, NIST AI RMF, ISO/IEC 42001, and implementation checklists.
-tags: [ai, regulation, compliance]
-keywords:
-    - ai regulation
-    - eu ai act
-    - gpai code of practice
-    - nist ai rmf
-    - iso 42001
 order: 26
 ---
 

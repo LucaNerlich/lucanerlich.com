@@ -1,8 +1,8 @@
 .shell {
     margin: 1.25rem 0 1.75rem;
-    border: 1px solid var(--ifm-color-emphasis-200);
+    border: 1px solid var(--border);
     border-radius: 10px;
-    background: var(--ifm-background-surface-color);
+    background: var(--bg-elevated);
     overflow: hidden;
 }
 
@@ -11,8 +11,8 @@
     flex-direction: column;
     gap: 0.45rem;
     padding: 0.75rem 1rem;
-    border-bottom: 1px solid var(--ifm-color-emphasis-200);
-    background: var(--ifm-color-emphasis-100);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-muted);
 }
 
 .title {
@@ -32,7 +32,7 @@
     flex-wrap: wrap;
     gap: 0.65rem 1rem;
     padding: 0.75rem 1rem;
-    border-bottom: 1px solid var(--ifm-color-emphasis-200);
+    border-bottom: 1px solid var(--border);
 }
 
 .control {
@@ -59,10 +59,10 @@
 .input {
     width: 100%;
     min-height: 2rem;
-    border: 1px solid var(--ifm-color-emphasis-300);
+    border: 1px solid var(--border-strong);
     border-radius: 6px;
-    background: var(--ifm-background-color);
-    color: var(--ifm-font-color-base);
+    background: var(--bg);
+    color: var(--text);
     padding: 0.25rem 0.5rem;
     font: inherit;
     font-size: 0.85rem;
@@ -70,7 +70,7 @@
 
 .range {
     width: 100%;
-    accent-color: var(--ifm-color-primary);
+    accent-color: var(--accent);
 }
 
 .value {
@@ -82,7 +82,7 @@
 
 .body {
     padding: 1rem;
-    background: var(--ifm-color-emphasis-100);
+    background: var(--bg-muted);
 }
 
 .footer {
@@ -90,7 +90,7 @@
     padding: 0.65rem 1rem 0.85rem;
     font-size: 0.8rem;
     color: var(--custom-muted);
-    border-top: 1px solid var(--ifm-color-emphasis-200);
+    border-top: 1px solid var(--border);
 }
 
 .buttonRow {
@@ -101,10 +101,10 @@
 
 .button {
     appearance: none;
-    border: 1px solid var(--ifm-color-emphasis-300);
+    border: 1px solid var(--border-strong);
     border-radius: 6px;
-    background: var(--ifm-background-color);
-    color: var(--ifm-font-color-base);
+    background: var(--bg);
+    color: var(--text);
     padding: 0.35rem 0.7rem;
     font: inherit;
     font-size: 0.85rem;
@@ -113,12 +113,12 @@
 }
 
 .button:hover {
-    border-color: var(--ifm-color-primary);
+    border-color: var(--accent);
 }
 
 .buttonPrimary {
-    background: var(--ifm-color-primary-dark);
-    border-color: var(--ifm-color-primary-dark);
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
     color: #fff;
 }
 

@@ -1,16 +1,7 @@
 ---
 title: "Component Dialogs"
-sidebar_label: "Component Dialogs"
 description: Touch UI dialogs with Granite/Coral - field types, tabs, multifields, image upload, validation, and conditional visibility.
 slug: /aem/beginners-guide/component-dialogs
-tags: [aem, beginners]
-keywords:
-  - aem dialog
-  - aem touch ui dialog
-  - aem granite ui
-  - aem coral ui
-  - aem multifield
-sidebar_position: 6
 order: 6
 ---
 

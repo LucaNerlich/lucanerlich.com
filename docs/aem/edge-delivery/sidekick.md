@@ -1,7 +1,6 @@
 ---
 title: Sidekick & Sidekick Library
 description: The Sidekick browser extension for authors, and the Sidekick Library plugin model that lets you ship custom block-library tools.
-tags: [aem, edge-delivery, sidekick, sidekick-library, plugins, authoring]
 order: 8
 ---
 

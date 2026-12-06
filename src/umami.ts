@@ -1,6 +1,6 @@
 /**
- * Umami analytics — same behaviour as the old Docusaurus `umami.js` client module:
- * production hosts only, respect GPC/DNT, exclude query + hash (splitter `?s=`).
+ * Umami analytics: production hosts only, respect GPC/DNT, exclude query + hash
+ * (splitter / playground `?s=`).
  *
  * Call `initUmami()` once from the client entry. Call `trackUmamiPageview()` on
  * SPA navigations so soft route changes are counted.

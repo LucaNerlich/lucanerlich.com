@@ -1,16 +1,7 @@
 ---
 title: "Semantic HTML"
-sidebar_label: "Semantic HTML"
 description: What semantic HTML is, why it matters, and a practical reference for every relevant element - document structure, text, lists, tables, forms, media, and interactive elements.
 slug: /semantic-html
-tags: [html, accessibility, frontend]
-keywords:
-  - semantic html
-  - html elements
-  - accessibility
-  - html5 elements
-  - web standards
-sidebar_position: 5
 order: 3
 ---
 

@@ -1,17 +1,7 @@
 ---
 title: "Traits & Generics"
-sidebar_label: "Traits & Generics"
 description: "Defining traits, implementing traits for types, default methods, generic functions and structs, trait bounds, where clauses, standard library traits, derive macros, and trait objects."
 slug: /rust/beginners-guide/traits-and-generics
-tags: [rust, beginners]
-keywords:
-  - rust traits
-  - rust generics
-  - rust trait bounds
-  - rust derive
-  - rust Display
-  - rust Debug
-sidebar_position: 11
 order: 11
 ---
 

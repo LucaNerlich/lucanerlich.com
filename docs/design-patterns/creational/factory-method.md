@@ -1,7 +1,6 @@
 ---
 title: Factory Method
-sidebar_position: 2
-tags: [design-patterns, creational]
+order: 2
 ---
 
 # Factory Method

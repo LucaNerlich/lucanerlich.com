@@ -1,7 +1,6 @@
 ---
 title: Forms
 description: EDS for Forms - Adaptive Forms blocks, document-based form authoring, submission handling, and integration patterns.
-tags: [aem, edge-delivery, forms, adaptive-forms]
 order: 12
 ---
 

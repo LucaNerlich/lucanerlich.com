@@ -1,7 +1,6 @@
 ---
 title: Experience Fragments
-sidebar_position: 9
-tags: [aem, experience-fragments, xf, personalisation]
+order: 9
 ---
 
 # Experience Fragments

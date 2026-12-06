@@ -1,8 +1,7 @@
 ---
 title: "Testing Strapi Applications"
-sidebar_position: 18
+order: 18
 description: "Strapi testing: setting up a test instance, unit testing services, integration testing controllers and APIs, mocking the Document Service, and CI/CD integration."
-tags: [strapi, testing, jest, unit-tests, integration-tests]
 ---
 
 # Testing Strapi Applications

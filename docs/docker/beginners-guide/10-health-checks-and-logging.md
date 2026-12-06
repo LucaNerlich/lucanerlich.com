@@ -1,17 +1,7 @@
 ---
 title: "Health Checks and Logging"
-sidebar_label: "Health Checks & Logging"
 description: Learn how to configure Docker health checks, inspect container health status, manage logs with docker logs, and choose the right log driver for production.
 slug: /docker/beginners-guide/health-checks-and-logging
-tags: [docker, beginners, devops]
-keywords:
-  - docker healthcheck
-  - docker logs
-  - log drivers
-  - structured logging
-  - container health
-  - docker inspect
-sidebar_position: 10
 order: 10
 ---
 

@@ -1,17 +1,7 @@
 ---
 title: "Map, Set, WeakMap & WeakSet"
-sidebar_label: "Map & Set"
 description: Learn JavaScript's keyed collections - Map, Set, WeakMap, and WeakSet - when to use them instead of objects and arrays, set operations, and common pitfalls.
 slug: /javascript/beginners-guide/maps-and-sets
-tags: [javascript, beginners, map, set, collections]
-keywords:
-  - javascript map
-  - javascript set
-  - weakmap
-  - weakset
-  - set operations
-  - remove duplicates javascript
-sidebar_position: 18
 order: 18
 ---
 

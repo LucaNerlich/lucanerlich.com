@@ -1,14 +1,6 @@
 ---
 title: "WireView Pro 2 QS - Omarchy bar widget"
 description: Omarchy Quattro bar widget that shows live GPU power draw from the Thermal Grizzly WireView Pro II, with a Rust backend and QML frontend for Hyprland.
-tags: [omarchy, quickshell, rust, qml, hyprland, linux, gpu]
-keywords:
-  - wireview pro 2
-  - thermal grizzly wireview
-  - omarchy plugin
-  - quickshell widget
-  - gpu power draw
-  - hyprland tray
 order: 4
 ---
 

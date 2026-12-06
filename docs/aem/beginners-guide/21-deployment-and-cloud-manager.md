@@ -1,16 +1,7 @@
 ---
 title: "Deployment & Cloud Manager"
-sidebar_label: "Deployment & Cloud Manager"
 description: Git repo structure, Cloud Manager pipelines, environments, Rapid Development Environments, content transfer, and going to production.
 slug: /aem/beginners-guide/deployment-and-cloud-manager
-tags: [aem, beginners]
-keywords:
-  - aem cloud manager
-  - aem deployment
-  - aem pipeline
-  - aem rapid development environment
-  - aem content transfer
-sidebar_position: 21
 order: 21
 ---
 

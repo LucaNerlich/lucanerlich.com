@@ -1,9 +1,6 @@
 ---
 title: "Generics and Type Erasure"
-sidebar_label: "Generics"
-sidebar_position: 4
 description: "Java Generics guide: generic classes, methods, bounded types, wildcards, PECS principle, type erasure, and common patterns."
-tags: [java, generics, type-system]
 order: 6
 ---
 

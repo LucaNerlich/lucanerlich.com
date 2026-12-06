@@ -1,17 +1,7 @@
 ---
 title: "Snapshot & Visual Testing"
-sidebar_label: "Snapshot & Visual Testing"
 description: Jest snapshot testing pros and cons, updating snapshots, when to use them, and an introduction to Storybook for visual component testing.
 slug: /testing/beginners-guide/snapshot-and-visual-testing
-tags: [testing, beginners, snapshots, storybook, visual-testing, jest]
-keywords:
-  - jest snapshots
-  - snapshot testing
-  - toMatchSnapshot
-  - storybook testing
-  - visual regression testing
-  - component snapshots
-sidebar_position: 9
 order: 9
 ---
 

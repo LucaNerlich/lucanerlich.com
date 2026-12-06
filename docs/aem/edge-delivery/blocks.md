@@ -1,7 +1,6 @@
 ---
 title: Blocks (the component model)
 description: How blocks work in EDS - the decoration lifecycle, content keys and rows, variations, options, the block library, and common authoring patterns.
-tags: [aem, edge-delivery, blocks, components, decorate]
 order: 4
 ---
 

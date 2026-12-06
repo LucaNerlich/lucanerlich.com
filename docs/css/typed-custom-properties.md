@@ -1,15 +1,7 @@
 ---
 title: "Typed Custom Properties (`@property`)"
-sidebar_label: "Typed Custom Properties"
 description: Register CSS custom properties with @property for type checking, inheritance control, initial values, and animating custom properties smoothly.
 slug: /css/typed-custom-properties
-tags: [css, custom-properties, animation]
-keywords:
-    - 'css @property'
-    - typed custom properties
-    - css Houdini properties
-    - animate css variables
-    - '@property syntax'
 order: 10
 ---
 

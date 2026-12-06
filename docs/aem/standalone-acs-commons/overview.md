@@ -1,12 +1,6 @@
 ---
 title: "Standalone ACS Commons - Overview"
 description: An introduction to standalone-acs-commons - five independent AEM as a Cloud Service modules that replace individual ACS AEM Commons features without dragging in the whole library.
-tags: [aem, acs-commons, osgi, open-source, aemaacs]
-keywords:
-  - standalone acs commons
-  - acs aem commons alternative
-  - aem as a cloud service modules
-  - adobe consulting services commons
 order: 1
 ---
 

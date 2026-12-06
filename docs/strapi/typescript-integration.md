@@ -1,8 +1,7 @@
 ---
 title: "TypeScript Integration"
-sidebar_position: 16
+order: 16
 description: "Strapi TypeScript: project setup, type generation, typing controllers and services, typed Document Service queries, custom type utilities, and migration from JS."
-tags: [strapi, typescript, types, development]
 ---
 
 # TypeScript Integration

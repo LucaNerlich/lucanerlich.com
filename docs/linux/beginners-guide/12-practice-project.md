@@ -1,16 +1,7 @@
 ---
 title: "Practice Project - Deploy a Node.js App"
-sidebar_label: "Practice Project"
 description: End-to-end exercise provisioning a fresh Ubuntu VPS, securing it, deploying a Node.js app as a systemd service, and configuring log rotation.
 slug: /linux/beginners-guide/practice-project
-tags: [linux, bash, shell, beginners]
-keywords:
-  - ubuntu vps setup
-  - ufw firewall
-  - node.js systemd service
-  - deploy node.js linux
-  - server hardening
-sidebar_position: 12
 order: 12
 ---
 

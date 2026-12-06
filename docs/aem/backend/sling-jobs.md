@@ -1,7 +1,6 @@
 ---
 title: Sling Jobs and Schedulers
-sidebar_position: 7
-tags: [aem, sling, jobs, scheduler, osgi]
+order: 7
 ---
 
 # Sling Jobs and Schedulers

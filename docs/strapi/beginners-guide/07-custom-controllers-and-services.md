@@ -1,16 +1,7 @@
 ---
 title: "Custom Controllers & Services"
-sidebar_label: "Controllers & Services"
 description: Extending Strapi's default CRUD controllers, creating custom actions, delegating business logic to services, and sanitizing output.
 slug: /strapi/beginners-guide/custom-controllers-and-services
-tags: [strapi, beginners]
-keywords:
-  - strapi custom controller
-  - strapi custom service
-  - strapi extend crud
-  - strapi business logic
-  - strapi document service
-sidebar_position: 7
 order: 7
 ---
 

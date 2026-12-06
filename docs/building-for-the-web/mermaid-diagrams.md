@@ -1,15 +1,6 @@
 ---
 title: "Mermaid Diagrams Guide"
 description: "Copy-paste Mermaid for this site: the diagram types people actually use, the syntax Pele draws at build time, and the mistakes that fail the build."
-sidebar_position: 5
-tags: [mermaid, diagrams, documentation, markdown]
-keywords:
-    - mermaid
-    - mermaid diagrams
-    - pele
-    - docs-renderer
-    - flowchart
-    - sequence diagram
 order: 8
 ---
 
@@ -2258,7 +2249,7 @@ plugin was removed after cutover; Pele rendering is inlined in the docs plugin.
 |------|------------|
 | Renderer | Pele (`^1.13`), every Mermaid 12.1 diagram type |
 | Labels | SVG text: line breaks, bold, and italic; other HTML is not supported |
-| Colors | `--pele-*` on `.mermaid-diagram` in `src/styles/markdown.css` (docs-renderer tokens). Legacy Infima aliases remain on `.pele` in `src/css/custom.css` |
+| Colors | `--pele-*` on `.mermaid-diagram` in `src/styles/markdown.css` (docs-renderer tokens); `.pele` in `src/css/custom.css` for diagrams outside that wrapper |
 | Color mode | Follows the theme toggle, without a re-render |
 | `%%{init}%%` | Parsed, but `theme` and `themeVariables` do not apply |
 | `click node "https://..."` | Rendered as a link; JavaScript callbacks are ignored |

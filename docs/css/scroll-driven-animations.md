@@ -1,16 +1,7 @@
 ---
 title: "Scroll-Driven Animations"
-sidebar_label: "Scroll-Driven Animations"
 description: Drive CSS animations from scroll progress with animation-timeline, scroll(), and view() - ranges, progressive enhancement, and when IntersectionObserver still wins.
 slug: /css/scroll-driven-animations
-tags: [css, animation, scroll]
-keywords:
-    - css scroll-driven animations
-    - animation-timeline
-    - scroll() timeline
-    - view() timeline
-    - animation-range
-    - scroll linked animation
 order: 4
 ---
 

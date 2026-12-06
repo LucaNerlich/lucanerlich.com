@@ -1,7 +1,5 @@
 ---
 title: Components Overview
-sidebar_position: 1
-tags: [aem, components, authoring]
 order: 1
 ---
 

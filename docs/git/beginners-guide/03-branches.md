@@ -1,17 +1,7 @@
 ---
 title: "Branches"
-sidebar_label: "Branches"
 description: What branches are, creating and switching between them, deleting branches, HEAD and detached HEAD state, and when to branch.
 slug: /git/beginners-guide/branches
-tags: [git, beginners, version-control]
-keywords:
-  - git branch
-  - git switch
-  - git checkout
-  - head
-  - detached head
-  - branching strategy
-sidebar_position: 3
 order: 3
 ---
 

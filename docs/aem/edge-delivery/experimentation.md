@@ -1,7 +1,6 @@
 ---
 title: Experimentation
 description: Experiment variants with the AEM experimentation plugin, page metadata, and RUM measurement.
-tags: [aem, edge-delivery, experimentation, ab-testing, personalisation]
 order: 10
 ---
 

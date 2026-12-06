@@ -1,16 +1,7 @@
 ---
 title: "Variables & Data Types"
-sidebar_label: "Variables & Types"
 description: Declaring variables with the dollar sign, understanding PHP's data types, working with constants, type juggling, and inspecting values with var_dump.
 slug: /php/beginners-guide/variables-and-types
-tags: [php, beginners]
-keywords:
-  - php variables
-  - php data types
-  - php var_dump
-  - php constants
-  - php type juggling
-sidebar_position: 2
 order: 2
 ---
 

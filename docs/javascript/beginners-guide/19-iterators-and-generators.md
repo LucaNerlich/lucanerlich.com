@@ -1,18 +1,7 @@
 ---
 title: "Iterators & Generators"
-sidebar_label: "Iterators & Generators"
 description: Understand JavaScript's iteration protocol - iterables, iterators, generator functions, lazy sequences, iterator helpers, and async iteration with for await...of.
 slug: /javascript/beginners-guide/iterators-and-generators
-tags: [javascript, beginners, iterators, generators, async]
-keywords:
-  - javascript iterator
-  - javascript generator
-  - function*
-  - yield
-  - Symbol.iterator
-  - for await of
-  - iterator helpers
-sidebar_position: 19
 order: 19
 ---
 

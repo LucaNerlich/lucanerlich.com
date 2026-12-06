@@ -1,16 +1,7 @@
 ---
 title: "Practice Projects"
-sidebar_label: "Practice Projects"
 description: Hands-on CSS projects from beginner to advanced - profile card, navigation, gallery, landing page, dashboard, CSS art, scroll-snap carousel, and anchored tooltip.
 slug: /css/beginners-guide/practice-projects
-tags: [css, beginners, projects]
-keywords:
-    - css practice projects
-    - css beginner projects
-    - learn css by building
-    - css portfolio project
-    - css project ideas
-sidebar_position: 18
 order: 18
 ---
 

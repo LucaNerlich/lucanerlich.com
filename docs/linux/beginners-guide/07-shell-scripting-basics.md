@@ -1,16 +1,7 @@
 ---
 title: "Shell Scripting Basics"
-sidebar_label: "Shell Scripting Basics"
 description: Write bash scripts with variables, conditionals, loops, and command substitution to automate repetitive server tasks.
 slug: /linux/beginners-guide/shell-scripting-basics
-tags: [linux, bash, shell, beginners]
-keywords:
-  - bash scripting
-  - shell variables
-  - if elif else bash
-  - for while loop bash
-  - bash shebang exit code
-sidebar_position: 7
 order: 7
 ---
 

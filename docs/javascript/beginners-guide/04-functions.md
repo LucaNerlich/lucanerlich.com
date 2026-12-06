@@ -1,16 +1,7 @@
 ---
 title: "Functions"
-sidebar_label: "Functions"
 description: Learn JavaScript functions - declarations, expressions, arrow functions, parameters, scope, closures, and callbacks.
 slug: /javascript/beginners-guide/functions
-tags: [javascript, beginners, functions, scope]
-keywords:
-  - javascript functions
-  - arrow functions
-  - function scope
-  - closures
-  - callbacks
-sidebar_position: 4
 order: 4
 ---
 

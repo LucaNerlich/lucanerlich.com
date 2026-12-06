@@ -1,7 +1,6 @@
 ---
 title: Commerce Storefront
 description: EDS Commerce Storefront - catalog, PLP, PDP, cart, and checkout blocks running on top of Adobe Commerce or third-party backends.
-tags: [aem, edge-delivery, commerce, storefront, magento]
 order: 13
 ---
 

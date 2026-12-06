@@ -1,18 +1,7 @@
 ---
 title: "Color and Contrast"
-sidebar_label: "Color & contrast"
 description: WCAG contrast targets, color tokens, dark mode, and how to make links identifiable without relying on colour alone.
 slug: /web-content/color-and-contrast
-tags: [ux, color, accessibility, wcag, design-tokens, dark-mode]
-keywords:
-  - wcag contrast
-  - color tokens
-  - dark mode
-  - focus indicator
-  - link underline
-  - 4.5:1
-  - color blind
-sidebar_position: 6
 order: 6
 ---
 

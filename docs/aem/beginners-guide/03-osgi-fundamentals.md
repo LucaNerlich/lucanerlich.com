@@ -1,16 +1,7 @@
 ---
 title: "OSGi Fundamentals"
-sidebar_label: "OSGi Fundamentals"
 description: OSGi bundles, services, the component lifecycle, the Web Console, and configuration management in AEM.
 slug: /aem/beginners-guide/osgi-fundamentals
-tags: [aem, beginners]
-keywords:
-  - aem osgi
-  - aem bundles
-  - aem osgi services
-  - aem web console
-  - aem osgi configuration
-sidebar_position: 3
 order: 3
 ---
 

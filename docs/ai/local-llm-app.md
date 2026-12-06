@@ -1,14 +1,6 @@
 ---
 title: Build a Local LLM App
 description: A hands-on guide to running a model locally with Ollama or LM Studio and talking to it from your own simple app - with copy-paste code for a browser app, a Node.js CLI, and the OpenAI SDK.
-tags: [ai, local-models, ollama, lmstudio, tutorial]
-keywords:
-    - ollama
-    - lm studio
-    - local llm api
-    - openai compatible api
-    - build local ai app
-    - localhost llm
 order: 33
 ---
 

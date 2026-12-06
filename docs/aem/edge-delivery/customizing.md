@@ -1,7 +1,6 @@
 ---
 title: Customizing
 description: How to extend EDS at the project level - scripts.js, aem.js decoration overrides, head.html, fonts, path mapping, response headers, and shared plugins.
-tags: [aem, edge-delivery, customizing, theming, plugins, site-config]
 order: 5
 ---
 

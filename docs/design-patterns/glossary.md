@@ -1,7 +1,5 @@
 ---
 title: Glossary
-sidebar_position: 3
-tags: [design-patterns, glossary]
 order: 3
 ---
 

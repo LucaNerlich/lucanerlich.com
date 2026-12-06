@@ -79,14 +79,13 @@ Styles: Microsoft, write-good, Vale built-ins. Applied to `*.md`.
 ### CSS
 
 - Docs chrome uses docs-renderer tokens in `src/index.css` / `src/styles/`
-- Demo modules may use `--custom-*` (see `src/css/custom.css`) and Infima-compatible
-  aliases from `src/css/ifm-bridge.css`
+- Demo modules may use `--custom-*` (see `src/css/custom.css`) and docs-renderer
+  theme tokens from `src/index.css` (`--accent`, `--bg`, `--text`, `--border`, …)
 - Light/dark mode via `html[data-theme='dark']`
 
 ### Markdown Content
 
 - **Frontmatter fields:** `title`, `description`, `slug`, `order`, `draft`, `hidden`
-  (plus legacy `tags` / `keywords` ignored by the renderer)
 - **File extension:** `.md` only (no MDX)
 - **Interactive demos:** sole-paragraph `{{demo:Name}}` — register names in
   `src/demos/names.ts` + `src/demos/registry.ts`
@@ -97,8 +96,7 @@ Styles: Microsoft, write-good, Vale built-ins. Applied to `*.md`.
   `expanded` / `hidden` / `draft` / `color`); the root `docs/config.yaml` also
   accepts a `theme` block with `light` / `dark` CSS color token overrides (see
   `plugins/theme.ts`); category index pages are `index.md` (often with `slug`)
-- **Sidebar ordering:** `order` in frontmatter / `config.yaml`. Historical
-  `sidebar-order.ts` remains as a reference for regenerating orders.
+- **Sidebar ordering:** `order` in frontmatter / `config.yaml`.
 - **Trailing slashes:** All public routes use trailing slashes. `slug` frontmatter
   is normalized by the engine.
 

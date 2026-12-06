@@ -1,16 +1,7 @@
 ---
 title: "Transitions & Animations"
-sidebar_label: "Transitions & Animations"
 description: CSS transitions for smooth state changes, transform functions (translate, rotate, scale, skew), keyframe animations, timing functions, and performance tips.
 slug: /css/beginners-guide/transitions-and-animations
-tags: [css, beginners]
-keywords:
-    - css transitions
-    - css animations
-    - css keyframes
-    - css transform
-    - css timing functions
-sidebar_position: 11
 order: 11
 ---
 

@@ -1,18 +1,7 @@
 ---
 title: "Microcopy and Error States"
-sidebar_label: "Microcopy & error states"
 description: How to write button labels, validation errors, empty states, loading states, success confirmations, and 404 pages so users always know what just happened and what to do next.
 slug: /web-content/microcopy-and-error-states
-tags: [ux, microcopy, content-design, error-states, empty-states]
-keywords:
-  - microcopy
-  - error messages
-  - empty state
-  - loading state
-  - 404 page
-  - confirmation
-  - aria-live
-sidebar_position: 5
 order: 5
 ---
 

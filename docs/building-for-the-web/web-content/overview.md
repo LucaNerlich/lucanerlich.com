@@ -1,19 +1,7 @@
 ---
 title: "Website Content and Presentation"
-sidebar_label: "Overview"
 description: How to structure and write web content for readability, clear focus, solid UX, and accessible color and typography, with do and do-not examples in HTML, CSS, and copy.
 slug: /web-content/website-content-and-presentation
-tags: [ux, readability, content-design, accessibility, typography]
-keywords:
-  - web content
-  - readability
-  - ux writing
-  - visual hierarchy
-  - color contrast
-  - content design
-  - microcopy
-  - wcag
-sidebar_position: 1
 order: 1
 ---
 

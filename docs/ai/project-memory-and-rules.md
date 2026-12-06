@@ -1,14 +1,6 @@
 ---
 title: Project Memory & Rules
 description: Always-on context for coding agents - AGENTS.md, CLAUDE.md, GitHub Copilot instructions, Cursor rules, Gemini context, Windsurf rules, and how to split conventions from on-demand skills.
-tags: [ai, agents, rules, project-memory, skills]
-keywords:
-    - AGENTS.md
-    - CLAUDE.md
-    - GitHub Copilot custom instructions
-    - cursor rules
-    - project memory
-    - coding agent configuration
 order: 27
 ---
 

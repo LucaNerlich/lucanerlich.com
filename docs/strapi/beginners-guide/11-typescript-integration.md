@@ -1,16 +1,7 @@
 ---
 title: "TypeScript Integration"
-sidebar_label: "TypeScript"
 description: Setting up TypeScript in Strapi 5, generating types from content schemas, typing controllers, services, and Document Service queries.
 slug: /strapi/beginners-guide/typescript-integration
-tags: [strapi, beginners]
-keywords:
-  - strapi typescript
-  - strapi type generation
-  - strapi typed controllers
-  - strapi typed services
-  - strapi ts
-sidebar_position: 11
 order: 11
 ---
 

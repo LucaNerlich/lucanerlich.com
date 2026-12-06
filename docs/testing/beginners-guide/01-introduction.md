@@ -1,17 +1,7 @@
 ---
 title: "Introduction to Software Testing"
-sidebar_label: "Introduction"
 description: Why testing matters, the testing pyramid, cost of bugs, coverage as a metric, and a tooling overview for JavaScript/TypeScript and Java projects.
 slug: /testing/beginners-guide/introduction
-tags: [testing, beginners, jest, junit, vitest, playwright]
-keywords:
-  - software testing introduction
-  - testing pyramid
-  - unit testing
-  - integration testing
-  - end to end testing
-  - jest vitest junit
-sidebar_position: 1
 order: 1
 ---
 

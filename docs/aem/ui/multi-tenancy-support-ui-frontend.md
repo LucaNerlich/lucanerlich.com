@@ -1,7 +1,5 @@
 ---
 title: Multi-Tenancy UI Frontend Themes
-sidebar_position: 7
-tags: [aem, ui, clientlibs, ui-frontend, multi-tenancy]
 order: 8
 ---
 

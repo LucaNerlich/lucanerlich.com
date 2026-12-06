@@ -1,16 +1,7 @@
 ---
 title: "Performance Optimization"
-sidebar_label: "Performance"
 description: Database indexing, query optimization, caching strategies, CDN setup, and monitoring for high-performance Strapi applications.
 slug: /strapi/beginners-guide/performance-optimization
-tags: [strapi, beginners, performance]
-keywords:
-  - strapi performance
-  - strapi optimization
-  - strapi caching
-  - strapi database indexing
-  - strapi monitoring
-sidebar_position: 15
 order: 15
 ---
 

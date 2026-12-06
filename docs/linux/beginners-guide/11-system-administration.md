@@ -1,16 +1,7 @@
 ---
 title: "System Administration"
-sidebar_label: "System Administration"
 description: Administer a Linux server - disk usage, cron jobs, log management, and environment variable configuration.
 slug: /linux/beginners-guide/system-administration
-tags: [linux, bash, shell, beginners]
-keywords:
-  - df du disk usage
-  - crontab cron jobs
-  - logrotate linux
-  - environment variables linux
-  - lsblk fdisk
-sidebar_position: 11
 order: 11
 ---
 

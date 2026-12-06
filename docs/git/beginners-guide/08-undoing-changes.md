@@ -1,18 +1,7 @@
 ---
 title: "Undoing Changes"
-sidebar_label: "Undoing Changes"
 description: git restore, git reset (soft/mixed/hard), git revert, git clean, amending commits, and using reflog as a safety net.
 slug: /git/beginners-guide/undoing-changes
-tags: [git, beginners, version-control]
-keywords:
-  - git restore
-  - git reset
-  - git revert
-  - git clean
-  - git reflog
-  - undo git commit
-  - amend commit
-sidebar_position: 8
 order: 8
 ---
 

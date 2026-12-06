@@ -1,14 +1,6 @@
 ---
 title: Tooling and Frameworks
 description: A map of the AI application tooling landscape - orchestration frameworks, connectivity protocols, vector databases, evaluation and observability, and the LLMOps discipline that ties them together.
-tags: [ai, tooling, frameworks, llmops, agents]
-keywords:
-    - ai frameworks
-    - langchain langgraph
-    - llamaindex crewai autogen
-    - llmops
-    - vector database tools
-    - llm evaluation observability
 order: 8
 ---
 

@@ -1,16 +1,7 @@
 ---
 title: "Testing"
-sidebar_label: "Testing"
 description: Write your first Java tests - JUnit 5 setup, assertions, test structure, parameterized tests, and testing the Task Manager and REST API.
 slug: /java/beginners-guide/testing
-tags: [java, beginners, testing, junit]
-keywords:
-  - java testing
-  - junit 5
-  - unit tests
-  - test driven development
-  - assertj
-sidebar_position: 17
 order: 17
 ---
 

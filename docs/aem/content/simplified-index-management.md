@@ -1,14 +1,7 @@
 ---
 title: Simplified Index Management
+order: 1.6
 description: A hands-on guide to diff-based custom Oak index management on AEM as a Cloud Service - define one diff.json, let the platform merge it with the out-of-the-box index, and version it automatically.
-sidebar_position: 1.6
-tags: [aem, oak, indexing, search, diff-index]
-keywords:
-    - aem simplified index management
-    - oak diff.json index
-    - aem custom index cloud service
-    - damAssetLucene customization
-    - oak index merge rules
 ---
 
 # Simplified Index Management

@@ -1,7 +1,6 @@
 ---
 title: Modify and Query the JCR
-sidebar_position: 1
-tags: [aem, jcr, repository]
+order: 1
 ---
 
 # Modify and Query the JCR

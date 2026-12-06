@@ -1,13 +1,12 @@
 /**
- * Global styles – Infima CSS framework overrides.
- * Uses CSS custom properties so colours adapt between light and dark mode.
+ * Site-specific tokens and helpers on top of docs-renderer theme variables
+ * (`src/index.css`). Demo modules may use `--custom-*` here.
  */
 
 /* ------------------------------------------------------------------ */
-/* Infima palette                                                     */
+/* Custom accents                                                     */
 /* ------------------------------------------------------------------ */
 :root {
-    /* Custom theme tokens – light mode defaults */
     --custom-accent-red: #d40000;
     --custom-accent-green: #148a3c;
     --custom-accent-purple: #2d2aa8;
@@ -16,7 +15,7 @@
     --custom-text-positive: #0f6b2e;
     --custom-text-negative: #b00000;
     --custom-muted: #606060;
-    /* Pele draws on this colour: --ifm-background-color is transparent in light mode. */
+    /* Pele fallback fill when a diagram is not under `.mermaid-diagram`. */
     --custom-diagram-bg: #ffffff;
 }
 
@@ -28,7 +27,7 @@ html[data-theme='dark'] {
     --custom-text-positive: #2dd460;
     --custom-text-negative: #ffa8a8;
     --custom-muted: #999999;
-    --custom-diagram-bg: var(--ifm-background-color);
+    --custom-diagram-bg: var(--bg);
 }
 
 @view-transition {
@@ -40,7 +39,7 @@ html[data-theme='dark'] {
 }
 
 p img {
-    border-radius: var(--ifm-code-border-radius);
+    border-radius: var(--radius-sm);
 }
 
 
@@ -61,20 +60,19 @@ p img {
 
 
 /* ------------------------------------------------------------------ */
-/* Pele diagrams                                                      */
+/* Pele diagrams (outside `.mermaid-diagram` wrappers)                */
 /* ------------------------------------------------------------------ */
-/* Diagrams are inlined as SVG at build time. Pele reads these variables, so
-   mapping them to the Infima palette makes both color modes work without a
-   re-render: the theme toggle only swaps the values below. */
+/* Docs Mermaid figures set `--pele-*` on `.mermaid-diagram` in
+   `src/styles/markdown.css`. This block covers other Pele SVGs (e.g. apps). */
 .pele {
     --pele-bg: var(--custom-diagram-bg);
-    --pele-fg: var(--ifm-font-color-base);
-    --pele-muted: var(--ifm-color-emphasis-600);
-    --pele-line: var(--ifm-font-color-base);
-    --pele-surface: var(--ifm-color-emphasis-100);
-    --pele-surface-alt: var(--ifm-color-emphasis-200);
-    --pele-border: color-mix(in srgb, var(--ifm-font-color-base) 60%, transparent);
-    --pele-accent: var(--ifm-color-primary);
-    --pele-font: var(--ifm-font-family-base);
-    --pele-font-mono: var(--ifm-font-family-monospace);
+    --pele-fg: var(--text);
+    --pele-muted: var(--text-muted);
+    --pele-line: var(--text);
+    --pele-surface: var(--bg-muted);
+    --pele-surface-alt: var(--bg-elevated);
+    --pele-border: color-mix(in srgb, var(--text) 60%, transparent);
+    --pele-accent: var(--accent);
+    --pele-font: var(--font-sans);
+    --pele-font-mono: var(--font-mono);
 }

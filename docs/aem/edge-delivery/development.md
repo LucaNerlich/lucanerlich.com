@@ -1,7 +1,6 @@
 ---
 title: Development workflow
 description: Project bootstrap, project structure, aem-cli, fstab.yaml, paths.json, and the GitHub-first deployment flow.
-tags: [aem, edge-delivery, development, aem-cli, github]
 order: 7
 ---
 

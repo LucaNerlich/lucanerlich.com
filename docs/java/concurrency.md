@@ -1,9 +1,7 @@
 ---
 title: "Concurrency: Threads, Executors, and Virtual Threads"
-sidebar_label: "Concurrency"
-sidebar_position: 6
+order: 6
 description: "Java concurrency guide: threads, ExecutorService, CompletableFuture, virtual threads, thread safety, and common pitfalls."
-tags: [java, concurrency, threads, virtual-threads]
 ---
 
 # Concurrency: Threads, Executors, and Virtual Threads

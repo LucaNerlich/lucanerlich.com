@@ -1,17 +1,7 @@
 ---
 title: "Modern CSS Color"
-sidebar_label: "Modern Color"
 description: Perceptually uniform colour with oklch/oklab, color-mix(), relative colour syntax, light-dark(), color-scheme, and contrast-aware theming tips.
 slug: /css/modern-css-color
-tags: [css, color, theming]
-keywords:
-    - css oklch
-    - css oklab
-    - color-mix
-    - relative color syntax
-    - light-dark
-    - color-scheme
-    - display-p3
 order: 9
 ---
 

@@ -1,16 +1,7 @@
 ---
 title: "Routes, Policies & Middleware"
-sidebar_label: "Routes, Policies & Middleware"
 description: Custom routes for new endpoints, access control policies, request/response middleware, and the Strapi request lifecycle.
 slug: /strapi/beginners-guide/routes-policies-middleware
-tags: [strapi, beginners]
-keywords:
-  - strapi custom routes
-  - strapi policies
-  - strapi middleware
-  - strapi access control
-  - strapi request lifecycle
-sidebar_position: 8
 order: 8
 ---
 

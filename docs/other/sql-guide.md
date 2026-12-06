@@ -1,15 +1,6 @@
 ---
 title: "SQL: A Complete Guide"
-sidebar_label: "SQL Guide"
-sidebar_position: 6
 description: "A comprehensive SQL guide - from basic queries to joins, subqueries, indexes, transactions, and database design."
-tags: [sql, database, guide]
-keywords:
-  - sql guide
-  - sql tutorial
-  - sql joins
-  - database design
-  - sql queries
 order: 2
 ---
 

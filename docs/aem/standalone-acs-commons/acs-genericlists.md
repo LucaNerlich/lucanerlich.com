@@ -1,12 +1,6 @@
 ---
 title: "acs.genericlists - Authorable Title/Value Lists"
 description: Standalone AEM Generic Lists module - authors maintain ordered title/value pairs via Touch UI, and code reads them with Page#adaptTo(GenericList.class) or a Granite datasource.
-tags: [aem, dialogs, touch-ui, acs-commons, aemaacs]
-keywords:
-  - aem generic lists
-  - acs commons generic lists
-  - granite ui datasource
-  - title value list aem
 order: 4
 ---
 

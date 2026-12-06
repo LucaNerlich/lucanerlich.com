@@ -1,16 +1,7 @@
 ---
 title: "Functions"
-sidebar_label: "Functions"
 description: Defining and calling functions, parameters and return values, type declarations, variable scope, closures, arrow functions, and built-in PHP functions.
 slug: /php/beginners-guide/functions
-tags: [php, beginners]
-keywords:
-  - php functions
-  - php parameters
-  - php closures
-  - php type hints
-  - php arrow functions
-sidebar_position: 5
 order: 5
 ---
 
