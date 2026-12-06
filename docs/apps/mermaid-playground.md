@@ -5,6 +5,4 @@ slug: /apps/mermaid-playground
 hidden: true
 ---
 
-# Mermaid playground
-
 {{demo:MermaidPlayground}}
