@@ -1,14 +1,6 @@
 ---
 title: "Coolify QS - Omarchy bar widget"
 description: Omarchy Quattro bar widget that shows deployment activity across self-hosted Coolify servers, with running and queued counts in the bar, a per-server deployment panel, and desktop notifications, powered by a Rust backend and a QML frontend for Hyprland.
-tags: [omarchy, quickshell, rust, qml, hyprland, linux, coolify, devops]
-keywords:
-  - coolify deployments
-  - self-hosted deployment widget
-  - omarchy plugin
-  - quickshell widget
-  - hyprland bar
-  - deployment notifications
 order: 2
 ---
 

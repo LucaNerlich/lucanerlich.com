@@ -1,16 +1,7 @@
 ---
 title: "CSS Container Queries"
-sidebar_label: "Container Queries"
 description: Make components respond to their own slot size with CSS container queries. Interactive demos, the core API, and when to prefer them over media queries or device width.
 slug: /css/container-queries
-tags: [css, responsive, container-queries]
-keywords:
-    - css container queries
-    - '@container'
-    - container-type
-    - container queries vs media queries
-    - cqw cqi
-    - component responsive design
 order: 2
 ---
 

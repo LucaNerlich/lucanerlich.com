@@ -1,7 +1,6 @@
 ---
 title: E-Mail Service in AEM
-sidebar_position: 8
-tags: [aem, email, operations]
+order: 8
 ---
 
 # Sending E-Mails in AEM

@@ -1,14 +1,6 @@
 ---
 title: Large Language Models (LLMs)
 description: What a large language model is, how it produces text token by token, how it is trained, and what it is and is not good at.
-tags: [ai, llm, foundations]
-keywords:
-    - large language model
-    - llm
-    - transformer
-    - tokens
-    - foundation model
-    - inference
 order: 1
 ---
 

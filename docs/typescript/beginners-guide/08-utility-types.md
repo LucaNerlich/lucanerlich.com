@@ -1,17 +1,7 @@
 ---
 title: "Utility Types"
-sidebar_label: "Utility Types"
 description: Practical examples of TypeScript's built-in utility types - Partial, Required, Readonly, Pick, Omit, Record, Exclude, Extract, NonNullable, ReturnType, and Parameters.
 slug: /typescript/beginners-guide/utility-types
-tags: [typescript, beginners]
-keywords:
-  - typescript utility types
-  - Partial Required Readonly
-  - Pick Omit Record
-  - ReturnType Parameters
-  - Exclude Extract NonNullable
-  - mapped types
-sidebar_position: 8
 order: 8
 ---
 

@@ -1,16 +1,7 @@
 ---
 title: "Building a Web Application"
-sidebar_label: "Web Application"
 description: Build a complete Notes application with registration, login, CRUD operations, routing, templates, and database integration using concepts from the entire guide.
 slug: /php/beginners-guide/building-a-web-application
-tags: [php, beginners]
-keywords:
-  - php web application
-  - php mvc
-  - php routing
-  - php notes app
-  - php full stack
-sidebar_position: 16
 order: 16
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: Command
-sidebar_position: 2
-tags: [design-patterns, behavioral]
+order: 2
 ---
 
 # Command

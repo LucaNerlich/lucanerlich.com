@@ -1,7 +1,6 @@
 ---
 title: Interpreter
-sidebar_position: 3
-tags: [design-patterns, behavioral]
+order: 3
 ---
 
 # Interpreter

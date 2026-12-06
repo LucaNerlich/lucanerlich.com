@@ -1,7 +1,6 @@
 ---
 title: Architecture
 description: How content flows from authoring through the Content Bus and Delivery Pipeline to the CDN, including URL tiers and push-invalidation.
-tags: [aem, edge-delivery, architecture, cdn]
 order: 2
 ---
 

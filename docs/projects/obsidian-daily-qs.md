@@ -1,14 +1,6 @@
 ---
 title: "Obsidian Daily QS - Omarchy bar widget"
 description: Omarchy Quattro bar widget that shows today's Obsidian daily note todos (done/total) and opens a panel to check, add, search, and carry over items, with a Rust backend and QML frontend for Hyprland.
-tags: [omarchy, quickshell, rust, qml, hyprland, linux, obsidian, productivity]
-keywords:
-  - obsidian daily note
-  - obsidian todos
-  - omarchy plugin
-  - quickshell widget
-  - hyprland bar
-  - obsidian vault
 order: 3
 ---
 

@@ -1,17 +1,7 @@
 ---
 title: "Structs & Enums"
-sidebar_label: "Structs & Enums"
 description: "Defining structs, field init shorthand, tuple structs, unit structs, impl blocks, methods, associated functions, enums, enum variants with data, Option, and Result."
 slug: /rust/beginners-guide/structs-and-enums
-tags: [rust, beginners]
-keywords:
-  - rust structs
-  - rust enums
-  - rust impl
-  - rust methods
-  - rust Option
-  - rust Result
-sidebar_position: 6
 order: 6
 ---
 

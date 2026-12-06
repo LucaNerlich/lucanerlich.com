@@ -1,7 +1,6 @@
 ---
 title: Event Listeners and Handlers
-sidebar_position: 4
-tags: [aem, events, backend]
+order: 4
 ---
 
 # Event Listeners and Handlers

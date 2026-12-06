@@ -1,16 +1,7 @@
 ---
 title: "Authentication & Permissions"
-sidebar_label: "Authentication & Permissions"
 description: The Users & Permissions plugin, JWT authentication, user registration, roles, API tokens, and controlling access to your Strapi API.
 slug: /strapi/beginners-guide/authentication-and-permissions
-tags: [strapi, beginners]
-keywords:
-  - strapi authentication
-  - strapi jwt
-  - strapi roles permissions
-  - strapi api tokens
-  - strapi user registration
-sidebar_position: 6
 order: 6
 ---
 

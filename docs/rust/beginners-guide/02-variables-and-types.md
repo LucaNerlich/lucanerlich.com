@@ -1,17 +1,7 @@
 ---
 title: "Variables & Types"
-sidebar_label: "Variables & Types"
 description: Declaring variables with let, understanding immutability by default, the mut keyword, shadowing, scalar types, compound types, type inference, type annotations, constants, and numeric overflow.
 slug: /rust/beginners-guide/variables-and-types
-tags: [rust, beginners]
-keywords:
-  - rust variables
-  - rust types
-  - rust let
-  - rust mut
-  - rust shadowing
-  - rust integers
-sidebar_position: 2
 order: 2
 ---
 

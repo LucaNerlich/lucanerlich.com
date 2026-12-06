@@ -1,17 +1,7 @@
 ---
 title: "tsconfig & Tooling"
-sidebar_label: "tsconfig & Tooling"
 description: Key tsconfig.json options explained, strict mode, target and lib, path aliases, project references, ts-node, tsx, and ESLint integration.
 slug: /typescript/beginners-guide/tsconfig-and-tooling
-tags: [typescript, beginners]
-keywords:
-  - tsconfig.json
-  - typescript strict mode
-  - typescript target
-  - project references
-  - ts-node tsx
-  - typescript eslint
-sidebar_position: 11
 order: 11
 ---
 

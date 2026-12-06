@@ -1,8 +1,7 @@
 ---
 title: "File Uploads and Media"
-sidebar_position: 9
+order: 9
 description: "Strapi file uploads and media: upload providers, image optimization, responsive formats, custom upload logic, S3, Cloudinary, and media library management."
-tags: [strapi, uploads, media, s3, cloudinary]
 ---
 
 # File Uploads and Media

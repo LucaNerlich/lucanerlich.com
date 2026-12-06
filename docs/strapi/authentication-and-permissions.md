@@ -1,8 +1,7 @@
 ---
 title: "Authentication and Permissions"
-sidebar_position: 5
+order: 5
 description: "Strapi authentication and permissions: JWT flow, user registration, role-based access control, custom providers, API tokens, and permission hardening."
-tags: [strapi, authentication, permissions, security, jwt]
 ---
 
 # Authentication and Permissions

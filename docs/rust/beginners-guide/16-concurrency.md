@@ -1,17 +1,7 @@
 ---
 title: "Concurrency"
-sidebar_label: "Concurrency"
 description: "Spawning threads, move closures for threads, message passing with channels (mpsc), shared state with Arc and Mutex, the Send and Sync traits, and an introduction to async/await with tokio."
 slug: /rust/beginners-guide/concurrency
-tags: [rust, beginners]
-keywords:
-  - rust concurrency
-  - rust threads
-  - rust async await
-  - rust Arc Mutex
-  - rust channels
-  - rust Send Sync
-sidebar_position: 16
 order: 16
 ---
 

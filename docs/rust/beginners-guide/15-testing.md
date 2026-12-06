@@ -1,17 +1,7 @@
 ---
 title: "Testing"
-sidebar_label: "Testing"
 description: "Unit tests with #[test], the cfg(test) module, assert macros, testing panics, integration tests in the tests/ directory, doc tests, cargo test options, and test organization."
 slug: /rust/beginners-guide/testing
-tags: [rust, beginners]
-keywords:
-  - rust testing
-  - rust unit tests
-  - rust integration tests
-  - rust doc tests
-  - rust cargo test
-  - rust assert
-sidebar_position: 15
 order: 15
 ---
 

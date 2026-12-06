@@ -1,9 +1,7 @@
 ---
 title: "Dependency Injection Without a Framework"
-sidebar_label: "Dependency Injection"
-sidebar_position: 12
+order: 12
 description: "Dependency injection in Java: constructor injection by hand, why DI matters, the Service Locator anti-pattern, and a brief intro to Spring, Guice, and OSGi."
-tags: [java, dependency-injection, design-patterns, testing]
 ---
 
 # Dependency Injection Without a Framework

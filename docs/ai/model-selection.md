@@ -1,13 +1,6 @@
 ---
 title: Choosing a Model & Reading Benchmarks
 description: How to choose an LLM for a product task, read benchmarks without being fooled, build a small internal eval set, and manage model upgrades safely.
-tags: [ai, model-selection, benchmarks, evaluation]
-keywords:
-    - model selection
-    - llm benchmarks
-    - benchmark contamination
-    - model routing
-    - ai evaluation
 order: 18
 ---
 

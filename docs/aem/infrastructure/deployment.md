@@ -1,7 +1,6 @@
 ---
 title: Deployment
-sidebar_position: 3
-tags: [aem, deployment, operations]
+order: 3
 ---
 
 # Deployment

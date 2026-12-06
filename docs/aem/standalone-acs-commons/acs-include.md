@@ -1,12 +1,6 @@
 ---
 title: "acs.include - Parameterized Granite Dialog Include"
 description: Standalone AEM parameterized dialog include - reuse Granite UI field snippets with ${{key:default}} placeholders, optional namespacing, hide conditions, and typed casting.
-tags: [aem, dialogs, granite-ui, touch-ui, acs-commons]
-keywords:
-  - aem parameterized include
-  - granite ui include
-  - acs commons parameterized namespace include
-  - dialog widget reuse aem
 order: 5
 ---
 

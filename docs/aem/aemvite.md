@@ -1,16 +1,6 @@
 ---
 title: "@aemvite - Migrate an AEM ui.frontend from Webpack to Vite"
 description: A from-scratch guide to @aemvite, an open-source npm toolchain that replaces webpack, Babel, PostCSS, ESLint, and aem-clientlib-generator in an AEM Maven archetype ui.frontend with Vite, esbuild, and Sass - with a byte-identical clientlib output guarantee.
-tags: [aem, vite, webpack, migration, javascript, typescript, frontend, open-source]
-keywords:
-  - aem vite
-  - aem ui.frontend vite
-  - aem webpack migration
-  - aem clientlib generator replacement
-  - aem maven archetype vite
-  - vite plugin aem clientlib
-  - aem-vite npm
-sidebar_position: 7
 order: 10
 ---
 

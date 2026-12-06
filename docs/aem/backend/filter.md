@@ -1,7 +1,6 @@
 ---
 title: Filters
-sidebar_position: 3
-tags: [aem, filters, backend]
+order: 3
 ---
 
 # Sling Servlet Filters

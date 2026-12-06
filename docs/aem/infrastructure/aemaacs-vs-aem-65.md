@@ -1,13 +1,7 @@
 ---
 title: AEMaaCS vs AEM 6.5
+order: 2.5
 description: A consolidated comparison of AEM as a Cloud Service and AEM 6.5 - deployment, repository mutability, replication vs content distribution, asset processing, indexing, dispatcher, and the development workflow differences that actually affect your code.
-sidebar_position: 2.5
-tags: [aem, cloud-service, aem-65, comparison]
-keywords:
-    - aemaacs vs aem 6.5
-    - aem cloud service differences
-    - aem on-premise vs cloud
-    - aem 6.5 lts
 ---
 
 # AEMaaCS vs AEM 6.5

@@ -1,16 +1,7 @@
 ---
 title: "Streams & Lambdas"
-sidebar_label: "Streams & Lambdas"
 description: Functional Java - lambda expressions, method references, the Stream API, and practical data processing pipelines.
 slug: /java/beginners-guide/streams-and-lambdas
-tags: [java, beginners, streams, lambdas, functional]
-keywords:
-  - java streams
-  - java lambdas
-  - functional interfaces
-  - stream api
-  - method references
-sidebar_position: 15
 order: 15
 ---
 

@@ -1,14 +1,7 @@
 ---
 title: "CSS Nesting"
-sidebar_label: "CSS Nesting"
 description: Production rules for native CSS nesting - & usage, specificity, nesting media queries, and how native nesting differs from Sass.
 slug: /css/css-nesting
-tags: [css, nesting, architecture]
-keywords:
-    - css nesting
-    - 'css nesting &'
-    - css nest media queries
-    - sass vs css nesting
 order: 12
 ---
 

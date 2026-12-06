@@ -1,14 +1,6 @@
 ---
 title: MCP & A2A in Production
 description: Production notes for Model Context Protocol and Agent2Agent - architecture, transports, authorization, security, registries, observability, and adoption trade-offs.
-tags: [ai, agents, mcp, a2a, security]
-keywords:
-    - model context protocol production
-    - mcp authorization
-    - a2a agent card
-    - agent protocol security
-    - mcp streamable http
-    - agent interoperability
 order: 10
 ---
 

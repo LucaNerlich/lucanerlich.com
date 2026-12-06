@@ -1,8 +1,7 @@
 ---
 title: "Middleware and Policies"
-sidebar_position: 2
+order: 2
 description: "Strapi middleware and policies: request/response manipulation, access control, rate limiting, logging, is-owner patterns, and global vs route-level middleware."
-tags: [strapi, middleware, policies, security]
 ---
 
 # Middleware and Policies

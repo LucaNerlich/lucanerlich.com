@@ -1,17 +1,7 @@
 ---
 title: "Multi-Stage Builds"
-sidebar_label: "Multi-Stage Builds"
 description: Learn how to use multi-stage builds to produce small, secure production images by separating build-time and runtime dependencies.
 slug: /docker/beginners-guide/multi-stage-builds
-tags: [docker, beginners, devops]
-keywords:
-  - multi-stage builds
-  - docker FROM AS
-  - COPY --from
-  - build stage
-  - runtime stage
-  - image size
-sidebar_position: 7
 order: 7
 ---
 

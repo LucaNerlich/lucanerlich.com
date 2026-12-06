@@ -1,16 +1,7 @@
 ---
 title: "Processes and Jobs"
-sidebar_label: "Processes & Jobs"
 description: Monitor, control, and manage Linux processes and system services using ps, top, kill, systemctl, and journalctl.
 slug: /linux/beginners-guide/processes-and-jobs
-tags: [linux, bash, shell, beginners]
-keywords:
-  - linux processes
-  - ps top htop kill
-  - systemctl journalctl
-  - background jobs nohup
-  - linux signals
-sidebar_position: 6
 order: 6
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: Facade
-sidebar_position: 5
-tags: [design-patterns, structural]
+order: 5
 ---
 
 # Facade

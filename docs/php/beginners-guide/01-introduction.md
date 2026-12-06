@@ -1,16 +1,7 @@
 ---
 title: "Introduction & Setup"
-sidebar_label: "Introduction"
 description: What PHP is, how the web works, installing PHP on every major operating system, writing your first script, and understanding the PHP request lifecycle.
 slug: /php/beginners-guide/introduction
-tags: [php, beginners]
-keywords:
-  - php introduction
-  - php install
-  - php beginner
-  - php hello world
-  - php built-in server
-sidebar_position: 1
 order: 1
 ---
 

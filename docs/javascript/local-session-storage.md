@@ -1,16 +1,8 @@
 ---
 title: "LocalStorage and SessionStorage in JavaScript: Save, Load, and Remove Data"
-sidebar_label: "Local & Session Storage"
+order: 7
 description: Learn how to store, load, update, and remove data using localStorage and sessionStorage. Includes JSON parse/stringify patterns and safe helpers.
 slug: /javascript/local-session-storage
-tags: [javascript, typescript, storage, web]
-keywords:
-  - localStorage
-  - sessionStorage
-  - JavaScript storage
-  - JSON parse storage
-  - web storage API
-sidebar_position: 7
 ---
 
 

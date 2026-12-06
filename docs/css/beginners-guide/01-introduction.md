@@ -1,16 +1,7 @@
 ---
 title: "Introduction & First Styles"
-sidebar_label: "Introduction"
 description: What CSS is, how it works with HTML, the three ways to add styles, the anatomy of a CSS rule, writing your first stylesheet, and a quick look at browser DevTools.
 slug: /css/beginners-guide/introduction
-tags: [css, beginners]
-keywords:
-    - css introduction
-    - what is css
-    - css tutorial for beginners
-    - how to add css to html
-    - css first steps
-sidebar_position: 1
 order: 1
 ---
 

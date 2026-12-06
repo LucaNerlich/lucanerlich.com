@@ -1,16 +1,7 @@
 ---
 title: "Introduction & Setup"
-sidebar_label: "Introduction"
 description: What a headless CMS is, why Strapi, installing Strapi 5, understanding the project structure, and your first look at the admin panel.
 slug: /strapi/beginners-guide/introduction
-tags: [strapi, beginners]
-keywords:
-  - strapi introduction
-  - headless cms
-  - strapi 5 install
-  - strapi project structure
-  - strapi admin panel
-sidebar_position: 1
 order: 1
 ---
 

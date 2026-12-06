@@ -1,14 +1,6 @@
 ---
 title: Serving LLMs at Scale
 description: How production LLM serving works, covering prefill, decode, KV cache sizing, batching, prefix reuse, speculative decoding, quantization, parallelism, engines, autoscaling, and benchmarks.
-tags: [ai, llm-serving, inference, deployment]
-keywords:
-    - llm serving
-    - vllm
-    - kv cache
-    - continuous batching
-    - llm inference
-    - gpu autoscaling
 order: 32
 ---
 

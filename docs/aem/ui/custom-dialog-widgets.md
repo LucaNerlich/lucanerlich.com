@@ -1,7 +1,5 @@
 ---
 title: Custom Dialog Widgets
-sidebar_position: 5
-tags: [aem, ui, dialogs]
 order: 5
 ---
 

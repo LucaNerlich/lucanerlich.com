@@ -1,7 +1,6 @@
 ---
 title: Admin API (helix5)
 description: Full reference for the helix5 Admin API at admin.hlx.page - authentication, endpoint groups (status, preview, live, code, index, cache, log, profile, sitemap, snapshot, job), webhooks, and common workflows with curl and JS examples.
-tags: [aem, edge-delivery, admin-api, helix5, automation, webhooks]
 order: 9
 ---
 

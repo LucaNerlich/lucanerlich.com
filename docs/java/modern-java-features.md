@@ -1,9 +1,7 @@
 ---
 title: "Records, Sealed Classes, and Modern Java"
-sidebar_label: "Modern Java Features"
-sidebar_position: 2
+order: 2
 description: "Guide to modern Java features: records, sealed classes, pattern matching, text blocks, var, and a version-by-version feature table from Java 11 to 21."
-tags: [java, records, sealed-classes, pattern-matching]
 ---
 
 # Records, Sealed Classes, and Modern Java

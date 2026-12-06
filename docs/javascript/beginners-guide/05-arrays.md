@@ -1,16 +1,7 @@
 ---
 title: "Arrays"
-sidebar_label: "Arrays"
 description: Learn JavaScript arrays - creating, accessing, mutating, iterating with map/filter/reduce, destructuring, and the spread operator.
 slug: /javascript/beginners-guide/arrays
-tags: [javascript, beginners, arrays]
-keywords:
-  - javascript arrays
-  - array methods
-  - map filter reduce
-  - destructuring
-  - spread operator
-sidebar_position: 5
 order: 5
 ---
 

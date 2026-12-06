@@ -1,13 +1,6 @@
 ---
 title: Eval Datasets & Synthetic Data
 description: How to build golden eval datasets for LLM systems, label them consistently, split them safely, and use synthetic data without fooling yourself.
-tags: [ai, evaluation, synthetic-data]
-keywords:
-    - llm eval datasets
-    - golden dataset
-    - synthetic data
-    - inter annotator agreement
-    - rag evaluation data
 order: 12
 ---
 

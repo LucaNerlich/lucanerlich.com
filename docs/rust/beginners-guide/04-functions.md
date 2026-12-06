@@ -1,16 +1,7 @@
 ---
 title: "Functions"
-sidebar_label: "Functions"
 description: Defining functions, parameters and return types, the difference between expressions and statements, implicit returns, the unit type, nested functions, diverging functions, and documentation comments.
 slug: /rust/beginners-guide/functions
-tags: [rust, beginners]
-keywords:
-  - rust functions
-  - rust return type
-  - rust expressions vs statements
-  - rust fn
-  - rust documentation comments
-sidebar_position: 4
 order: 4
 ---
 

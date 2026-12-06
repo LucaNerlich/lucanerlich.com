@@ -1,16 +1,7 @@
 ---
 title: "Object-Oriented Programming Basics"
-sidebar_label: "OOP Basics"
 description: Classes and objects, properties and methods, constructors, visibility modifiers, getters and setters, static members, class constants, and a practical Product and ShoppingCart example.
 slug: /php/beginners-guide/oop-basics
-tags: [php, beginners]
-keywords:
-  - php oop
-  - php classes
-  - php objects
-  - php visibility
-  - php constructors
-sidebar_position: 8
 order: 8
 ---
 

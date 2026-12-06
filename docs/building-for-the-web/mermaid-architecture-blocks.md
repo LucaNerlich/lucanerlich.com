@@ -1,15 +1,6 @@
 ---
 title: "Mermaid Architecture Cookbook"
 description: "Copy-paste Mermaid building blocks for architecture diagrams: nodes, groups, arrows, layers, C4 shapes, queues, auth, and data vs control flow."
-sidebar_position: 6
-tags: [mermaid, architecture, diagrams, documentation, cookbook]
-keywords:
-    - mermaid architecture
-    - architecture diagram
-    - system diagram
-    - c4 mermaid
-    - flowchart subgraphs
-    - sequence vs flowchart
 order: 9
 ---
 

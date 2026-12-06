@@ -1,13 +1,6 @@
 ---
 title: "GOG Bibliothek herunterladen"
 description: Anleitung zum Herunterladen der kompletten GOG-Spielebibliothek unter Windows 11 mit dem gogrepoc Python-Skript.
-tags: [gog, gaming, python, windows]
-keywords:
-  - gog library download
-  - gogrepoc
-  - gog offline installer
-  - gog backup
-sidebar_position: 4
 order: 8
 ---
 

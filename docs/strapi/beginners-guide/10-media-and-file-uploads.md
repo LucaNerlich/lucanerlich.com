@@ -1,16 +1,7 @@
 ---
 title: "Media & File Uploads"
-sidebar_label: "Media & File Uploads"
 description: Upload providers, S3 and Cloudinary integration, image optimization, responsive formats, upload validation, and media management.
 slug: /strapi/beginners-guide/media-and-file-uploads
-tags: [strapi, beginners]
-keywords:
-  - strapi file upload
-  - strapi media library
-  - strapi s3
-  - strapi cloudinary
-  - strapi image optimization
-sidebar_position: 10
 order: 10
 ---
 

@@ -1,16 +1,7 @@
 ---
 title: "Security & Permissions"
-sidebar_label: "Security & Permissions"
 description: Users and groups, ACLs and permission inheritance, privileges, closed user groups, service users and repoinit, and hardening the publish tier.
 slug: /aem/beginners-guide/security-and-permissions
-tags: [aem, beginners]
-keywords:
-    - aem permissions
-    - aem acl
-    - aem users and groups
-    - aem service user
-    - aem closed user group
-sidebar_position: 19
 order: 19
 ---
 

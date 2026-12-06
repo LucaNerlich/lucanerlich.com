@@ -1,7 +1,6 @@
 ---
 title: ACLs and Permissions
-sidebar_position: 11
-tags: [aem, security, acl, permissions, netcentric]
+order: 11
 ---
 
 # ACLs and Permissions

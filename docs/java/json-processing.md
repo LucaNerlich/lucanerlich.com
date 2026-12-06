@@ -1,9 +1,7 @@
 ---
 title: "JSON Processing: Jackson and Gson"
-sidebar_label: "JSON Processing"
-sidebar_position: 10
+order: 10
 description: "Java JSON processing guide: Jackson ObjectMapper, annotations, custom serializers, polymorphism, Gson comparison, and common pitfalls."
-tags: [java, json, jackson, gson]
 ---
 
 # JSON Processing: Jackson and Gson

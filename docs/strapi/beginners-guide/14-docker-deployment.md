@@ -1,16 +1,7 @@
 ---
 title: "Docker & Deployment Automation"
-sidebar_label: "Docker & CI/CD"
 description: Containerizing Strapi with Docker, Docker Compose for development, and setting up automated deployments with GitHub Actions.
 slug: /strapi/beginners-guide/docker-deployment
-tags: [strapi, beginners, docker, ci-cd]
-keywords:
-  - strapi docker
-  - strapi docker compose
-  - strapi github actions
-  - strapi ci/cd
-  - strapi automated deployment
-sidebar_position: 14
 order: 14
 ---
 

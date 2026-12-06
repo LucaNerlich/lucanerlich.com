@@ -1,16 +1,7 @@
 ---
 title: "Testing & Debugging"
-sidebar_label: "Testing & Debugging"
 description: Unit testing Sling Models with AemContext and wcm.io mocks, integration and UI tests, code coverage, and the debugging tools - logs, CRXDE, request progress, and remote debugging - that save hours.
 slug: /aem/beginners-guide/testing-and-debugging
-tags: [aem, beginners]
-keywords:
-    - aem testing
-    - aem unit test
-    - aemcontext
-    - aem debugging
-    - aem remote debug
-sidebar_position: 20
 order: 20
 ---
 

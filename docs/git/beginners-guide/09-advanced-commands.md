@@ -1,18 +1,7 @@
 ---
 title: "Advanced Commands"
-sidebar_label: "Advanced Commands"
 description: git stash, git cherry-pick, git bisect for bug hunting, git blame, and git shortlog.
 slug: /git/beginners-guide/advanced-commands
-tags: [git, beginners, version-control]
-keywords:
-  - git stash
-  - git cherry-pick
-  - git bisect
-  - git blame
-  - git shortlog
-  - stash pop
-  - binary search git
-sidebar_position: 9
 order: 9
 ---
 

@@ -1,18 +1,7 @@
 ---
 title: "Introduction to Git"
-sidebar_label: "Introduction"
 description: What Git is, distributed vs centralised VCS, installing Git, initial configuration, git init, .gitignore, and the three areas of a Git repository.
 slug: /git/beginners-guide/introduction
-tags: [git, beginners, version-control]
-keywords:
-  - git introduction
-  - what is git
-  - distributed version control
-  - git install
-  - git config
-  - git init
-  - gitignore
-sidebar_position: 1
 order: 1
 ---
 

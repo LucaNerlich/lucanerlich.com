@@ -1,16 +1,7 @@
 ---
 title: "Project: Build a Complete Website"
-sidebar_label: "Project: Build a Website"
 description: Build a multi-page vanilla JavaScript website from scratch - navigation, theme toggle, form validation, dynamic content, and local storage.
 slug: /javascript/beginners-guide/project-build-a-website
-tags: [javascript, beginners, project, html, css]
-keywords:
-  - vanilla javascript project
-  - build a website
-  - javascript website
-  - multi-page website
-  - form validation
-sidebar_position: 11
 order: 11
 ---
 

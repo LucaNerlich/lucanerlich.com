@@ -1,17 +1,7 @@
 ---
 title: "Advanced Types"
-sidebar_label: "Advanced Types"
 description: Conditional types, mapped types, template literal types, the infer keyword, and recursive types with real-world use cases.
 slug: /typescript/beginners-guide/advanced-types
-tags: [typescript, beginners]
-keywords:
-  - typescript conditional types
-  - mapped types
-  - template literal types
-  - infer keyword
-  - recursive types
-  - advanced typescript
-sidebar_position: 9
 order: 9
 ---
 

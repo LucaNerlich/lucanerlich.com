@@ -1,7 +1,6 @@
 ---
 title: Mediator
-sidebar_position: 5
-tags: [design-patterns, behavioral]
+order: 5
 ---
 
 # Mediator

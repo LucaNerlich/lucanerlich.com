@@ -1,16 +1,7 @@
 ---
 title: "Classes & Objects"
-sidebar_label: "Classes & Objects"
 description: Learn Java OOP basics - classes, objects, constructors, access modifiers, encapsulation, toString, equals/hashCode, static members, and records.
 slug: /java/beginners-guide/classes-and-objects
-tags: [java, beginners, oop, classes]
-keywords:
-  - java classes
-  - java objects
-  - constructors
-  - encapsulation
-  - java records
-sidebar_position: 5
 order: 5
 ---
 

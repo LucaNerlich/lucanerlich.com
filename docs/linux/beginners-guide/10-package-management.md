@@ -1,16 +1,7 @@
 ---
 title: "Package Management"
-sidebar_label: "Package Management"
 description: Install, update, and remove software packages on Debian/Ubuntu with apt, RHEL/Fedora with dnf, and Alpine with apk.
 slug: /linux/beginners-guide/package-management
-tags: [linux, bash, shell, beginners]
-keywords:
-  - apt install ubuntu
-  - dnf yum rhel
-  - apk alpine linux
-  - linux package manager
-  - PPA ubuntu
-sidebar_position: 10
 order: 10
 ---
 

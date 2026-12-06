@@ -1,16 +1,7 @@
 ---
 title: "Docker in CI/CD"
-sidebar_label: "Docker in CI/CD"
 description: Learn how to build and push Docker images in GitHub Actions, cache layers for faster CI builds, and deploy by pulling and restarting containers.
 slug: /docker/beginners-guide/docker-in-ci-cd
-tags: [docker, beginners, devops]
-keywords:
-  - docker github actions
-  - CI/CD docker
-  - docker layer caching
-  - build and push action
-  - docker deploy pipeline
-sidebar_position: 11
 order: 11
 ---
 

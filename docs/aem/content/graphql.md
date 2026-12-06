@@ -1,7 +1,6 @@
 ---
 title: Headless GraphQL
-sidebar_position: 4
-tags: [aem, graphql, headless]
+order: 4
 ---
 
 # AEM Headless GraphQL

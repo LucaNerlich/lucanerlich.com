@@ -1,14 +1,6 @@
 ---
 title: Embeddings Deep Dive
 description: How embedding models work, the 2026 model landscape, how to choose one, dimensions and Matryoshka, vector quantization, domain adaptation, hybrid retrieval, and the production pitfalls that quietly halve recall.
-tags: [ai, embeddings, rag, vector-database, retrieval]
-keywords:
-    - embedding models
-    - matryoshka representation learning
-    - vector quantization
-    - hybrid retrieval
-    - reranking
-    - mteb leaderboard
 order: 6
 ---
 

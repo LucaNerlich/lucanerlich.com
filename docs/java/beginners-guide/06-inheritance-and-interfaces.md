@@ -1,16 +1,7 @@
 ---
 title: "Inheritance & Interfaces"
-sidebar_label: "Inheritance & Interfaces"
 description: Learn Java inheritance, method overriding, abstract classes, interfaces, polymorphism, sealed classes, and composition vs inheritance.
 slug: /java/beginners-guide/inheritance-and-interfaces
-tags: [java, beginners, oop, inheritance, interfaces]
-keywords:
-  - java inheritance
-  - java interfaces
-  - polymorphism
-  - abstract class
-  - sealed classes
-sidebar_position: 6
 order: 6
 ---
 

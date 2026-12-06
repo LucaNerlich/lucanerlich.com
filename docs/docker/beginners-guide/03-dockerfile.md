@@ -1,17 +1,7 @@
 ---
 title: "Writing a Dockerfile"
-sidebar_label: "Dockerfile"
 description: Learn how to write a Dockerfile to build custom images, understand layer caching, use .dockerignore, and tag and push your builds.
 slug: /docker/beginners-guide/dockerfile
-tags: [docker, beginners, devops]
-keywords:
-  - dockerfile
-  - docker build
-  - FROM RUN COPY
-  - layer caching
-  - dockerignore
-  - docker tag
-sidebar_position: 3
 order: 3
 ---
 

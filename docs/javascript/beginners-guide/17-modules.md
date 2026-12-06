@@ -1,16 +1,7 @@
 ---
 title: "ES Modules"
-sidebar_label: "ES Modules"
 description: Learn JavaScript ES modules - imports, exports, browser modules, dynamic import, top-level await, Node.js ESM, import maps, and bundlers.
 slug: /javascript/beginners-guide/modules
-tags: [javascript, beginners, modules, esm]
-keywords:
-  - javascript modules
-  - ES modules
-  - import export
-  - dynamic import
-  - Node.js ESM
-sidebar_position: 17
 order: 17
 ---
 

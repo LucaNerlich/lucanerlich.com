@@ -1,16 +1,7 @@
 ---
 title: "Sessions & Cookies"
-sidebar_label: "Sessions & Cookies"
 description: HTTP statelessness, cookies with setcookie(), PHP sessions, flash messages, and building a secure login/logout system.
 slug: /php/beginners-guide/sessions-and-cookies
-tags: [php, beginners]
-keywords:
-  - php sessions
-  - php cookies
-  - php login
-  - php authentication
-  - php flash messages
-sidebar_position: 13
 order: 13
 ---
 

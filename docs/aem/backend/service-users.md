@@ -1,9 +1,7 @@
 ---
 title: Service Users and Repoinit
+order: 5.5
 description: End-to-end guide to AEM service users - creating them with repoinit, mapping them to bundles, obtaining service resource resolvers, and debugging permission problems on AEM 6.5 and AEM as a Cloud Service.
-sidebar_position: 5.5
-tags: [aem, service-users, repoinit, security, osgi, sling]
-keywords: [aem service user, repoinit, ServiceUserMapperImpl, getServiceResourceResolver, subservice]
 ---
 
 # Service Users and Repoinit

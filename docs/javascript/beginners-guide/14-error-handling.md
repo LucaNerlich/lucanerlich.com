@@ -1,16 +1,7 @@
 ---
 title: "Error Handling"
-sidebar_label: "Error Handling"
 description: Handle errors gracefully in JavaScript - try/catch/finally, error types, custom errors, async error handling, and common patterns.
 slug: /javascript/beginners-guide/error-handling
-tags: [javascript, beginners, errors, debugging]
-keywords:
-  - javascript error handling
-  - try catch
-  - custom errors
-  - async error handling
-  - error types
-sidebar_position: 14
 order: 14
 ---
 

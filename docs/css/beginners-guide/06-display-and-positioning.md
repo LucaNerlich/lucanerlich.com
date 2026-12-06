@@ -1,16 +1,7 @@
 ---
 title: "Display & Positioning"
-sidebar_label: "Display & Positioning"
 description: How CSS display modes (block, inline, inline-block) and positioning (static, relative, absolute, fixed, sticky) control element flow and placement.
 slug: /css/beginners-guide/display-and-positioning
-tags: [css, beginners]
-keywords:
-    - css display property
-    - css position absolute
-    - css position sticky
-    - css z-index
-    - css block inline
-sidebar_position: 6
 order: 6
 ---
 

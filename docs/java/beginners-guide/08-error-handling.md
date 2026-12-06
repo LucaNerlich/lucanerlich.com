@@ -1,16 +1,7 @@
 ---
 title: "Error Handling"
-sidebar_label: "Error Handling"
 description: Learn Java error handling - try/catch/finally, checked vs unchecked exceptions, custom exceptions, try-with-resources, and best practices.
 slug: /java/beginners-guide/error-handling
-tags: [java, beginners, exceptions, error-handling]
-keywords:
-  - java exceptions
-  - try catch
-  - checked exceptions
-  - try-with-resources
-  - custom exceptions
-sidebar_position: 8
 order: 8
 ---
 

@@ -1,16 +1,7 @@
 ---
 title: "Classes & Prototypes"
-sidebar_label: "Classes & Prototypes"
 description: Learn JavaScript classes, constructors, methods, fields, private members, inheritance, prototypes, and common class pitfalls.
 slug: /javascript/beginners-guide/classes
-tags: [javascript, beginners, classes, prototypes]
-keywords:
-  - javascript classes
-  - javascript prototypes
-  - private fields
-  - class inheritance
-  - instanceof
-sidebar_position: 16
 order: 16
 ---
 

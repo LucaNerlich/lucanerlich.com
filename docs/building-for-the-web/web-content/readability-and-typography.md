@@ -1,18 +1,7 @@
 ---
 title: "Readability and Typography"
-sidebar_label: "Readability & typography"
 description: Plain language, defining jargon, microcopy basics, line measure, body type sizing, and responsive type that respects user defaults.
 slug: /web-content/readability-and-typography
-tags: [ux, readability, typography, content-design]
-keywords:
-  - readability
-  - plain language
-  - typography
-  - line length
-  - body font size
-  - responsive type
-  - measure
-sidebar_position: 2
 order: 2
 ---
 

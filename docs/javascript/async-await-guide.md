@@ -1,16 +1,7 @@
 ---
 title: "Async/Await in JavaScript: Practical Patterns and Pitfalls"
-sidebar_label: "Async/Await"
 description: Learn async/await with TypeScript examples. Understand sequential vs parallel work, error handling, timeouts, and best practices.
 slug: /javascript/async-await
-tags: [javascript, typescript, async, promises]
-keywords:
-  - async await
-  - JavaScript promises
-  - async error handling
-  - Promise.all
-  - async patterns
-sidebar_position: 4
 order: 2
 ---
 

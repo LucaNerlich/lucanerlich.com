@@ -1,13 +1,6 @@
 ---
 title: Structured Outputs
 description: Getting reliable JSON and schema-bound responses from LLMs - native structured output modes, validation and repair loops, and when structure beats free-form prose.
-tags: [ai, structured-outputs, reliability, agents]
-keywords:
-    - structured output llm
-    - json mode
-    - response schema
-    - llm validation
-    - function calling
 order: 20
 ---
 

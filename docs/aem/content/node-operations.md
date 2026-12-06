@@ -1,7 +1,6 @@
 ---
 title: JCR Node Operations
-sidebar_position: 2
-tags: [aem, jcr, utilities]
+order: 2
 ---
 
 # Various Operations on JCR Nodes

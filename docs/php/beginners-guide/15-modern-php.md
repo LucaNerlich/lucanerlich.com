@@ -1,16 +1,7 @@
 ---
 title: "Modern PHP Features"
-sidebar_label: "Modern PHP"
 description: PHP 8.0 through 8.4 highlights including named arguments, enums, readonly properties, property hooks, and choosing your PHP version.
 slug: /php/beginners-guide/modern-php
-tags: [php, beginners]
-keywords:
-  - php 8 features
-  - php enums
-  - php readonly
-  - php 8.4
-  - modern php
-sidebar_position: 15
 order: 15
 ---
 

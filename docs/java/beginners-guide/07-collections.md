@@ -1,16 +1,7 @@
 ---
 title: "Collections"
-sidebar_label: "Collections"
 description: Learn Java collections - ArrayList, HashMap, HashSet, iterating, generics, immutable collections, and choosing the right collection.
 slug: /java/beginners-guide/collections
-tags: [java, beginners, collections, generics]
-keywords:
-  - java arraylist
-  - java hashmap
-  - java collections
-  - java generics
-  - immutable collections
-sidebar_position: 7
 order: 7
 ---
 

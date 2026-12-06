@@ -1,19 +1,7 @@
 ---
 title: "Information Architecture"
-sidebar_label: "Information architecture"
 description: Site-level wayfinding - primary, utility, and footer navigation, breadcrumbs, taxonomies, search UX, and URL slug design that survive content growth.
 slug: /web-content/information-architecture
-tags: [ux, ia, navigation, taxonomy, search, urls]
-keywords:
-  - information architecture
-  - site navigation
-  - breadcrumbs
-  - taxonomy
-  - faceted search
-  - url design
-  - utility navigation
-  - footer navigation
-sidebar_position: 8
 order: 8
 ---
 

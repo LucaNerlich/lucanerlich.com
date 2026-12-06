@@ -17,7 +17,6 @@ logs
 build
 dist
 coverage
-.docusaurus
 
 # OS-specific and IDE files
 .DS_Store

@@ -1,17 +1,7 @@
 ---
 title: "Iterators & Closures"
-sidebar_label: "Iterators & Closures"
 description: "Closure syntax, capturing variables, Fn/FnMut/FnOnce traits, the Iterator trait, iterator adaptors like map/filter/fold/collect, chaining, lazy evaluation, and the difference between iter, into_iter, and iter_mut."
 slug: /rust/beginners-guide/iterators-and-closures
-tags: [rust, beginners]
-keywords:
-  - rust closures
-  - rust iterators
-  - rust map filter
-  - rust collect
-  - rust Fn trait
-  - rust into_iter
-sidebar_position: 13
 order: 13
 ---
 

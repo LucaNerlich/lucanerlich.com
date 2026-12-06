@@ -1,17 +1,7 @@
 ---
 title: "Docker Compose"
-sidebar_label: "Docker Compose"
 description: Learn how to define and manage multi-container applications with Docker Compose, covering services, volumes, networks, and a full worked example.
 slug: /docker/beginners-guide/docker-compose
-tags: [docker, beginners, devops]
-keywords:
-  - docker compose
-  - docker-compose.yml
-  - compose services
-  - depends_on
-  - compose volumes
-  - compose networking
-sidebar_position: 6
 order: 6
 ---
 

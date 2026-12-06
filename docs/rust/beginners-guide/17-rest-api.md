@@ -1,17 +1,7 @@
 ---
 title: "REST API with Actix Web"
-sidebar_label: "REST API"
 description: "Building a REST API with Actix Web: project setup, routes, handlers, extractors, JSON with serde, application state, middleware, CORS, and connecting to SQLite."
 slug: /rust/beginners-guide/rest-api
-tags: [rust, beginners]
-keywords:
-  - rust rest api
-  - rust actix web
-  - rust web server
-  - rust JSON api
-  - rust sqlite
-  - rust web framework
-sidebar_position: 17
 order: 17
 ---
 

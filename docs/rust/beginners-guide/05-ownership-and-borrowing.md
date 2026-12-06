@@ -1,18 +1,7 @@
 ---
 title: "Ownership & Borrowing"
-sidebar_label: "Ownership & Borrowing"
 description: "The stack and the heap, ownership rules, move semantics, the Copy and Clone traits, references and borrowing, mutable references, dangling references, String vs &str, and slices."
 slug: /rust/beginners-guide/ownership-and-borrowing
-tags: [rust, beginners]
-keywords:
-  - rust ownership
-  - rust borrowing
-  - rust move semantics
-  - rust references
-  - rust String vs str
-  - rust slices
-  - rust memory safety
-sidebar_position: 5
 order: 5
 ---
 

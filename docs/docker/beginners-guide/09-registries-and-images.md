@@ -1,19 +1,7 @@
 ---
 title: "Registries and Image Management"
-sidebar_label: "Registries & Images"
 description: Learn how to push and pull images to Docker Hub, GHCR, and private registries, apply tagging conventions, and scan images for vulnerabilities.
 slug: /docker/beginners-guide/registries-and-images
-tags: [docker, beginners, devops]
-keywords:
-  - docker registry
-  - docker hub
-  - GHCR
-  - docker push
-  - docker pull
-  - image tagging
-  - docker scout
-  - image scanning
-sidebar_position: 9
 order: 9
 ---
 

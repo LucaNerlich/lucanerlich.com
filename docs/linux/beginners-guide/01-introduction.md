@@ -1,16 +1,7 @@
 ---
 title: "Introduction to Linux"
-sidebar_label: "Introduction"
 description: What Linux is, an overview of common distributions, why developers use it, and how to connect to a remote server via SSH.
 slug: /linux/beginners-guide/introduction
-tags: [linux, bash, shell, beginners]
-keywords:
-  - linux introduction
-  - linux distributions
-  - ubuntu debian alpine arch
-  - bash vs zsh
-  - ssh connect
-sidebar_position: 1
 order: 1
 ---
 

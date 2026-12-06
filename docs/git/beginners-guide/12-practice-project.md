@@ -1,17 +1,7 @@
 ---
 title: "Practice Project"
-sidebar_label: "Practice Project"
 description: An end-to-end exercise covering initialising a repo, feature branches, simulated PR review, squash-merge, and tagging a release.
 slug: /git/beginners-guide/practice-project
-tags: [git, beginners, version-control]
-keywords:
-  - git practice
-  - git exercise
-  - git tutorial
-  - end-to-end git
-  - git release workflow
-  - squash merge
-sidebar_position: 12
 order: 12
 ---
 

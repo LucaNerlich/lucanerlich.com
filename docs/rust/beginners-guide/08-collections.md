@@ -1,17 +1,7 @@
 ---
 title: "Collections"
-sidebar_label: "Collections"
 description: "Vec for dynamic arrays, String for owned UTF-8 text, and HashMap for key-value storage - creating, accessing, iterating, and common patterns."
 slug: /rust/beginners-guide/collections
-tags: [rust, beginners]
-keywords:
-  - rust Vec
-  - rust String
-  - rust HashMap
-  - rust collections
-  - rust vector
-  - rust dynamic array
-sidebar_position: 8
 order: 8
 ---
 

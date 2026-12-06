@@ -1,7 +1,6 @@
 ---
 title: Testing
-sidebar_position: 7
-tags: [aem, testing, quality]
+order: 7
 ---
 
 # Testing AEM

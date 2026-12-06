@@ -1,16 +1,7 @@
 ---
 title: "Project: CLI Task Manager"
-sidebar_label: "Project: CLI Task Manager"
 description: "Build a complete CLI application with clap for argument parsing, serde for JSON serialization, file-based storage, proper error handling, and a modular project structure."
 slug: /rust/beginners-guide/project-cli-task-manager
-tags: [rust, beginners]
-keywords:
-  - rust cli project
-  - rust clap
-  - rust serde json
-  - rust task manager
-  - rust project tutorial
-sidebar_position: 14
 order: 14
 ---
 

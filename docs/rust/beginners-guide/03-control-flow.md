@@ -1,17 +1,7 @@
 ---
 title: "Control Flow"
-sidebar_label: "Control Flow"
 description: "if/else as expressions, loop, while, for with ranges and iterators, break and continue with labels, early introduction to match, and returning values from blocks."
 slug: /rust/beginners-guide/control-flow
-tags: [rust, beginners]
-keywords:
-  - rust if else
-  - rust loops
-  - rust for loop
-  - rust match
-  - rust control flow
-  - rust expressions
-sidebar_position: 3
 order: 3
 ---
 

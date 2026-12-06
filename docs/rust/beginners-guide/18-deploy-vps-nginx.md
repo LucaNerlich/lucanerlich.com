@@ -1,17 +1,7 @@
 ---
 title: "Deploy to a VPS with nginx"
-sidebar_label: "Deploy to a VPS"
 description: "Building for release, cross-compilation, creating a systemd service, setting up nginx as a reverse proxy, HTTPS with Let's Encrypt, Docker multi-stage builds, and CI/CD with GitHub Actions."
 slug: /rust/beginners-guide/deploy-vps-nginx
-tags: [rust, beginners]
-keywords:
-  - rust deployment
-  - rust vps
-  - rust nginx
-  - rust systemd
-  - rust docker
-  - rust github actions
-sidebar_position: 18
 order: 18
 ---
 

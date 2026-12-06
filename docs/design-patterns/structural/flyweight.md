@@ -1,7 +1,6 @@
 ---
 title: Flyweight
-sidebar_position: 6
-tags: [design-patterns, structural]
+order: 6
 ---
 
 # Flyweight

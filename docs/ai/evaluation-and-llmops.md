@@ -1,14 +1,6 @@
 ---
 title: Evaluation & LLMOps
 description: How to test non-deterministic LLM systems with datasets, scorers, and LLM-as-judge; eval-driven development and harness engineering; and the LLMOps discipline of operating prompts, models, and agents in production.
-tags: [ai, evaluation, llmops, mlops]
-keywords:
-    - llm evaluation
-    - llm as judge
-    - groundedness
-    - harness engineering
-    - llmops
-    - mlops maturity
 order: 11
 ---
 

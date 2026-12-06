@@ -1,17 +1,8 @@
 ---
 title: "JavaScript Error Handling: Patterns, Types, and Best Practices"
-sidebar_label: "Error Handling"
+order: 2
 description: Learn practical JavaScript error handling with TypeScript examples. Cover try/catch, async errors, custom error types, and safe logging.
 slug: /javascript/error-handling
-tags: [javascript, typescript, errors, reliability]
-keywords:
-  - JavaScript error handling
-  - try catch
-  - async error handling
-  - custom error class
-  - Error cause
-  - TypeScript errors
-sidebar_position: 2
 ---
 
 # JavaScript Error Handling: Patterns, Types, and Best Practices

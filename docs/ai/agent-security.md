@@ -1,14 +1,6 @@
 ---
 title: Agent Security & Sandboxing
 description: How to secure tool-using LLM agents with threat modeling, prompt-injection defenses, sandboxing, egress controls, least-privilege tools, approval gates, and audit trails.
-tags: [ai, agents, security, sandboxing]
-keywords:
-    - agent security
-    - prompt injection
-    - ai sandboxing
-    - mcp security
-    - data exfiltration
-    - least privilege
 order: 14
 ---
 

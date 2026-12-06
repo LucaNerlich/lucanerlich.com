@@ -1,17 +1,7 @@
 ---
 title: "Content Modeling"
-sidebar_label: "Content Modeling"
 description: Defining collection types, single types, field types, components, and dynamic zones in Strapi 5.
 slug: /strapi/beginners-guide/content-modeling
-tags: [strapi, beginners]
-keywords:
-  - strapi content types
-  - strapi fields
-  - strapi components
-  - strapi dynamic zones
-  - strapi single type
-  - strapi collection type
-sidebar_position: 2
 order: 2
 ---
 

@@ -1,16 +1,7 @@
 ---
 title: "Strings & Arrays"
-sidebar_label: "Strings & Arrays"
 description: Master PHP strings - concatenation, heredoc, common functions, and multibyte handling. Then dive into indexed and associative arrays, looping, essential functions, and practical examples.
 slug: /php/beginners-guide/strings-and-arrays
-tags: [php, beginners]
-keywords:
-  - php strings
-  - php arrays
-  - php string functions
-  - php array functions
-  - php foreach
-sidebar_position: 6
 order: 6
 ---
 

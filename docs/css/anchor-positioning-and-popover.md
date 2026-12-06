@@ -1,17 +1,7 @@
 ---
 title: "Anchor Positioning & Popover"
-sidebar_label: "Anchor & Popover"
 description: Position tooltips and menus with CSS anchor positioning and the Popover API - anchor(), position-area, position-try, anchor-size(), popover=hint, and when JavaScript still wins.
 slug: /css/anchor-positioning-and-popover
-tags: [css, overlay, popover, anchor]
-keywords:
-    - css anchor positioning
-    - position-anchor
-    - position-try
-    - anchor-size
-    - popover api
-    - popover=hint
-    - css tooltip
 order: 7
 ---
 

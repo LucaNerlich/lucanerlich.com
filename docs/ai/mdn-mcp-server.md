@@ -1,13 +1,6 @@
 ---
 title: MDN MCP Server
 description: Connect AI tools and IDEs to MDN's live documentation and browser compatibility data via the official MDN MCP server.
-tags: [ai, mcp, mdn, browser-compatibility, tooling]
-keywords:
-    - mdn mcp
-    - browser compatibility ai
-    - model context protocol mdn
-    - mcp server setup
-    - claude code mcp
 order: 9
 ---
 

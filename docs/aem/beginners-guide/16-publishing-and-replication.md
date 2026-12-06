@@ -1,16 +1,7 @@
 ---
 title: "Publishing & Replication"
-sidebar_label: "Publishing & Replication"
 description: How content moves from author to publish - activation and deactivation, the replication queue, replication agents vs Sling Content Distribution, publishing references and assets, and troubleshooting stuck queues.
 slug: /aem/beginners-guide/publishing-and-replication
-tags: [aem, beginners]
-keywords:
-    - aem replication
-    - aem activation
-    - aem publish
-    - aem content distribution
-    - aem replication agent
-sidebar_position: 16
 order: 16
 ---
 

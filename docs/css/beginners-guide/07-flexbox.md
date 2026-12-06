@@ -1,16 +1,7 @@
 ---
 title: "Flexbox"
-sidebar_label: "Flexbox"
 description: CSS Flexbox layout - flex containers and items, direction, wrapping, alignment, sizing with flex-grow/shrink/basis, gap, and common patterns.
 slug: /css/beginners-guide/flexbox
-tags: [css, beginners]
-keywords:
-    - css flexbox
-    - css flex container
-    - css justify-content
-    - css align-items
-    - flexbox layout
-sidebar_position: 7
 order: 7
 ---
 

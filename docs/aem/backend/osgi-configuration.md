@@ -1,7 +1,6 @@
 ---
 title: OSGi Configuration
-sidebar_position: 5
-tags: [aem, osgi, configuration]
+order: 5
 ---
 
 # OSGi Configuration

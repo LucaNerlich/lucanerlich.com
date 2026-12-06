@@ -1,8 +1,7 @@
 ---
 title: "i18n and Multi-Locale Content"
-sidebar_position: 11
+order: 11
 description: "Strapi i18n: enabling localization, querying by locale, locale fallbacks, translating relations, populating localized components, and frontend integration."
-tags: [strapi, i18n, internationalization, locale, translation]
 ---
 
 # i18n and Multi-Locale Content

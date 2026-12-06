@@ -1,16 +1,7 @@
 ---
 title: "HTML & CSS Essentials"
-sidebar_label: "HTML & CSS Essentials"
 description: Learn enough HTML and CSS to build web pages - document structure, semantic elements, forms, CSS selectors, the box model, flexbox, and responsive design.
 slug: /javascript/beginners-guide/html-css-essentials
-tags: [javascript, beginners, html, css]
-keywords:
-  - html basics
-  - css basics
-  - flexbox
-  - responsive design
-  - semantic html
-sidebar_position: 7
 order: 7
 ---
 

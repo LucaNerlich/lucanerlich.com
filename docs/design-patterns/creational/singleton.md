@@ -1,7 +1,6 @@
 ---
 title: Singleton
-sidebar_position: 1
-tags: [design-patterns, creational]
+order: 1
 ---
 
 # Singleton

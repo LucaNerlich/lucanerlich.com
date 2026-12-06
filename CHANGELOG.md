@@ -21,6 +21,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 - Migrated site callouts from Docusaurus `:::type` admonitions to `> [!type]` alert syntax; authoring docs now describe alerts as the supported surface.
 - Removed dead Docusaurus leftovers: `scripts/legacy/`, unused `docs/**/_category_.json` (folder metadata lives in `config.yaml`), and docs-renderer-accurate authoring notes in the Markdown guide.
+- Migrated inert `sidebar_position` into docs-renderer `order` (including 93 pages that had no `order`), dropped ignored `sidebar_label` / `tags` / `keywords` / `sidebar_class_name`, deleted `sidebar-order.ts` and `ifm-bridge.css`, and remapped demo/app CSS from `--ifm-*` to docs-renderer tokens.
 
 ## [2.2.0] - 2026-12-05
 

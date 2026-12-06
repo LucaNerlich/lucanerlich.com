@@ -1,17 +1,7 @@
 ---
 title: "Production Best Practices"
-sidebar_label: "Production Best Practices"
 description: Learn how to harden Docker containers for production - non-root users, read-only filesystems, minimal base images, resource limits, restart policies, and a complete end-to-end project.
 slug: /docker/beginners-guide/production-best-practices
-tags: [docker, beginners, devops]
-keywords:
-  - docker production
-  - non-root docker
-  - read-only filesystem
-  - alpine distroless
-  - docker resource limits
-  - container restart policy
-sidebar_position: 12
 order: 12
 ---
 

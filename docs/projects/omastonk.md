@@ -1,14 +1,6 @@
 ---
 title: "Omastonk - Omarchy bar widget"
 description: Omarchy Quattro bar widget that rotates through a watchlist of market symbols with live quotes and per-symbol charts, powered by a Rust backend and a QML frontend for Hyprland.
-tags: [omarchy, quickshell, rust, qml, hyprland, linux, finance, stocks]
-keywords:
-  - omarchy plugin
-  - quickshell widget
-  - stock ticker bar
-  - yahoo finance widget
-  - watchlist widget
-  - hyprland bar
 order: 1
 ---
 

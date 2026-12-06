@@ -1,7 +1,6 @@
 ---
 title: Bridge
-sidebar_position: 2
-tags: [design-patterns, structural]
+order: 2
 ---
 
 # Bridge

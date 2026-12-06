@@ -1,7 +1,6 @@
 ---
 title: Adobe I/O App Builder
-sidebar_position: 10
-tags: [aem, io, app-builder, assets, serverless]
+order: 10
 ---
 
 # Adobe I/O App Builder

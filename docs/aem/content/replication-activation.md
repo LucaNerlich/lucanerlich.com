@@ -1,7 +1,6 @@
 ---
 title: Replication and Activation
-sidebar_position: 5
-tags: [aem, replication, publish]
+order: 5
 ---
 
 # Replication and Activation

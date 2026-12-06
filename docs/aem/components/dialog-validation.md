@@ -1,7 +1,5 @@
 ---
 title: Dialog Validation
-sidebar_position: 3
-tags: [aem, dialogs, validation]
 order: 4
 ---
 

@@ -1,8 +1,7 @@
 ---
 title: "Running Strapi on Multiple Instances"
-sidebar_position: 16
+order: 16
 description: "How to run Strapi 5 behind a load balancer: stateless instances, shared state, upload providers, secrets, cron locking, webhooks, cache invalidation, connection pools, migrations, rolling deploys, and the admin panel."
-tags: [strapi, scaling, deployment, clustering, redis, postgres]
 ---
 
 # Running Strapi on Multiple Instances

@@ -1,17 +1,7 @@
 ---
 title: "End-to-End Testing with Playwright"
-sidebar_label: "E2E Testing (Playwright)"
 description: Playwright setup, writing your first test, page navigation, clicks, form fills, selectors, headless execution, traces and screenshots on failure, and CI integration.
 slug: /testing/beginners-guide/e2e-testing
-tags: [testing, beginners, e2e, playwright, end-to-end]
-keywords:
-  - playwright setup
-  - playwright test
-  - e2e testing playwright
-  - playwright ci
-  - playwright selectors
-  - playwright traces
-sidebar_position: 10
 order: 10
 ---
 

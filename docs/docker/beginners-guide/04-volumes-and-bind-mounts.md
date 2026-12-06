@@ -1,16 +1,7 @@
 ---
 title: "Volumes and Bind Mounts"
-sidebar_label: "Volumes & Bind Mounts"
 description: Understand named volumes and bind mounts, when to use each, and how to persist data across container restarts and rebuilds.
 slug: /docker/beginners-guide/volumes-and-bind-mounts
-tags: [docker, beginners, devops]
-keywords:
-  - docker volumes
-  - bind mounts
-  - docker volume create
-  - data persistence
-  - tmpfs
-sidebar_position: 4
 order: 4
 ---
 

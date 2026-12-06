@@ -1,8 +1,7 @@
 ---
 title: "Configuration and Deployment"
-sidebar_position: 8
+order: 8
 description: "Strapi configuration and deployment: environment config, database setup, server settings, production hardening, Docker, PM2, and cloud deployment."
-tags: [strapi, configuration, deployment, docker, production]
 ---
 
 # Configuration and Deployment

@@ -1,16 +1,7 @@
 ---
 title: "Backgrounds, Borders & Shadows"
-sidebar_label: "Backgrounds & Shadows"
 description: CSS background images, gradients, background shorthand, border-radius for rounded corners, box-shadow, text-shadow, and multiple backgrounds.
 slug: /css/beginners-guide/backgrounds-borders-shadows
-tags: [css, beginners]
-keywords:
-    - css background image
-    - css gradient
-    - css border-radius
-    - css box-shadow
-    - css text-shadow
-sidebar_position: 10
 order: 10
 ---
 

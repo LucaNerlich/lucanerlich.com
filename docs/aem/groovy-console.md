@@ -1,7 +1,5 @@
 ---
 title: Groovy Console
-sidebar_position: 6
-tags: [aem, groovy, tooling, scripts]
 order: 12
 ---
 

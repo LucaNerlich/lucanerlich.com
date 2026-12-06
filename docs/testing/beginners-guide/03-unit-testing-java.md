@@ -1,17 +1,7 @@
 ---
 title: "Unit Testing in Java with JUnit 5"
-sidebar_label: "Unit Testing (Java)"
 description: JUnit 5 setup with Maven and Gradle, @Test, lifecycle annotations, Assertions, @DisplayName, @Nested, and parameterised tests.
 slug: /testing/beginners-guide/unit-testing-java
-tags: [testing, beginners, java, junit, junit5]
-keywords:
-  - junit 5 setup
-  - junit 5 maven
-  - junit 5 gradle
-  - "@Test @BeforeEach"
-  - "@Nested"
-  - parameterized tests java
-sidebar_position: 3
 order: 3
 ---
 

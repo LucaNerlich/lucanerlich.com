@@ -1,7 +1,6 @@
 ---
 title: i18n and Translation
-sidebar_position: 8
-tags: [aem, i18n, translation, language]
+order: 8
 ---
 
 # Internationalisation (i18n) and Translation

@@ -1,7 +1,6 @@
 ---
 title: Sling Models and Services
-sidebar_position: 1
-tags: [aem, sling-models, backend]
+order: 1
 ---
 
 # Sling Models and Services

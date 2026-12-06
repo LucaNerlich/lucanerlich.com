@@ -1,16 +1,7 @@
 ---
 title: "Lifetimes"
-sidebar_label: "Lifetimes"
 description: "Why lifetimes exist, lifetime annotations in function signatures and structs, the three lifetime elision rules, the 'static lifetime, and common lifetime patterns and pitfalls."
 slug: /rust/beginners-guide/lifetimes
-tags: [rust, beginners]
-keywords:
-  - rust lifetimes
-  - rust lifetime annotations
-  - rust lifetime elision
-  - rust static lifetime
-  - rust borrow checker
-sidebar_position: 12
 order: 12
 ---
 

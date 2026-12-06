@@ -1,16 +1,7 @@
 ---
 title: "Introduction to Docker"
-sidebar_label: "Introduction"
 description: Learn what Docker is, how containers differ from virtual machines, and how to install and verify Docker on your system.
 slug: /docker/beginners-guide/introduction
-tags: [docker, beginners, devops]
-keywords:
-  - docker introduction
-  - containers vs vms
-  - docker install
-  - docker desktop
-  - docker engine
-sidebar_position: 1
 order: 1
 ---
 

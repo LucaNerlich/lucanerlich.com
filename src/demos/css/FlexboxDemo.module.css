@@ -3,9 +3,9 @@
     display: flex;
     min-height: 180px;
     padding: 0.75rem;
-    border: 1px dashed var(--ifm-color-emphasis-400);
+    border: 1px dashed var(--border-strong);
     border-radius: 8px;
-    background: var(--ifm-background-color);
+    background: var(--bg);
     /* The shell clips its rounded corners, so the row scrolls here instead. */
     overflow-x: auto;
 }

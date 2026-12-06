@@ -1,16 +1,7 @@
 ---
 title: "Control Flow"
-sidebar_label: "Control Flow"
 description: Learn how to make decisions and repeat actions in JavaScript with if/else, switch, ternary operators, and loops.
 slug: /javascript/beginners-guide/control-flow
-tags: [javascript, beginners, control-flow, loops]
-keywords:
-  - javascript if else
-  - javascript loops
-  - switch statement
-  - for loop
-  - while loop
-sidebar_position: 3
 order: 3
 ---
 

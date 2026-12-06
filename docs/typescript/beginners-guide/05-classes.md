@@ -1,17 +1,7 @@
 ---
 title: "Classes"
-sidebar_label: "Classes"
 description: TypeScript class syntax, access modifiers, readonly, constructors, inheritance, abstract classes, and implementing interfaces.
 slug: /typescript/beginners-guide/classes
-tags: [typescript, beginners]
-keywords:
-  - typescript classes
-  - access modifiers
-  - public private protected
-  - abstract class
-  - typescript inheritance
-  - implements interface
-sidebar_position: 5
 order: 5
 ---
 

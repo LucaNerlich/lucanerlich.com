@@ -1,16 +1,7 @@
 ---
 title: "Assets & DAM"
-sidebar_label: "Assets & DAM"
 description: The Digital Asset Management repository - uploading and organizing assets, metadata schemas and tagging, renditions and processing profiles, Smart Tags, Dynamic Media, and programmatic asset access.
 slug: /aem/beginners-guide/assets-and-dam
-tags: [aem, beginners]
-keywords:
-    - aem dam
-    - aem assets
-    - aem renditions
-    - aem metadata schema
-    - aem dynamic media
-sidebar_position: 12
 order: 12
 ---
 

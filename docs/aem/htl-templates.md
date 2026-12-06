@@ -1,7 +1,5 @@
 ---
 title: HTL Templates (Sightly)
-sidebar_position: 4
-tags: [aem, htl, templates, sightly]
 order: 8
 ---
 

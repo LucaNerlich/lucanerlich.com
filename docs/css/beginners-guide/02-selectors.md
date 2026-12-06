@@ -1,16 +1,7 @@
 ---
 title: "Selectors"
-sidebar_label: "Selectors"
 description: How CSS targets HTML elements - element, class, ID, universal, grouping, descendant, child, sibling, and attribute selectors.
 slug: /css/beginners-guide/selectors
-tags: [css, beginners]
-keywords:
-    - css selectors
-    - css class selector
-    - css id selector
-    - css descendant selector
-    - css attribute selector
-sidebar_position: 2
 order: 2
 ---
 

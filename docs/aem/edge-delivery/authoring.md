@@ -1,7 +1,6 @@
 ---
 title: Authoring models
 description: Document-based authoring (Word/Docs) vs Universal Editor authoring on AEM. How they compare and how to choose.
-tags: [aem, edge-delivery, authoring, universal-editor, sharepoint, google-drive]
 order: 3
 ---
 

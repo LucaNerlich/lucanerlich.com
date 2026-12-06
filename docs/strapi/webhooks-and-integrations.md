@@ -1,8 +1,7 @@
 ---
 title: "Webhooks and External Integrations"
-sidebar_position: 14
+order: 14
 description: "Strapi webhooks and integrations: built-in webhooks, custom event listeners, Algolia search sync, Slack notifications, Stripe, and external API consumption."
-tags: [strapi, webhooks, integrations, algolia, search, notifications]
 ---
 
 # Webhooks and External Integrations

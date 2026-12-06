@@ -1,17 +1,7 @@
 ---
 title: "Basic Types"
-sidebar_label: "Basic Types"
 description: TypeScript's primitive types, type inference, type annotations, arrays, tuples, and the any, unknown, never, and void types.
 slug: /typescript/beginners-guide/basic-types
-tags: [typescript, beginners]
-keywords:
-  - typescript types
-  - string number boolean
-  - type inference
-  - typescript array
-  - typescript tuple
-  - any unknown never
-sidebar_position: 2
 order: 2
 ---
 

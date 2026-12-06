@@ -1,18 +1,7 @@
 ---
 title: "Hooks and Automation"
-sidebar_label: "Hooks & Automation"
 description: What git hooks are, pre-commit, commit-msg, and pre-push hooks, with practical examples and tools like husky and lefthook.
 slug: /git/beginners-guide/hooks-and-automation
-tags: [git, beginners, version-control]
-keywords:
-  - git hooks
-  - pre-commit hook
-  - commit-msg hook
-  - pre-push hook
-  - husky
-  - lefthook
-  - lint-staged
-sidebar_position: 11
 order: 11
 ---
 

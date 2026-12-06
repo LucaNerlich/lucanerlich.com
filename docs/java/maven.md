@@ -1,9 +1,7 @@
 ---
 title: "Maven: Project Structure, Dependencies, and Profiles"
-sidebar_label: "Maven"
-sidebar_position: 13
+order: 13
 description: "Maven guide: POM structure, dependency management, BOM imports, multi-module projects, profiles, useful plugins, and comparison with Gradle."
-tags: [java, maven, build-tools]
 ---
 
 # Maven: Project Structure, Dependencies, and Profiles

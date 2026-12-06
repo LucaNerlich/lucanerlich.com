@@ -1,7 +1,6 @@
 ---
 title: Builder
-sidebar_position: 4
-tags: [design-patterns, creational]
+order: 4
 ---
 
 # Builder

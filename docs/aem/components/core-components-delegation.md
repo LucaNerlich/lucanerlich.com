@@ -1,8 +1,6 @@
 ---
 title: Extending Core Components with Delegation
 description: How to customise AEM Core Components without copying them - proxy components, the Sling Model delegation pattern with @Via(type = ResourceSuperType.class), adding new fields, keeping the JSON exporter working, and common pitfalls.
-tags: [aem, core-components, sling-models, delegation, proxy-components]
-keywords: [core components delegation, ResourceSuperType, proxy component, sling model delegation, extend core component]
 order: 3
 ---
 

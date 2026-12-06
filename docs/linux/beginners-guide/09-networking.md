@@ -1,16 +1,7 @@
 ---
 title: "Networking"
-sidebar_label: "Networking"
 description: Diagnose and work with Linux networking using ip, curl, wget, ss, dig, SSH config, scp, and rsync.
 slug: /linux/beginners-guide/networking
-tags: [linux, bash, shell, beginners]
-keywords:
-  - linux networking
-  - curl wget
-  - ssh config scp rsync
-  - dig nslookup dns
-  - ip addr ss netstat
-sidebar_position: 9
 order: 9
 ---
 

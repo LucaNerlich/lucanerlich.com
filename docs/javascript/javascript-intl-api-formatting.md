@@ -1,20 +1,8 @@
 ---
 title: "JavaScript Intl API: Currency, Date, and Number Formatting (TypeScript)"
-sidebar_label: "Intl API Formatting"
+order: 1
 description: Format currency, dates, numbers, and lists with the JavaScript Intl API. TypeScript examples for the options that change rounding, time zones, plurals, and spacing.
 slug: /javascript/intl-api-formatting
-tags: [javascript, typescript, intl, i18n, localization]
-keywords:
-  - JavaScript Intl API
-  - currency formatting
-  - date formatting
-  - number formatting
-  - Intl.NumberFormat
-  - Intl.DateTimeFormat
-  - Intl.ListFormat
-  - relative time formatting
-  - TypeScript Intl
-sidebar_position: 1
 ---
 
 

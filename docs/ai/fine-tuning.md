@@ -1,14 +1,6 @@
 ---
 title: Fine-Tuning & Model Adaptation
 description: How to choose between prompting, RAG, supervised fine-tuning, preference tuning, LoRA, QLoRA, distillation, and continued pretraining without using the wrong tool for knowledge injection.
-tags: [ai, fine-tuning, model-adaptation, llmops]
-keywords:
-    - fine tuning
-    - model adaptation
-    - lora
-    - qlora
-    - supervised fine tuning
-    - preference tuning
 order: 21
 ---
 

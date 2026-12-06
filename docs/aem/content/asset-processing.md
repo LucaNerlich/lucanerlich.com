@@ -1,9 +1,7 @@
 ---
 title: Asset Processing on AEMaaCS
+order: 9.5
 description: How asset ingestion and processing work on AEM as a Cloud Service - direct binary upload, asset microservices, processing profiles, post-processing workflows, and custom Asset Compute workers - compared with the DAM Update Asset workflow on AEM 6.5.
-sidebar_position: 9.5
-tags: [aem, assets, dam, asset-microservices, asset-compute, processing-profiles, aemaacs]
-keywords: [asset microservices, processing profile, post-processing workflow, direct binary upload, asset compute, dam update asset]
 ---
 
 # Asset Processing on AEM as a Cloud Service

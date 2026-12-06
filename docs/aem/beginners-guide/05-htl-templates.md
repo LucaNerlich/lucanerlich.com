@@ -1,16 +1,7 @@
 ---
 title: "HTL Templates"
-sidebar_label: "HTL Templates"
 description: The HTML Template Language in depth - expressions, block statements, global objects, the Use API, and best practices.
 slug: /aem/beginners-guide/htl-templates
-tags: [aem, beginners]
-keywords:
-  - aem htl
-  - aem sightly
-  - aem data-sly
-  - aem html template language
-  - aem use api
-sidebar_position: 5
 order: 5
 ---
 

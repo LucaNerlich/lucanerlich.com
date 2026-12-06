@@ -1,16 +1,7 @@
 ---
 title: "The DOM"
-sidebar_label: "The DOM"
 description: Learn how JavaScript interacts with web pages through the DOM - selecting elements, modifying content, creating and removing elements, and traversing the tree.
 slug: /javascript/beginners-guide/the-dom
-tags: [javascript, beginners, dom]
-keywords:
-  - javascript dom
-  - querySelector
-  - DOM manipulation
-  - createElement
-  - DOM traversal
-sidebar_position: 8
 order: 8
 ---
 

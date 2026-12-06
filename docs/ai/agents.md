@@ -1,14 +1,6 @@
 ---
 title: AI Agents
 description: What makes an LLM system an agent, how tool use works, the canonical multi-agent patterns, and the MCP and A2A protocols that connect agents to tools and to each other.
-tags: [ai, agents, agentic-ai, tool-use, mcp]
-keywords:
-    - ai agents
-    - agentic ai
-    - tool use
-    - function calling
-    - model context protocol
-    - multi-agent systems
 order: 4
 ---
 

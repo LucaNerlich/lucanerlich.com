@@ -1,16 +1,7 @@
 ---
 title: "Control Flow"
-sidebar_label: "Control Flow"
 description: Learn Java control flow - if/else, switch expressions, for/while/do-while loops, enhanced for-each, break, continue, and common patterns.
 slug: /java/beginners-guide/control-flow
-tags: [java, beginners, control-flow, loops]
-keywords:
-  - java if else
-  - java switch
-  - java for loop
-  - java while loop
-  - enhanced for
-sidebar_position: 3
 order: 3
 ---
 

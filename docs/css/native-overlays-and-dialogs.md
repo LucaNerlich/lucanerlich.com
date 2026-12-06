@@ -1,15 +1,7 @@
 ---
 title: "Native Overlays & Dialogs"
-sidebar_label: "Overlays & Dialogs"
 description: Build modals and light-dismiss overlays with the HTML dialog element, invoker commands, and CSS - without a JavaScript modal library.
 slug: /css/native-overlays-and-dialogs
-tags: [css, html, dialog, overlay]
-keywords:
-    - html dialog
-    - dialog showModal
-    - popover vs dialog
-    - commandfor invoker
-    - light dismiss dialog
 order: 8
 ---
 

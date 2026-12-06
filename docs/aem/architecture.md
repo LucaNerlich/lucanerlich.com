@@ -1,7 +1,5 @@
 ---
 title: Architecture
-sidebar_position: 1
-tags: [aem, architecture, sling, jcr]
 order: 2
 ---
 

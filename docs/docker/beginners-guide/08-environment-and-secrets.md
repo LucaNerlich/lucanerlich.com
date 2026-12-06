@@ -1,17 +1,7 @@
 ---
 title: "Environment Variables and Secrets"
-sidebar_label: "Env & Secrets"
 description: Learn how to manage configuration and secrets in Docker using ENV, ARG, .env files, runtime injection, and Docker secrets - without baking sensitive data into images.
 slug: /docker/beginners-guide/environment-and-secrets
-tags: [docker, beginners, devops]
-keywords:
-  - docker ENV
-  - docker ARG
-  - docker secrets
-  - env file docker
-  - runtime injection
-  - docker compose secrets
-sidebar_position: 8
 order: 8
 ---
 

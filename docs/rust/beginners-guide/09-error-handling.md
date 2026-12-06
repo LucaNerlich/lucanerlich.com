@@ -1,17 +1,7 @@
 ---
 title: "Error Handling"
-sidebar_label: "Error Handling"
 description: "panic! vs recoverable errors, Result in depth, the ? operator, unwrap and expect, custom error types, the From trait for error conversion, the thiserror crate, and when to panic vs return a Result."
 slug: /rust/beginners-guide/error-handling
-tags: [rust, beginners]
-keywords:
-  - rust error handling
-  - rust Result
-  - rust question mark operator
-  - rust panic
-  - rust thiserror
-  - rust custom errors
-sidebar_position: 9
 order: 9
 ---
 

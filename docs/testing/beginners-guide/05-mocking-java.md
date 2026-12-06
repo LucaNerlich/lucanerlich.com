@@ -1,17 +1,7 @@
 ---
 title: "Mocking in Java with Mockito"
-sidebar_label: "Mocking (Java)"
 description: Mockito setup, @Mock and @InjectMocks, when().thenReturn(), verify(), ArgumentCaptor, mocking exceptions, and spy objects.
 slug: /testing/beginners-guide/mocking-java
-tags: [testing, beginners, java, mockito, mocking]
-keywords:
-  - mockito setup
-  - "@Mock @InjectMocks"
-  - when thenReturn
-  - verify mockito
-  - ArgumentCaptor
-  - mockito spy
-sidebar_position: 5
 order: 5
 ---
 

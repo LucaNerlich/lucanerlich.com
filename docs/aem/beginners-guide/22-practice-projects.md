@@ -1,16 +1,7 @@
 ---
 title: "Practice Projects"
-sidebar_label: "Practice Projects"
 description: Six hands-on projects - from a simple component to a production Dispatcher config - to reinforce everything covered in the guide.
 slug: /aem/beginners-guide/practice-projects
-tags: [aem, beginners]
-keywords:
-    - aem practice projects
-    - aem learning exercises
-    - aem hands-on
-    - aem tutorial projects
-    - aem beginner projects
-sidebar_position: 22
 order: 22
 ---
 

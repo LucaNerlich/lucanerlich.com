@@ -1,16 +1,7 @@
 ---
 title: "Building Pages"
-sidebar_label: "Building Pages"
 description: Using Core Components, the responsive grid, navigation, header and footer, building a homepage and article page, and page properties.
 slug: /aem/beginners-guide/building-pages
-tags: [aem, beginners]
-keywords:
-  - aem core components
-  - aem responsive grid
-  - aem navigation
-  - aem page building
-  - aem layout container
-sidebar_position: 11
 order: 11
 ---
 

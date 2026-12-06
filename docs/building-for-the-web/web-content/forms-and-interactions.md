@@ -1,18 +1,7 @@
 ---
 title: "Forms and Interactions"
-sidebar_label: "Forms & interactions"
 description: Link text, navigation labels, form field labels, error messages, and mobile-first DOM order so users can act on the content you've structured.
 slug: /web-content/forms-and-interactions
-tags: [ux, forms, accessibility, content-design]
-keywords:
-  - link text
-  - navigation
-  - form labels
-  - inline errors
-  - aria-describedby
-  - mobile-first
-  - autocomplete
-sidebar_position: 4
 order: 4
 ---
 

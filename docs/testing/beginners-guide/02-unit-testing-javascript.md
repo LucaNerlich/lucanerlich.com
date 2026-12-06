@@ -1,17 +1,7 @@
 ---
 title: "Unit Testing in JavaScript & TypeScript"
-sidebar_label: "Unit Testing (JS/TS)"
 description: Setting up Jest and Vitest, writing describe/it/test blocks, using expect matchers, lifecycle hooks, and running your test suite.
 slug: /testing/beginners-guide/unit-testing-javascript
-tags: [testing, beginners, jest, vitest, javascript, typescript]
-keywords:
-  - jest setup
-  - vitest setup
-  - unit testing javascript
-  - describe it test
-  - expect matchers
-  - beforeEach afterEach
-sidebar_position: 2
 order: 2
 ---
 

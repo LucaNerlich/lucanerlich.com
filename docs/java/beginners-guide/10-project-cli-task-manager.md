@@ -1,16 +1,7 @@
 ---
 title: "Project: CLI Task Manager"
-sidebar_label: "Project: CLI Task Manager"
 description: Build a complete command-line task manager in Java - CRUD operations, file-based persistence, input validation, and packaging as a runnable JAR.
 slug: /java/beginners-guide/project-cli-task-manager
-tags: [java, beginners, project, cli]
-keywords:
-  - java cli project
-  - task manager java
-  - java jar
-  - command line application
-  - java project
-sidebar_position: 10
 order: 10
 ---
 

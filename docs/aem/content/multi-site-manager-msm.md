@@ -1,8 +1,6 @@
 ---
 title: Multi-Site Manager (MSM)
-keywords: [ 'Multi-Site-Manager', 'MSM' ]
-sidebar_position: 6
-tags: [aem, msm, sites]
+order: 6
 ---
 
 # Multi-Site Manager (MSM)

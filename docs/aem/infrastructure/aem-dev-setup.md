@@ -1,7 +1,6 @@
 ---
 title: Local Development Setup
-sidebar_position: 1
-tags: [aem, setup, local-development]
+order: 1
 ---
 
 # Local Development Setup

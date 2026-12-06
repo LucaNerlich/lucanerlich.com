@@ -1,17 +1,7 @@
 ---
 title: "Test Coverage"
-sidebar_label: "Test Coverage"
 description: Coverage metrics (line, branch, function), configuring Istanbul and JaCoCo, setting thresholds, what good coverage means, and collecting coverage in CI.
 slug: /testing/beginners-guide/test-coverage
-tags: [testing, beginners, coverage, istanbul, jacoco, ci]
-keywords:
-  - test coverage
-  - code coverage
-  - istanbul coverage
-  - jacoco
-  - coverage thresholds
-  - line coverage branch coverage
-sidebar_position: 11
 order: 11
 ---
 

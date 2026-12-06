@@ -1,16 +1,7 @@
 ---
 title: "Servlets & Request Handling"
-sidebar_label: "Servlets & Requests"
 description: Writing Sling servlets - resource-type vs path binding, selectors and extensions, safe vs all methods, reading request input safely, and returning JSON to the client.
 slug: /aem/beginners-guide/servlets-and-requests
-tags: [aem, beginners]
-keywords:
-    - aem servlet
-    - sling servlet
-    - SlingSafeMethodsServlet
-    - aem json endpoint
-    - sling selectors
-sidebar_position: 8
 order: 8
 ---
 

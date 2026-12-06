@@ -1,7 +1,5 @@
 ---
 title: Overlays
-sidebar_position: 3
-tags: [aem, ui, overlays]
 order: 3
 ---
 

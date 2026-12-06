@@ -5,7 +5,7 @@
     gap: var(--mp-gap);
     min-height: calc(100dvh - var(--topbar-height, 3.5rem) - 3rem);
     margin: -0.5rem -0.25rem 0;
-    color: var(--text, var(--ifm-font-color-base));
+    color: var(--text);
 }
 
 .loading {
@@ -84,9 +84,9 @@
 .workspace {
     gap: 0.65rem;
     padding: 0.75rem;
-    border: 1px solid var(--border, var(--ifm-color-emphasis-200));
+    border: 1px solid var(--border);
     border-radius: 10px;
-    background: var(--bg-elevated, var(--ifm-background-surface-color));
+    background: var(--bg-elevated);
 }
 
 .workspaceTabs,
@@ -104,7 +104,7 @@
 .chip,
 .chipActive {
     appearance: none;
-    border: 1px solid var(--border, var(--ifm-color-emphasis-200));
+    border: 1px solid var(--border);
     border-radius: 999px;
     background: transparent;
     color: inherit;
@@ -117,12 +117,12 @@
 }
 
 .chip:hover {
-    border-color: var(--text-faint, var(--ifm-color-emphasis-400));
+    border-color: var(--text-faint, var(--border-strong));
 }
 
 .chipActive {
-    border-color: var(--accent, var(--ifm-color-primary));
-    background: color-mix(in srgb, var(--accent, var(--ifm-color-primary)) 14%, transparent);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 .chip:focus-visible,
@@ -131,7 +131,7 @@
 .secondaryButton:focus-visible,
 .ghostButton:focus-visible,
 .textLink:focus-visible {
-    outline: 2px solid var(--accent, var(--ifm-color-primary));
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
 
@@ -147,9 +147,9 @@
     flex: 1 1 auto;
     resize: vertical;
     padding: 0.85rem 1rem;
-    border: 1px solid var(--border, var(--ifm-color-emphasis-200));
+    border: 1px solid var(--border);
     border-radius: 8px;
-    background: var(--bg-subtle, var(--ifm-background-color));
+    background: var(--bg-subtle, var(--bg));
     color: inherit;
     font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
     font-size: 0.88rem;
@@ -172,7 +172,7 @@
 }
 
 .sideHint a {
-    color: var(--accent, var(--ifm-color-primary));
+    color: var(--accent);
 }
 
 .field {
@@ -190,9 +190,9 @@
     width: 100%;
     min-height: 36px;
     padding: 0.4rem 0.55rem;
-    border: 1px solid var(--border, var(--ifm-color-emphasis-200));
+    border: 1px solid var(--border);
     border-radius: 6px;
-    background: var(--bg-subtle, var(--ifm-background-color));
+    background: var(--bg-subtle, var(--bg));
     color: inherit;
     font: inherit;
 }
@@ -237,15 +237,15 @@
     flex-direction: column;
     gap: 0.2rem;
     padding: 0.7rem 0.8rem;
-    border: 1px solid var(--border, var(--ifm-color-emphasis-200));
+    border: 1px solid var(--border);
     border-radius: 8px;
-    background: var(--bg-subtle, var(--ifm-background-color));
+    background: var(--bg-subtle, var(--bg));
     color: inherit;
     cursor: pointer;
 }
 
 .snippetCard:hover {
-    border-color: var(--accent, var(--ifm-color-primary));
+    border-color: var(--accent);
 }
 
 .snippetTitle {
@@ -264,7 +264,7 @@
     letter-spacing: 0.04em;
     padding: 0.1rem 0.4rem;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--accent, var(--ifm-color-primary)) 16%, transparent);
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
 .snippetDescription {
@@ -279,9 +279,9 @@
     height: 100%;
     min-height: 22rem;
     padding: 0.75rem;
-    border: 1px solid var(--border, var(--ifm-color-emphasis-200));
+    border: 1px solid var(--border);
     border-radius: 10px;
-    background: var(--bg-elevated, var(--ifm-background-surface-color));
+    background: var(--bg-elevated);
 }
 
 .previewToolbar {
@@ -332,8 +332,8 @@
 }
 
 .primaryButton {
-    border: 1px solid var(--accent, var(--ifm-color-primary));
-    background: var(--accent, var(--ifm-color-primary));
+    border: 1px solid var(--accent);
+    background: var(--accent);
     color: var(--bg, #fff);
 }
 
@@ -343,7 +343,7 @@
 }
 
 .secondaryButton {
-    border: 1px solid var(--border, var(--ifm-color-emphasis-200));
+    border: 1px solid var(--border);
     background: transparent;
     color: inherit;
 }
@@ -357,7 +357,7 @@
 }
 
 .textLink {
-    color: var(--accent, var(--ifm-color-primary));
+    color: var(--accent);
     font-weight: 600;
     font-size: 0.9rem;
     text-decoration: none;

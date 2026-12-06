@@ -1,8 +1,7 @@
 ---
 title: "GraphQL Customization"
-sidebar_position: 13
+order: 13
 description: "Strapi GraphQL: custom resolvers, extending the auto-generated schema, middleware, auth in queries, disabling introspection, and solving N+1 problems."
-tags: [strapi, graphql, api, resolvers, schema]
 ---
 
 # GraphQL Customization

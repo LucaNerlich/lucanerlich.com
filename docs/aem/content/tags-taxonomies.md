@@ -1,7 +1,6 @@
 ---
 title: Tags and Taxonomies
-sidebar_position: 7
-tags: [aem, tags, taxonomy, content]
+order: 7
 ---
 
 # Tags and Taxonomies

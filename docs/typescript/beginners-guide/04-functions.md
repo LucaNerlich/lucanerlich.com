@@ -1,17 +1,7 @@
 ---
 title: "Functions"
-sidebar_label: "Functions"
 description: Typed parameters, return types, optional and default parameters, rest params, function overloads, void vs never, and arrow functions in TypeScript.
 slug: /typescript/beginners-guide/functions
-tags: [typescript, beginners]
-keywords:
-  - typescript functions
-  - function types
-  - optional parameters
-  - function overloads
-  - rest parameters
-  - arrow functions typescript
-sidebar_position: 4
 order: 4
 ---
 

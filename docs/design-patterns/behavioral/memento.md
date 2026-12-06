@@ -1,7 +1,6 @@
 ---
 title: Memento
-sidebar_position: 6
-tags: [design-patterns, behavioral]
+order: 6
 ---
 
 # Memento

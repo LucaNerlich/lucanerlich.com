@@ -1,17 +1,7 @@
 ---
 title: "Merging"
-sidebar_label: "Merging"
 description: Fast-forward vs three-way merges, resolving conflicts step by step, git mergetool, and aborting a merge.
 slug: /git/beginners-guide/merging
-tags: [git, beginners, version-control]
-keywords:
-  - git merge
-  - merge conflict
-  - fast-forward merge
-  - three-way merge
-  - conflict resolution
-  - git mergetool
-sidebar_position: 4
 order: 4
 ---
 

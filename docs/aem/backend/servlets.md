@@ -1,7 +1,6 @@
 ---
 title: Servlets
-sidebar_position: 2
-tags: [aem, servlets, backend]
+order: 2
 ---
 
 # Servlets

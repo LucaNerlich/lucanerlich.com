@@ -1,18 +1,8 @@
 ---
 title: "User Input Sanitization in JavaScript: Practical and Safe Patterns"
-sidebar_label: "Input Sanitization"
+order: 6
 description: Validate, sanitize, and encode untrusted input in JavaScript. Defensive patterns for HTML, URLs, SQL, commands, and file paths, plus CSP and Trusted Types.
 slug: /javascript/user-input-sanitization
-tags: [javascript, typescript, security, validation]
-keywords:
-  - user input sanitization
-  - JavaScript input validation
-  - output encoding
-  - XSS prevention
-  - HTML escaping
-  - parameterized queries
-  - safe user input
-sidebar_position: 6
 ---
 
 # User Input Sanitization in JavaScript: Practical and Safe Patterns
@@ -651,7 +641,7 @@ A Content Security Policy tells the browser which sources may load scripts, styl
 value is blocking script execution when an unsafe sink slips through review. It does not replace validation,
 sanitization, or output encoding.
 
-This site is a static Docusaurus build. A prebuilt HTML file cannot carry a fresh nonce on every response. Keep
+This site is a static prerendered build. A prebuilt HTML file cannot carry a fresh nonce on every response. Keep
 scripts in files and allow those files with `script-src 'self'`, which is the starter policy in the
 [Nginx deploy chapter](./beginners-guide/12-deploy-vps-nginx.md). That chapter also shows why `style-src` sometimes
 allows inline styles while `script-src` must not.

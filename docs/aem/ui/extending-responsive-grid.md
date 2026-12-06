@@ -1,7 +1,5 @@
 ---
 title: Extending the Responsive Grid
-sidebar_position: 8
-tags: [aem, responsive-grid, components]
 order: 9
 ---
 

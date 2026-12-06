@@ -1,17 +1,7 @@
 ---
 title: "React Component Testing"
-sidebar_label: "React Component Testing"
 description: React Testing Library setup, render/screen/fireEvent/userEvent, querying by role and text, testing forms, and testing components that fetch async data.
 slug: /testing/beginners-guide/react-component-testing
-tags: [testing, beginners, react, testing-library, jest, vitest]
-keywords:
-  - react testing library
-  - render screen fireEvent
-  - userEvent testing
-  - testing react components
-  - testing forms react
-  - testing async react
-sidebar_position: 8
 order: 8
 ---
 

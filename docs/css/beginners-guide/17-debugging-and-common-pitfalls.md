@@ -1,16 +1,7 @@
 ---
 title: "Debugging & Common Pitfalls"
-sidebar_label: "Debugging"
 description: Using browser DevTools to debug CSS, understanding margin collapse, overflow issues, centring gotchas, z-index problems, and cross-browser testing.
 slug: /css/beginners-guide/debugging-and-common-pitfalls
-tags: [css, beginners]
-keywords:
-    - css debugging
-    - css devtools
-    - css margin collapse
-    - css z-index problems
-    - css common mistakes
-sidebar_position: 17
 order: 17
 ---
 

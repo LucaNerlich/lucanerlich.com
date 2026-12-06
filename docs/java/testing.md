@@ -1,9 +1,7 @@
 ---
 title: "Testing: JUnit 5, Mockito, and AssertJ"
-sidebar_label: "Testing"
-sidebar_position: 11
+order: 11
 description: "Java testing guide: JUnit 5, Mockito mocking, AssertJ fluent assertions, parameterised tests, test patterns, and what to mock vs what not to mock."
-tags: [java, testing, junit, mockito, assertj]
 ---
 
 # Testing: JUnit 5, Mockito, and AssertJ

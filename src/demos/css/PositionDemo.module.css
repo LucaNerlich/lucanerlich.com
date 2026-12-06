@@ -1,9 +1,9 @@
 .frame {
     height: 240px;
     overflow: auto;
-    border: 1px dashed var(--ifm-color-emphasis-400);
+    border: 1px dashed var(--border-strong);
     border-radius: 8px;
-    background: var(--ifm-background-color);
+    background: var(--bg);
 }
 
 .parent {
@@ -22,23 +22,23 @@
 }
 
 .sibling {
-    background: var(--ifm-color-emphasis-200);
+    background: var(--border);
 }
 
 .siblingOverlap {
     position: relative;
     z-index: 2;
-    background: color-mix(in srgb, var(--custom-accent-green) 25%, var(--ifm-background-surface-color));
+    background: color-mix(in srgb, var(--custom-accent-green) 25%, var(--bg-elevated));
 }
 
 .target {
-    background: color-mix(in srgb, var(--custom-accent-red) 30%, var(--ifm-background-surface-color));
+    background: color-mix(in srgb, var(--custom-accent-red) 30%, var(--bg-elevated));
     border: 2px solid var(--custom-accent-red);
     width: fit-content;
 }
 
 .filler {
-    background: var(--ifm-color-emphasis-100);
+    background: var(--bg-muted);
     color: var(--custom-muted);
     min-height: 72px;
 }

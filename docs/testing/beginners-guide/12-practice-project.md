@@ -1,16 +1,7 @@
 ---
 title: "Practice Project: TypeScript Utility Library"
-sidebar_label: "Practice Project"
 description: End-to-end exercise - build and test a small TypeScript utility library with Vitest (unit and integration tests), full coverage report, and GitHub Actions CI.
 slug: /testing/beginners-guide/practice-project
-tags: [testing, beginners, typescript, vitest, github-actions, ci, coverage]
-keywords:
-  - typescript testing project
-  - vitest project example
-  - github actions testing
-  - full coverage project
-  - testing practice exercise
-sidebar_position: 12
 order: 12
 ---
 

@@ -1,16 +1,7 @@
 ---
 title: "Relations"
-sidebar_label: "Relations"
 description: Defining one-to-one, one-to-many, and many-to-many relations between content types to build a blog data model.
 slug: /strapi/beginners-guide/relations
-tags: [strapi, beginners]
-keywords:
-  - strapi relations
-  - strapi one-to-many
-  - strapi many-to-many
-  - strapi populate
-  - strapi content relations
-sidebar_position: 3
 order: 3
 ---
 

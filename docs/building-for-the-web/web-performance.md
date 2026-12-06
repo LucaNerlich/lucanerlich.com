@@ -1,16 +1,7 @@
 ---
 title: "Web Performance"
-sidebar_label: "Web Performance"
 description: Core Web Vitals, Lighthouse, image and font optimization, caching strategies, code splitting, performance budgets, and common anti-patterns.
 slug: /web-performance
-tags: [performance, web, frontend]
-keywords:
-  - core web vitals
-  - lighthouse
-  - web performance
-  - caching strategy
-  - image optimization
-sidebar_position: 4
 order: 4
 ---
 

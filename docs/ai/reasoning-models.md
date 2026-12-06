@@ -1,13 +1,6 @@
 ---
 title: Reasoning Models & Test-Time Compute
 description: How reasoning models spend extra inference-time tokens, how provider controls differ, and when the extra cost and latency are worth it.
-tags: [ai, reasoning-models, llm]
-keywords:
-    - reasoning models
-    - test time compute
-    - thinking tokens
-    - reasoning effort
-    - chain of thought
 order: 3
 ---
 

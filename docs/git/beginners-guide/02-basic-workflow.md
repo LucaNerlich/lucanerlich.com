@@ -1,18 +1,7 @@
 ---
 title: "Basic Workflow"
-sidebar_label: "Basic Workflow"
 description: git add, git commit, git status, git log, git diff, and writing good commit messages with Conventional Commits.
 slug: /git/beginners-guide/basic-workflow
-tags: [git, beginners, version-control]
-keywords:
-  - git add
-  - git commit
-  - git status
-  - git log
-  - git diff
-  - conventional commits
-  - commit messages
-sidebar_position: 2
 order: 2
 ---
 

@@ -1,12 +1,6 @@
 ---
 title: Which Pattern When?
 description: A decision guide for the AI section - pick the right combination of LLM, RAG, agents, skills, structured outputs, and human review for common goals without rereading every page.
-tags: [ai, architecture, decision-guide]
-keywords:
-    - ai architecture decision
-    - rag vs agent vs fine-tuning
-    - when to use ai
-    - llm pattern selection
 order: 29
 ---
 

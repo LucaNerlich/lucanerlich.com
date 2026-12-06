@@ -1,17 +1,7 @@
 ---
 title: "Configuration & Deployment"
-sidebar_label: "Configuration & Deployment"
 description: Short walkthrough for deploying the beginners-guide blog CMS; full recipes live in the Configuration and Deployment reference.
 slug: /strapi/beginners-guide/configuration-and-deployment
-tags: [strapi, beginners]
-keywords:
-  - strapi deployment
-  - strapi production
-  - strapi nginx
-  - strapi postgresql
-  - strapi vps
-  - strapi pm2
-sidebar_position: 12
 order: 12
 ---
 

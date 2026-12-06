@@ -1,15 +1,6 @@
 ---
 title: "Markdown"
-sidebar_label: "Markdown"
 description: "What Markdown is, how CommonMark, GFM, and MDX differ in practice, and a syntax cheat sheet for writing docs on this site."
-tags: [markdown, documentation, writing]
-keywords:
-    - markdown
-    - commonmark
-    - gfm
-    - mdx
-    - markdown syntax
-    - docs-renderer
 order: 6
 ---
 
@@ -98,8 +89,8 @@ order: 6
 ```
 
 Fields the renderer uses: `title`, `description`, `slug`, `order`, `draft`, `hidden`. Folder metadata lives in
-`config.yaml` (`title` / `description` / `order` / `expanded` / `hidden` / `draft` / `color`). Legacy
-`sidebar_position`, `sidebar_label`, `tags`, and `keywords` may still appear in files but are ignored.
+`config.yaml` (`title` / `description` / `order` / `expanded` / `hidden` / `draft` / `color`). Do not use
+legacy Docusaurus fields (`sidebar_position`, `sidebar_label`, `tags`, `keywords`) -- they are not read.
 
 ## Headings
 

@@ -1,8 +1,7 @@
 ---
 title: "Scheduled Publishing"
-sidebar_position: 3
+order: 3
 description: "Strapi scheduled publishing: cron-based publish scheduling, the draft/published duality problem, scheduled unpublishing, admin panel integration, and editorial workflows."
-tags: [strapi, scheduling, publishing, cron, workflows]
 ---
 
 # Scheduled Publishing

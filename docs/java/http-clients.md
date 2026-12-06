@@ -1,9 +1,7 @@
 ---
 title: "HTTP Clients: java.net.http, OkHttp, and Apache HttpClient"
-sidebar_label: "HTTP Clients"
-sidebar_position: 9
+order: 9
 description: "Java HTTP client guide: java.net.http HttpClient (sync and async), timeouts, retries, JSON handling, and comparison with OkHttp and Apache HttpClient."
-tags: [java, http, networking]
 ---
 
 # HTTP Clients

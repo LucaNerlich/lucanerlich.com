@@ -1,17 +1,7 @@
 ---
 title: "Rebasing"
-sidebar_label: "Rebasing"
 description: git rebase vs merge, interactive rebase for squashing and editing commits, and the golden rule of rebasing.
 slug: /git/beginners-guide/rebasing
-tags: [git, beginners, version-control]
-keywords:
-  - git rebase
-  - interactive rebase
-  - squash commits
-  - git rebase -i
-  - rebase vs merge
-  - golden rule of rebasing
-sidebar_position: 5
 order: 5
 ---
 

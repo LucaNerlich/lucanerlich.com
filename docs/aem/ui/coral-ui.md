@@ -1,7 +1,5 @@
 ---
 title: Coral UI
-sidebar_position: 2
-tags: [aem, ui, coral]
 order: 2
 ---
 

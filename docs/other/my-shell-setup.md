@@ -1,8 +1,6 @@
 ---
 title: My Shell Setup
 description: My zsh + oh-my-zsh + starship terminal setup, Ghostty config, daily CLI tools (fzf, zoxide, lazygit, lazydocker), and the .zshrc / PowerShell profiles I use day to day. Version management (mise) and AI agent harnesses now live in their own posts.
-tags: [shell, zsh, terminal, tooling, productivity]
-keywords: [zsh, oh-my-zsh, starship, ghostty, zshrc, powershell profile, terminal setup, fzf, zoxide, lazygit, lazydocker, macshot]
 order: 3
 ---
 

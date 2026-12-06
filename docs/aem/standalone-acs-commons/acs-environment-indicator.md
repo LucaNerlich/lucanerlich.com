@@ -1,12 +1,6 @@
 ---
 title: "acs.environment-indicator - Author Environment Badge"
 description: Standalone AEM author environment indicator that labels DEV, STAGE, PROD, and LOCAL in the admin UI - works with Unified Shell and falls back when it is absent.
-tags: [aem, author, clientlib, acs-commons, aemaacs]
-keywords:
-  - aem environment indicator
-  - acs commons environment indicator
-  - aem author badge
-  - unified shell environment label
 order: 3
 ---
 

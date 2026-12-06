@@ -1,16 +1,7 @@
 ---
 title: "TypeScript"
-sidebar_label: "TypeScript"
 description: TypeScript adds static types to JavaScript - learn type annotations, interfaces, generics, union types, and how to set up a TypeScript project.
 slug: /javascript/beginners-guide/typescript
-tags: [javascript, beginners, typescript, types]
-keywords:
-  - typescript
-  - typescript tutorial
-  - typescript types
-  - typescript interfaces
-  - typescript generics
-sidebar_position: 13
 order: 13
 ---
 

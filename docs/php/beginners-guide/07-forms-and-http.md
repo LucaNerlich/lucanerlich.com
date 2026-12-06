@@ -1,16 +1,7 @@
 ---
 title: "Working with Forms & HTTP"
-sidebar_label: "Forms & HTTP"
 description: HTML forms, GET and POST requests, superglobals, input validation, and building a contact form.
 slug: /php/beginners-guide/forms-and-http
-tags: [php, beginners]
-keywords:
-  - php forms
-  - php GET POST
-  - php superglobals
-  - php input validation
-  - php contact form
-sidebar_position: 7
 order: 7
 ---
 

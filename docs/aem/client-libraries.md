@@ -1,7 +1,5 @@
 ---
 title: Client Libraries
-sidebar_position: 5
-tags: [aem, clientlibs, frontend, css, javascript]
 order: 9
 ---
 

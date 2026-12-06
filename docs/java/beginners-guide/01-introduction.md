@@ -1,16 +1,7 @@
 ---
 title: "Introduction & Environment Setup"
-sidebar_label: "Introduction"
 description: What Java is, how the JDK/JRE/JVM relate, installing the JDK, compiling and running your first program, and choosing an IDE.
 slug: /java/beginners-guide/introduction
-tags: [java, beginners]
-keywords:
-  - java introduction
-  - learn java
-  - jdk install
-  - javac
-  - hello world java
-sidebar_position: 1
 order: 1
 ---
 

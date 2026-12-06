@@ -1,17 +1,7 @@
 ---
 title: "Test-Driven Development (TDD)"
-sidebar_label: "TDD"
 description: The red-green-refactor cycle, when TDD makes sense, a worked example building a shopping cart in both TypeScript and Java, and common TDD pitfalls.
 slug: /testing/beginners-guide/tdd
-tags: [testing, beginners, tdd, test-driven-development, jest, junit]
-keywords:
-  - test driven development
-  - red green refactor
-  - tdd example
-  - tdd shopping cart
-  - tdd typescript
-  - tdd java
-sidebar_position: 7
 order: 7
 ---
 
