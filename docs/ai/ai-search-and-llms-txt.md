@@ -178,8 +178,7 @@ JSON-LD synchronized with the rendered page.
 
 If important content only appears after client-side JavaScript, some crawlers and user-triggered fetchers may
 miss it. Documentation sites should prefer server-rendered or statically generated HTML with stable URLs,
-fast responses, and useful metadata. See [Web Performance](../building-for-the-web/web-performance.md) and
-[Docusaurus](../building-for-the-web/docusaurus.md).
+fast responses, and useful metadata. See [Web Performance](../building-for-the-web/web-performance.md).
 
 ### Write answerable pages
 

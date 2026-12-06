@@ -194,7 +194,7 @@ Useful in checklists and RFCs. Not every Markdown preview outside GFM/Docusaurus
 
 ```markdown
 [Docusaurus docs](https://docusaurus.io/docs)
-[Local page](./docusaurus.md)
+[Local page](./web-performance.md)
 [Section on this page](#dialects-you-will-meet)
 ```
 
@@ -274,7 +274,7 @@ To *document* a fenced block inside a fenced block, use a longer outer fence (fo
 ### Code fence titles / line highlights
 
 Docusaurus-style fence meta (`title="..."`, `{2}` line highlights) is **not** part of this site's Markdown pipeline.
-Use a plain language tag. Notes on those Docusaurus extras live in [Docusaurus](./docusaurus.md).
+Use a plain language tag.
 
 ### Mermaid
 
@@ -485,7 +485,6 @@ flowchart LR
 
 ## Related pages
 
-- [Docusaurus](./docusaurus.md) - notes on Docusaurus as a tool (not this site's engine)
 - [Mermaid Diagrams](./mermaid-diagrams.md) - diagram types and syntax for this theme
 - [Semantic HTML](./semantic-html.md) - what the rendered tags mean
 - [Build a Blog](./build-a-blog.md) - content workflow practice

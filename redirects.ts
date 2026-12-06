@@ -72,14 +72,15 @@ const entries: RedirectEntry[] = [
     // Flattened other/tech/ into other/
     {from: '/other/tech/commands/', to: '/git/'},
     {from: '/other/commands/', to: '/git/'},
-    {from: '/other/tech/docusaurus/', to: '/building-for-the-web/docusaurus/'},
+    {from: '/other/tech/docusaurus/', to: '/building-for-the-web/'},
     {from: '/other/tech/local-llm-for-coding/', to: '/ai/local-llm-for-coding/'},
     {from: '/other/tech/mermaid-diagrams/', to: '/building-for-the-web/mermaid-diagrams/'},
     {from: '/other/tech/my-shell-setup/', to: '/other/my-shell-setup/'},
     {from: '/other/tech/sql-guide/', to: '/other/sql-guide/'},
 
     // Content reorganization: misc 'other' docs moved into logical sections
-    {from: '/other/docusaurus/', to: '/building-for-the-web/docusaurus/'},
+    {from: '/other/docusaurus/', to: '/building-for-the-web/'},
+    {from: '/building-for-the-web/docusaurus/', to: '/building-for-the-web/'},
     {from: '/other/mermaid-diagrams/', to: '/building-for-the-web/mermaid-diagrams/'},
     {from: '/other/local-llm-for-coding/', to: '/ai/local-llm-for-coding/'},
 
