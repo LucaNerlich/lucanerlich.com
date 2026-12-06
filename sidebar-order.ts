@@ -90,6 +90,7 @@ export const sidebarOrder: Record<string, string[]> = {
         'markdown',
         'docusaurus',
         'mermaid-diagrams',
+        'mermaid-architecture-blocks',
     ],
 
     'building-for-the-web/web-content': [

@@ -22,7 +22,9 @@ here, accepts in the Mermaid 12.1 language. Copy the `markdown` block under each
 [live editor](https://mermaid.live/) is useful for drafting, but it draws with Mermaid, not Pele, so
 spacing and layout differ. Rendering, theming, and the build checks are in
 [How this site renders Mermaid](#how-this-site-renders-mermaid). To ship the same renderer in an
-application, see [Using Pele in your app](#using-pele-in-your-app).
+application, see [Using Pele in your app](#using-pele-in-your-app). For paste-ready architecture
+pieces -- nodes, layers, queues, auth, C4 snippets -- see the
+[Mermaid Architecture Cookbook](/building-for-the-web/mermaid-architecture-blocks/).
 
 ## Getting Started
 
@@ -50,6 +52,9 @@ A line that starts with `%%` is a comment. Mermaid drops it before parsing.
 > making them easy to review, diff, and update. No external image files needed.
 
 ## Diagram type selection guide
+
+Assembling system diagrams from reusable pieces? Start with the
+[Mermaid Architecture Cookbook](/building-for-the-web/mermaid-architecture-blocks/).
 
 | You want to show... | Use |
 |---------------------|-----|
@@ -1028,7 +1033,9 @@ The symbols read as:
 
 An architecture diagram draws services inside groups and connects a side of one service to a side of
 another. Built-in icons on this Mermaid build are `cloud`, `database`, `disk`, `internet`, `server`,
-and `blank`. The first word of the block is `architecture-beta`.
+and `blank`. The first word of the block is `architecture-beta`. For a catalog of copy-paste
+architecture blocks (layers, auth, queues, C4), see the
+[Mermaid Architecture Cookbook](/building-for-the-web/mermaid-architecture-blocks/).
 
 Sides are `L`, `R`, `T`, and `B`. `reader:R -- L:pages` draws an edge from the right of `reader` to
 the left of `pages`.
