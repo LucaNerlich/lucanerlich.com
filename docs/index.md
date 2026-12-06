@@ -91,7 +91,7 @@ Practical guides for building good websites end-to-end.
 - [Web Performance](./building-for-the-web/web-performance.md) - Core Web Vitals, Lighthouse, caching, CDN
 - [Web Content](./building-for-the-web/web-content/overview.md) - 8-part series on readability, structure, forms, microcopy, color, images, and information architecture
 - [Build a Simple Blog](./building-for-the-web/build-a-blog.md) - HTML, CSS, vanilla JS from scratch
-- [Docusaurus](./building-for-the-web/docusaurus.md) - Notes on building docs sites with Docusaurus
+- [Markdown](./building-for-the-web/markdown.md) - Markdown dialects, fences, and docs-site authoring notes
 - [Mermaid Diagrams](./building-for-the-web/mermaid-diagrams.md) - Flowcharts, sequence, class, and more
 
 ### Java
