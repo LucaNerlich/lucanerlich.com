@@ -1,8 +1,0 @@
-{
-    "label": "Java",
-    "link": {
-        "slug": "/java",
-        "type": "generated-index",
-        "description": "Core Java guides with practical examples - streams, concurrency, generics, testing, Maven, and modern language features."
-    }
-}

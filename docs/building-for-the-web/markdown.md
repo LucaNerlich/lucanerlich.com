@@ -2,14 +2,14 @@
 title: "Markdown"
 sidebar_label: "Markdown"
 description: "What Markdown is, how CommonMark, GFM, and MDX differ in practice, and a syntax cheat sheet for writing docs on this site."
-tags: [markdown, documentation, writing, docusaurus]
+tags: [markdown, documentation, writing]
 keywords:
     - markdown
     - commonmark
     - gfm
     - mdx
     - markdown syntax
-    - docusaurus markdown
+    - docs-renderer
 order: 6
 ---
 
@@ -66,39 +66,40 @@ import {Chart} from '@site/src/components/Chart';
 <Chart series={data} />
 ```
 
-MDX is stricter than Markdown about JSX-looking syntax. Characters like `{`, `}`, and `<` can become JSX delimiters. Prefer `.md` unless you need components. On this site, `markdown.format` is `'detect'`: `.md` stays Markdown; `.mdx` is MDX.
+MDX is stricter than Markdown about JSX-looking syntax. Characters like `{`, `}`, and `<` can become JSX delimiters. Prefer `.md` unless you need components. This site does **not** ship MDX -- interactive pieces use `{{demo:Name}}` islands instead.
 
 ### What this site uses
 
 | Layer     | Behaviour here                                                           |
 |-----------|--------------------------------------------------------------------------|
-| Files     | `.md` or `.mdx` under `docs/` (and `blog/`)                              |
-| Detection | Extension decides Markdown vs MDX                                        |
-| Extras    | GFM-style tables, task lists, strikethrough; footnotes enabled           |
+| Engine    | [docs-renderer](https://github.com/LucaNerlich/docs-renderer) (Vite + React) |
+| Files     | `.md` only under `docs/` (no MDX)                                        |
+| Extras    | GFM-style tables, task lists, strikethrough; footnotes via remark-gfm    |
 | Diagrams  | Fenced `mermaid` blocks - see [Mermaid Diagrams](./mermaid-diagrams.md) |
 | Callouts  | GitHub Alerts / Obsidian callouts (`> [!tip]`, `> [!warning]`, ...)      |
-| Links     | `trailingSlash: true` - prefer relative file paths or trailing `/`       |
-| Build     | `pnpm build` throws on broken Markdown links, images, and anchors        |
+| Demos     | Sole-paragraph `{{demo:Name}}` shortcodes (closed registry)              |
+| Links     | Published URLs use trailing `/` - prefer relative `.md` paths            |
+| Build     | `pnpm build` fails on duplicate routes, bad redirects, unknown demos; broken relative links warn |
 
-Practical rule: write **CommonMark + GFM extras** in `.md` files. Switch to `.mdx` only when you need React components or MDX-only features.
+Practical rule: write **CommonMark + GFM extras** in `.md` files. For React widgets, register a demo island -- do not add `.mdx`.
 
 ## Frontmatter
 
-Docs pages start with YAML between `---` lines. Docusaurus reads it before the Markdown body:
+Docs pages start with YAML between `---` lines. The docs-renderer pipeline reads it before the Markdown body:
 
 ```markdown
 ---
 title: "Markdown"
 description: "What Markdown is and how to write it on this site."
-tags: [markdown, documentation]
+order: 6
 ---
 
 # Markdown
 ```
 
-Common fields on this site: `title`, `description`, `sidebar_label`, `tags`, `keywords`, occasionally `slug`. Sidebar
-**order** for categories listed in `sidebar-order.ts` is controlled there - do not rely on `sidebar_position` alone for
-those trees.
+Fields the renderer uses: `title`, `description`, `slug`, `order`, `draft`, `hidden`. Folder metadata lives in
+`config.yaml` (`title` / `description` / `order` / `expanded` / `hidden` / `draft` / `color`). Legacy
+`sidebar_position`, `sidebar_label`, `tags`, and `keywords` may still appear in files but are ignored.
 
 ## Headings
 
@@ -227,10 +228,9 @@ GFM also autolinks bare `https://...` URLs. Angle-bracket form is clearer and mo
 
 ### Link hygiene on this site
 
-- Prefer **relative paths to other docs** (`./mermaid-diagrams.mdx`, `../javascript/...`) so renames and `pnpm build` link checks work.
-- `trailingSlash: true` - published URLs end with `/`. Prefer file-relative links in source; if you write a site path,
-  include the trailing slash.
-- Broken Markdown links fail the production build. That is intentional.
+- Prefer **relative paths to other docs** (`./mermaid-diagrams.md`, `../javascript/...`) so renames rewrite cleanly.
+- Published URLs end with `/`. Prefer file-relative links in source; if you write a site path, include the trailing slash.
+- Broken relative Markdown links emit a build warning. Duplicate public routes and bad redirects fail the build.
 
 ## Images
 
@@ -240,7 +240,7 @@ GFM also autolinks bare `https://...` URLs. Angle-bracket form is clearer and mo
 ```
 
 - Alt text is not optional decoration - it is the accessible name.
-- Put site-wide assets under `static/` (referenced from the site root, e.g. `/images/...`).
+- Put site-wide assets under `public/` (referenced from the site root, e.g. `/images/...`).
 - Prefer SVG or appropriately sized raster images; see [Images and Media](./web-content/images-and-media.md) for content guidance.
 
 Reference-style images work the same way as reference links:
@@ -265,7 +265,7 @@ If the code itself contains a backtick, add more backticks on the outside and pa
 
 ### Fenced blocks
 
-Use three or more backticks (or tildes) and a language tag. Always set a language when you can - Prism highlighting on
+Use three or more backticks (or tildes) and a language tag. Always set a language when you can - highlight.js on
 this site expects it.
 
 ````markdown
@@ -280,19 +280,10 @@ const trailingSlash = true;
 
 To *document* a fenced block inside a fenced block, use a longer outer fence (four backticks wrapping a three-backtick example). That pattern is used throughout this page.
 
-### Docusaurus code fence extras
+### Code fence titles / line highlights
 
-Title and line highlighting (Infima / Docusaurus meta):
-
-````markdown
-```rust {2} title="main.rs"
-fn main() {
-    println!("This line is highlighted.");
-}
-```
-````
-
-More examples live in [Docusaurus](./docusaurus.md).
+Docusaurus-style fence meta (`title="..."`, `{2}` line highlights) is **not** part of this site's Markdown pipeline.
+Use a plain language tag. Notes on those Docusaurus extras live in [Docusaurus](./docusaurus.md).
 
 ### Mermaid
 
@@ -358,7 +349,7 @@ headings and to keep rules clearly separated.
 
 ## Footnotes
 
-This site enables footnotes (the footer label is localized to "Quellen / Fußnoten"). Syntax:
+GFM-style footnotes are available via remark-gfm. Syntax:
 
 ```markdown
 Here is a statement with a footnote.[^1]
@@ -383,8 +374,8 @@ CommonMark allows raw HTML. That is powerful and easy to abuse.
 Guidelines:
 
 - Prefer Markdown constructs when they exist.
-- Raw HTML is useful for `<kbd>`, `<abbr title="...">`, video embeds you control, and Infima snippets (see [Docusaurus](./docusaurus.md)).
-- In **MDX**, HTML-like tags are parsed as JSX. Self-close void elements (`<br />`, `<img />`), and quote attributes properly.
+- Raw HTML is useful for `<kbd>`, `<abbr title="...">`, and embeds you control. Prefer callouts (`> [!tip]`) over Infima alert HTML.
+- This site parses `.md` as Markdown (rehype-raw allows HTML). There is no MDX JSX pass.
 - Do not paste untrusted HTML. Docs are trusted author content; still treat copy-paste from the internet carefully.
 
 ## Escaping
@@ -402,7 +393,7 @@ Backslash escapes ASCII punctuation so it is not interpreted as markup:
 Inside inline code and fenced blocks, Markdown emphasis does not apply - use code spans when you are talking about
 syntax characters.
 
-In MDX, escape or wrap expressions that look like JSX (`\{`, `` `{'<'}` ``, or put ambiguous text in code spans).
+If a character looks like HTML (`<`) and breaks parsing, put it in a code span or escape it.
 
 ## Alerts
 
@@ -431,52 +422,38 @@ and [Obsidian callouts](https://help.obsidian.md/Editing+and+formatting/Callouts
 
 Common types: `note`, `tip`, `info`, `important`, `warning`, `caution`, `danger`. Titles after the type are optional. Keep bodies short. If the callout is longer than a short paragraph plus an optional list, it probably wants its own section instead.
 
-## MDX components
+## Interactive demos (not MDX)
 
-In `.mdx` files you can import and render React components:
+This site does not render MDX. For interactive widgets, register a React demo under `src/demos/` and embed it as a
+sole paragraph:
 
-```mdx
-import BrowserWindow from '@site/src/components/BrowserWindow';
-
-<BrowserWindow url="https://example.com">
-    Content inside the fake browser chrome.
-</BrowserWindow>
+```markdown
+{{demo:YourDemoName}}
 ```
 
-When to use MDX:
-
-- Custom interactive widgets
-- Reusable React demos
-- Embedding site components that do not map to Markdown
-
-When **not** to use MDX:
-
-- Pure prose and syntax examples (this page is `.md` on purpose)
-- Content that should stay portable to non-React renderers
-
-MDX parsing will fail the build on JSX syntax errors. If a page suddenly breaks after adding a `<` character, check whether you are in an MDX file.
+Unknown demo names fail `pnpm build`. See AGENTS.md for the registry steps.
 
 ## Same idea, three dialects
 
-A minimal cheat sheet for choosing syntax:
+A minimal cheat sheet for choosing syntax (MDX column is for comparison only -- not used here):
 
-| Need | CommonMark | GFM / this site `.md` | MDX |
+| Need | CommonMark | GFM / this site `.md` | MDX (elsewhere) |
 |------|------------|------------------------|-----|
 | Heading / list / link | yes | yes | yes |
 | Table / task list / `~~strike~~` | no | yes | yes (Markdown parts) |
-| Footnote | via plugin | yes here | yes here |
-| Mermaid fence | if tool supports | yes here | yes here |
-| Alert `> [!tip]` | no | yes here | yes here |
-| `<Chart />` component | no | no | yes |
-| Strict `{` / `<` handling | HTML rules | HTML rules | JSX rules |
+| Footnote | via plugin | yes here | often |
+| Mermaid fence | if tool supports | yes here | if tool supports |
+| Alert `> [!tip]` | no | yes here | if tool supports |
+| `{{demo:Name}}` island | no | yes here | n/a |
+| `<Chart />` JSX component | no | no | yes |
 
 ## Authoring workflow for this repo
 
-1. Create `docs/building-for-the-web/your-page.md` (or another category) with frontmatter.
-2. Add the filename (no extension) to the right array in `sidebar-order.ts` when the category is ordered there.
-3. Link with relative paths; use `--` for em dashes in prose (house style - not a Unicode em dash).
-4. Run `pnpm build`. Fix any broken links, anchors, or images it reports.
-5. Use `pnpm start --host 0.0.0.0 --port 3000` for a visual pass.
+1. Create `docs/building-for-the-web/your-page.md` (or another category) with frontmatter (`title`, `description`, `order` as needed).
+2. Set folder metadata in that folder's `config.yaml` when adding a category.
+3. Link with relative `.md` paths; use `--` for em dashes in prose (house style - not a Unicode em dash).
+4. Run `pnpm build`. Fix route/redirect/demo failures; check warnings for broken relative links.
+5. Use `pnpm start -- --host 0.0.0.0 --port 3000` for a visual pass.
 
 Indentation in examples and config snippets is **4 spaces**, matching `.editorconfig`.
 
@@ -517,7 +494,7 @@ flowchart LR
 
 ## Related pages
 
-- [Docusaurus](./docusaurus.md) - site generator notes, Infima, code fence titles
+- [Docusaurus](./docusaurus.md) - notes on Docusaurus as a tool (not this site's engine)
 - [Mermaid Diagrams](./mermaid-diagrams.md) - diagram types and syntax for this theme
 - [Semantic HTML](./semantic-html.md) - what the rendered tags mean
 - [Build a Blog](./build-a-blog.md) - content workflow practice
