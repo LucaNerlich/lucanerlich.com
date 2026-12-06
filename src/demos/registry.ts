@@ -32,4 +32,8 @@ export const demoLoaders: Record<DemoName, () => Promise<DemoComponent>> = {
         import('../apps/splitter/SplitterAppDemo').then((mod) => mod.default),
     WichtelnApp: () =>
         import('../apps/wichteln/WichtelnAppDemo').then((mod) => mod.default),
+    MermaidPlayground: () =>
+        import('../apps/mermaid-playground/MermaidPlaygroundDemo').then(
+            (mod) => mod.default,
+        ),
 }
