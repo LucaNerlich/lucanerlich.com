@@ -2249,8 +2249,8 @@ docs/**/*.md
   → browser: enhanceMermaidDiagrams (PNG button)
 ```
 
-`remarkMermaid` lives in `plugins/docs.ts`. The pre-cutover Docusaurus plugin
-`scripts/legacy/pele-diagrams.mjs` is kept only as a reference; it is not wired.
+`remarkMermaid` lives in `plugins/docs.ts`. The pre-cutover Docusaurus Mermaid
+plugin was removed after cutover; Pele rendering is inlined in the docs plugin.
 
 ### Behavior here
 
