@@ -18,8 +18,8 @@ order: 9
 Reusable Mermaid snippets for system and architecture diagrams. Each block is a labeled piece you can
 paste into a larger picture. Syntax and Pele build rules live in the
 [Mermaid Diagrams Guide](/building-for-the-web/mermaid-diagrams/). Draft in the
-[live editor](https://mermaid.live/) or the [Pele playground](https://pele.run/playground), then paste
-here and run `pnpm build`.
+[live editor](https://mermaid.live/), [pele.run/playground](https://pele.run/playground), or this
+site's [Mermaid playground](/apps/mermaid-playground/), then paste here and run `pnpm build`.
 
 > [!tip]
 > Prefer several small diagrams over one dense canvas. Short labels, one idea per diagram, and
@@ -534,7 +534,8 @@ flowchart LR
 3. Quote labels with shape characters: `A["run(main)"]`.
 4. ASCII edges only: `-->`, not `→`.
 5. Prefer theme colors over hard-coded `classDef` fills.
-6. Run `pnpm build` -- a fence that does not parse breaks the Mermaid pass for that page.
+6. Run `pnpm build` -- a fence that does not parse becomes a `.mermaid-error` block (build warning),
+   not SVG.
 
 Full syntax reference, mistakes table, and Pele details:
 [Mermaid Diagrams Guide](/building-for-the-web/mermaid-diagrams/).

@@ -6,7 +6,8 @@ tags: [mermaid, diagrams, documentation, markdown]
 keywords:
     - mermaid
     - mermaid diagrams
-    - docusaurus mermaid
+    - pele
+    - docs-renderer
     - flowchart
     - sequence diagram
 order: 8
@@ -20,15 +21,16 @@ You describe the picture next to the prose. There is no exported image to keep i
 The examples below are the working set for **this site**. They use the syntax that Pele, the renderer
 here, accepts in the Mermaid 12.1 language. Copy the `markdown` block under each diagram. The
 [live editor](https://mermaid.live/) is useful for drafting, but it draws with Mermaid, not Pele, so
-spacing and layout differ. Rendering, theming, and the build checks are in
-[How this site renders Mermaid](#how-this-site-renders-mermaid). To ship the same renderer in an
-application, see [Using Pele in your app](#using-pele-in-your-app). For paste-ready architecture
-pieces -- nodes, layers, queues, auth, C4 snippets -- see the
+spacing and layout differ. For a live Pele draft with builders and PNG export, use the
+[Mermaid playground](/apps/mermaid-playground/). Rendering, theming, download, and playground
+details are in [How this site renders Mermaid](#how-this-site-renders-mermaid). To ship the same
+renderer in an application, see [Using Pele in your app](#using-pele-in-your-app). For paste-ready
+architecture pieces -- nodes, layers, queues, auth, C4 snippets -- see the
 [Mermaid Architecture Cookbook](/building-for-the-web/mermaid-architecture-blocks/).
 
 ## Getting Started
 
-In Docusaurus, you create a Mermaid diagram with a fenced code block using the `mermaid` language
+On this site, create a Mermaid diagram with a fenced code block using the `mermaid` language
 identifier:
 
 ````markdown
@@ -1044,8 +1046,8 @@ the left of `pages`.
 architecture-beta
     group site(cloud)[Docs site]
 
-    service pages(server)[Docusaurus] in site
-    service diagrams(disk)[Mermaid] in site
+    service pages(server)[docs-renderer] in site
+    service diagrams(disk)[Pele] in site
 
     service reader(internet)[Reader]
 
@@ -1060,8 +1062,8 @@ Source:
 architecture-beta
     group site(cloud)[Docs site]
 
-    service pages(server)[Docusaurus] in site
-    service diagrams(disk)[Mermaid] in site
+    service pages(server)[docs-renderer] in site
+    service diagrams(disk)[Pele] in site
 
     service reader(internet)[Reader]
 
@@ -1568,8 +1570,8 @@ A C4 diagram names people, systems, and the relationships between them. Start a 
 C4Context
     title Docs site context
     Person(reader, "Reader", "Reads the published site")
-    System(site, "Docs site", "Docusaurus and Mermaid")
-    System_Ext(search, "Search", "Algolia")
+    System(site, "Docs site", "docs-renderer and Pele")
+    System_Ext(search, "Search", "Fuse.js index")
     Rel(reader, site, "Reads")
     Rel(site, search, "Queries")
 ```
@@ -1581,8 +1583,8 @@ Source:
 C4Context
     title Docs site context
     Person(reader, "Reader", "Reads the published site")
-    System(site, "Docs site", "Docusaurus and Mermaid")
-    System_Ext(search, "Search", "Algolia")
+    System(site, "Docs site", "docs-renderer and Pele")
+    System_Ext(search, "Search", "Fuse.js index")
     Rel(reader, site, "Reads")
     Rel(site, search, "Queries")
 ```
@@ -2015,7 +2017,7 @@ ASCII characters: `-->`.
 | `end` as a node ID | `end` closes a subgraph, `alt`, `loop`, or `par` | `endNode` or `done` |
 | One dash in a class relation | `-|>`, `-*`, and `-o` do not parse | `--|>`, `--*`, `--o` |
 | Unquoted shape characters in a label | `()`, `[]`, `{}`, or a pipe ends the node | Double quotes around the label |
-| `%%{init}%%` that sets `theme` | Pele takes its colors from the site stylesheet, so an init theme has no effect | Leave the theme to `src/css/custom.css` |
+| `%%{init}%%` that sets `theme` | Pele takes its colors from the site stylesheet, so an init theme has no effect | Leave the theme to `.mermaid-diagram` in `src/styles/markdown.css` |
 | `click node callback` | Ignored. Pele renders `click node "https://..."` links only | Link from the prose instead |
 | HTML in a label | Labels are SVG text: line breaks, bold, and italic render, other tags show as text | Keep labels plain |
 | Omitting `TB` or `LR` | The flowchart defaults to top to bottom | Set the direction when it matters |
@@ -2032,20 +2034,10 @@ under it identical.
 pnpm build
 ```
 
-`pnpm build` draws every diagram with Pele. A diagram that does not parse stops the build and names
-the file and the line:
-
-```text
-docs/example.mdx:42: invalid Mermaid diagram (syntax)
-...
-```
-
-```bash
-pnpm test
-```
-
-`pnpm test` renders the `markdown` fences that hold the copy-paste text as well, so a broken example
-fails CI too. Neither command tells you how a diagram looks: open the page, and check light and dark.
+`pnpm build` draws every `mermaid` fence with Pele during the docs-renderer Markdown pass. A diagram
+that does not parse is logged as a warning for that file, and the page shows the source in a
+`.mermaid-error` block instead of SVG -- the rest of the build still finishes. Open the page in light
+and dark to check how a diagram looks; neither `pnpm build` nor `pnpm test` is a visual review.
 
 ### Make diagrams accessible
 
@@ -2072,8 +2064,9 @@ flowchart LR
 ````
 
 For diagrams with operational or security meaning, add a textual sequence or table as well. This also makes
-the content searchable and understandable when SVG rendering is unavailable. A diagram that offers zoom
-is reachable by keyboard: tab to it, then use `+`, `-`, `0`, and the arrow keys.
+the content searchable and understandable when SVG rendering is unavailable. The on-site
+[Mermaid playground](/apps/mermaid-playground/) enables Pele zoom; tab to a zoomed preview there, then
+use `+`, `-`, `0`, and the arrow keys.
 
 ### Treat diagram input as untrusted
 
@@ -2151,7 +2144,8 @@ diagram.update('flowchart LR\n  A[Draft] --> B[Published]');
 place if nothing drew yet). Read it from `diagram.error`, or pass `onError`. Always display
 `PeleError.message` with `textContent` - the message can include diagram source.
 
-Catch failures from `render()` the same way this site's remark plugin does:
+Catch failures from `render()` and show them as text (this site's docs plugin logs a warning and
+emits a `.mermaid-error` block instead of failing the whole build):
 
 ```typescript
 import {PeleError, render} from 'pele';
@@ -2203,9 +2197,14 @@ const {svg} = await renderAsync(source);
 
 ### How this site uses it
 
-This docs site is one of those apps, with the render step moved to build time. `plugins/pele-diagrams.mjs`
-calls `render()` on every `mermaid` fence, and the page ships the SVG. The browser only loads Pele's
-zoom fragment when a diagram had to shrink. Details, config, and CSS wiring are in
+This docs site is one of those apps, with two Pele paths:
+
+1. **Doc pages** -- build-time `render()` in `plugins/docs.ts` (`remarkMermaid`). Each fence becomes
+   a `<figure class="mermaid-diagram">` of inline SVG in the published HTML.
+2. **[Mermaid playground](/apps/mermaid-playground/)** -- client `mount()` (lazy-loaded Pele chunk)
+   with `zoom: true`, plus the same PNG helper as the docs.
+
+Details, CSS, and download wiring are in
 [How this site renders Mermaid](#how-this-site-renders-mermaid).
 
 Treat diagram text as untrusted if it comes from users - Pele escapes labels and filters links, but
@@ -2216,62 +2215,64 @@ you still validate input and show errors as text. See [Security](https://pele.ru
 
 ## How this site renders Mermaid
 
-Diagrams are drawn by [Pele](https://pele.run/), a Mermaid renderer that runs in Node. It draws during
-the same pass as the rest of the site, so every page ships plain SVG:
+Diagrams on doc pages are drawn by [Pele](https://pele.run/) in Node during the docs-renderer Markdown
+pipeline (`pnpm build` / Vite docs plugin). The page ships plain SVG:
 
 - The diagram is in the HTML. Nothing has to run before it appears.
-- The site does not install Mermaid at all.
+- The site does not install `mermaid.js` at all (`pele` only).
 - The color mode switches with CSS variables. A diagram does not redraw.
-- A diagram that does not parse fails `pnpm build`.
-- Each diagram has a **Download as PNG** control under the graphic. The PNG uses the **current**
-  light or dark `--pele-*` colors (resolved when you click), with a solid `--pele-bg` background so
-  the file stays readable outside the site. The control stays out of Pele zoom's top-right corner.
-- A diagram that had to shrink to fit its column gets pan and zoom. That fragment loads on demand, so a
-  diagram that fits stays a plain SVG.
+- A fence that does not parse is logged as a warning; the page shows a `.mermaid-error` block with the
+  source instead of SVG. The rest of the build continues.
+- After hydration, `src/lib/mermaid-download.ts` (`enhanceMermaidDiagrams` from `src/App.tsx`) adds a
+  **Download as PNG** control under each figure. The PNG uses the **current** light or dark `--pele-*`
+  colors (resolved when you click), with a solid `--pele-bg` background so the file stays readable
+  outside the site. The button sits in normal flow after the SVG (right-aligned), not overlaid on the
+  graphic.
+- Published doc diagrams do **not** enable Pele pan/zoom. Wide figures use `responsive: true` (SVG
+  `max-width: 100%`) and horizontal scroll on `.mermaid-diagram`. Pan/zoom runs in the
+  [Mermaid playground](/apps/mermaid-playground/) via `mount(..., { zoom: true })`.
 
-`plugins/pele-diagrams.mjs` renders each fence, and `src/theme/Mermaid` prints the SVG Docusaurus
-produces for a `mermaid` code block. Two settings in `docusaurus.config.ts` wire it up:
-
-```typescript
-const config = {
-    markdown: {
-        // Off: plugins/pele-diagrams.mjs renders the fences itself.
-        mermaid: false,
-    },
-    presets: [
-        ['classic', {
-            docs: {
-                remarkPlugins: [peleDiagrams],
-            },
-        }],
-    ],
-};
-```
-
-The language has to be exactly `mermaid`. A title or a highlight range on the fence is ignored: the
+The fence language has to be exactly `mermaid`. A title or highlight range on the fence is ignored: the
 block still renders, and the title does not appear.
 
-Pele uses its own layout engine, and it covers every diagram type built into Mermaid 12.1. The colors
-and fonts come from CSS, not from the diagram:
+Callouts next to diagrams use GitHub / Obsidian alert syntax (`> [!tip]`, `> [!info]`, …) via
+`plugins/callouts.ts` -- not Docusaurus `:::tip` fences.
+
+### Pipeline
+
+```text
+docs/**/*.md
+  → remarkParse + remarkGfm
+  → remarkCallouts
+  → remarkMermaid (pele render → <figure class="mermaid-diagram">…)
+  → rehype + prerender HTML
+  → browser: enhanceMermaidDiagrams (PNG button)
+```
+
+`remarkMermaid` lives in `plugins/docs.ts`. The pre-cutover Docusaurus plugin
+`scripts/legacy/pele-diagrams.mjs` is kept only as a reference; it is not wired.
+
+### Behavior here
 
 | Item | Value here |
 |------|------------|
-| Renderer | Pele, every Mermaid 12.1 diagram type |
+| Renderer | Pele (`^1.13`), every Mermaid 12.1 diagram type |
 | Labels | SVG text: line breaks, bold, and italic; other HTML is not supported |
-| Colors | `--pele-*` variables, mapped to the Infima palette in `src/css/custom.css` |
+| Colors | `--pele-*` on `.mermaid-diagram` in `src/styles/markdown.css` (docs-renderer tokens). Legacy Infima aliases remain on `.pele` in `src/css/custom.css` |
 | Color mode | Follows the theme toggle, without a re-render |
 | `%%{init}%%` | Parsed, but `theme` and `themeVariables` do not apply |
 | `click node "https://..."` | Rendered as a link; JavaScript callbacks are ignored |
-| Sizing | The SVG scales down to the column |
-| PNG download | Current theme colors + `--pele-bg` fill; see bullet above |
-| Zoom | Only for diagrams that had to shrink; see [Responsive diagrams](#responsive-diagrams) |
+| Sizing | `responsive: true` + CSS `max-width: 100%`; figure may scroll horizontally |
+| PNG download | Current theme colors + `--pele-bg` fill (`src/lib/mermaid-download.ts`) |
+| Zoom on docs | Off after the docs-renderer cutover |
+| Zoom in playground | On (`mount` with `zoom: true`) |
 
 The root of every diagram is `<svg class="pele">`. Style a diagram, or one element of it, through the
 variables and classes from the [Pele theming page](https://pele.run/theming):
 
 ```css
-.pele {
-    --pele-accent: var(--ifm-color-primary);
+.mermaid-diagram {
+    --pele-accent: var(--accent);
 }
 
 .pele-node[data-id="start"] .pele-label {
@@ -2286,7 +2287,8 @@ colors, and put the meaning in the label when color would otherwise be the only 
 
 | Platform | Support |
 |----------|---------|
-| Docusaurus (this site) | Pele draws the fences at build time |
+| This site (docs-renderer) | Pele draws `mermaid` fences at build time; PNG after hydration |
+| This site (playground) | Live Pele `mount` + zoom + PNG at `/apps/mermaid-playground/` |
 | GitHub Markdown | Native Mermaid rendering; supported syntax can differ from this site |
 | GitLab Markdown | Native rendering on supported GitLab versions; verify the instance configuration |
 | Notion | No equivalent built-in Mermaid code-block renderer; use an integration or an exported image |
@@ -2296,45 +2298,34 @@ colors, and put the meaning in the label when color would otherwise be the only 
 ### Responsive diagrams
 
 Wide diagrams are hard to read on a phone. Several focused diagrams beat one dense canvas. Use short
-labels, and look at the page at a narrow width before you publish it. A diagram scales down to the
-column, so a wide chart becomes unreadably small: split it instead.
-
-A diagram that had to shrink gets zoom controls. Pele's zoom is a lazily loaded fragment, and it only
-activates when a diagram is wider than its column: every other diagram stays a plain SVG with no
-controls and no script.
-
-| Input | Action |
-|-------|--------|
-| `+`, `-`, `0` | Zoom in, zoom out, and reset, with the diagram focused |
-| Arrow keys | Pan, with the diagram focused |
-| Pinch, or `Ctrl`/`Cmd` + wheel | Zoom at the pointer |
-| Drag | Pan a zoomed diagram |
-| Double-click | Zoom in, or reset |
-| The three buttons | Zoom in, zoom out, and reset |
-
-The wheel without a modifier key keeps scrolling the page. The controls take their colors from the
-`--pele-*` variables above, and `--pele-zoom-top`, `--pele-zoom-right`, `--pele-zoom-bottom`, and
-`--pele-zoom-left` move them.
+labels, and look at the page at a narrow width before you publish it. On doc pages a diagram scales
+down to the column (`max-width: 100%`) and the figure can scroll horizontally -- a dense chart still
+becomes hard to read, so split it.
 
 Pele can also re-layout a diagram for the available width (`maxWidth`, `autoDirection`), but that runs in
-the browser of every reader. This site draws once at build time and scales the result.
+the browser of every reader. Doc pages draw once at build time and scale the result. For interactive
+zoom while drafting, use the [Mermaid playground](/apps/mermaid-playground/) (keyboard: `+`, `-`, `0`,
+arrows; pinch / modified wheel; drag; zoom buttons).
 
-### Live editor
+### Live editors
 
-Draft in the [Mermaid Live Editor](https://mermaid.live/), then paste the definition here and read
-the page in both color modes. Check the [Pele playground](https://pele.run/playground) to see what this
-site draws. Export to SVG or PNG only when the destination has no Mermaid renderer.
+- Draft in the [Mermaid Live Editor](https://mermaid.live/) (Mermaid.js layout -- spacing can differ).
+- Check Pele layout on [pele.run/playground](https://pele.run/playground) or this site's
+  [Mermaid playground](/apps/mermaid-playground/), then paste into a `mermaid` fence and read the page
+  in both color modes.
+- Export to SVG or PNG only when the destination has no Mermaid renderer; on this site, use the PNG
+  control under a diagram or in the playground.
 
 ## External Resources
 
 - [Mermaid documentation](https://mermaid.js.org/intro/)
 - [Mermaid syntax reference](https://mermaid.js.org/intro/syntax-reference.html)
 - [Mermaid Live Editor](https://mermaid.live/)
+- [Mermaid playground on this site](/apps/mermaid-playground/)
 - [Pele on GitHub](https://github.com/obsidianmd/pele)
 - [Pele documentation](https://pele.run/)
 - [Pele API](https://pele.run/api)
 - [Pele theming](https://pele.run/theming)
 - [Pele compatibility](https://pele.run/compatibility)
 - [Pele security](https://pele.run/security)
-- [Docusaurus diagrams](https://docusaurus.io/docs/markdown-features/diagrams)
 - [GitHub diagrams](https://docs.github.com/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams)
