@@ -17,10 +17,9 @@ Filters are ideal for **cross-cutting concerns** - logic that applies to many re
 handles them. Typical examples include logging, security-header injection, authentication checks, and decoration-tag
 removal.
 
-:::tip
-Think of filters as middleware. They form a chain: each filter calls `chain.doFilter()` to pass control to the next
-filter (or to the servlet at the end of the chain). Skipping that call effectively blocks the request.
-:::
+> [!tip]
+> Think of filters as middleware. They form a chain: each filter calls `chain.doFilter()` to pass control to the next
+> filter (or to the servlet at the end of the chain). Skipping that call effectively blocks the request.
 
 ## Filter Annotation
 
@@ -94,10 +93,9 @@ The `scope` attribute controls **when** in the Sling request lifecycle the filte
 | `ERROR`     | Error-handling dispatches (e.g. 404, 500 pages)    | Custom error-page logic, error logging                   |
 | `COMPONENT` | Component rendering (both include and forward)     | Component-level decoration, profiling                    |
 
-:::warning
-Choosing the wrong scope is a common source of bugs. A `REQUEST`-scoped filter will **never** fire for
-`data-sly-resource` includes - you need `INCLUDE` or `COMPONENT` for that.
-:::
+> [!warning]
+> Choosing the wrong scope is a common source of bugs. A `REQUEST`-scoped filter will **never** fire for
+> `data-sly-resource` includes - you need `INCLUDE` or `COMPONENT` for that.
 
 You can specify multiple scopes on a single filter:
 
@@ -160,10 +158,9 @@ public class RequestTimingFilter implements Filter {
 }
 ```
 
-:::tip
-Wrapping `chain.doFilter()` in a `try / finally` block guarantees that the timing is logged even when the downstream
-servlet throws an exception.
-:::
+> [!tip]
+> Wrapping `chain.doFilter()` in a `try / finally` block guarantees that the timing is logged even when the downstream
+> servlet throws an exception.
 
 ## Response Header Filter (CORS / Security Headers)
 
@@ -214,10 +211,9 @@ public class SecurityHeaderFilter implements Filter {
 }
 ```
 
-:::warning
-Security headers set in a Sling filter may be **overridden** by the Dispatcher or a CDN. Coordinate with your
-infrastructure team and verify the final headers with browser dev-tools or `curl -I`.
-:::
+> [!warning]
+> Security headers set in a Sling filter may be **overridden** by the Dispatcher or a CDN. Coordinate with your
+> infrastructure team and verify the final headers with browser dev-tools or `curl -I`.
 
 ## Remove CQ Decoration Tags
 
@@ -280,10 +276,9 @@ public class CqDecorationFilter implements Filter {
 }
 ```
 
-:::tip
-This filter uses `SlingServletFilterScope.INCLUDE` because decoration tags are applied during component includes, not
-during the top-level request. A `REQUEST`-scoped filter would never see these includes.
-:::
+> [!tip]
+> This filter uses `SlingServletFilterScope.INCLUDE` because decoration tags are applied during component includes, not
+> during the top-level request. A `REQUEST`-scoped filter would never see these includes.
 
 ## Filter Ordering
 
@@ -420,9 +415,8 @@ public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
 }
 ```
 
-:::warning
-Violating thread safety in a filter can cause **data leaks** between users - one user may see another user's data.
-:::
+> [!warning]
+> Violating thread safety in a filter can cause **data leaks** between users - one user may see another user's data.
 
 ## See also
 

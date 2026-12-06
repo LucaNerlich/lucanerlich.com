@@ -7,10 +7,9 @@ order: 10
 
 # AEM SPA Editor
 
-:::warning[Deprecated for new projects]
-Adobe has deprecated SPA Editor for new projects. Maintain existing SPA Editor implementations when
-needed, but choose Universal Editor for new React or Angular authoring experiences.
-:::
+> [!warning] Deprecated for new projects
+> Adobe has deprecated SPA Editor for new projects. Maintain existing SPA Editor implementations when
+> needed, but choose Universal Editor for new React or Angular authoring experiences.
 
 The **AEM SPA Editor** enables authors to visually edit Single Page Applications (React or
 Angular) directly in the AEM author environment - drag-and-drop, inline editing, layout

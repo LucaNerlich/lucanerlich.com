@@ -198,10 +198,9 @@ Each `ResourceChange` object provides:
 | `getUserId()` | `String` | User who performed the change |
 | `isExternal()` | `boolean` | Whether the change originated from a different cluster node |
 
-:::tip
-Prefer `ResourceChangeListener` over the older `SlingConstants.TOPIC_RESOURCE_*` OSGi events for
-resource observation. It provides a richer API, better performance, and clearer semantics.
-:::
+> [!tip]
+> Prefer `ResourceChangeListener` over the older `SlingConstants.TOPIC_RESOURCE_*` OSGi events for
+> resource observation. It provides a richer API, better performance, and clearer semantics.
 
 ---
 
@@ -211,10 +210,9 @@ The lowest-level approach. Use this only when you need fine-grained control over
 the Sling APIs don't expose (e.g., filtering by node type, or listening for property-level changes
 on specific node types).
 
-:::warning[AEMaaCS]
-JCR observation listeners are discouraged on AEM as a Cloud Service. Prefer
-`ResourceChangeListener` for repository changes and offload durable work to Sling Jobs.
-:::
+> [!warning] AEMaaCS
+> JCR observation listeners are discouraged on AEM as a Cloud Service. Prefer
+> `ResourceChangeListener` for repository changes and offload durable work to Sling Jobs.
 
 ```java title="core/.../listeners/JcrNodeListener.java"
 package com.myproject.core.listeners;
@@ -304,11 +302,10 @@ public class JcrNodeListener implements EventListener {
 
 Combine multiple types using bitwise OR: `Event.NODE_ADDED | Event.PROPERTY_CHANGED`
 
-:::warning
-JCR observation requires an **open JCR session** for the lifetime of the listener. You must manage
-this session carefully - open it in `@Activate` and close it in `@Deactivate`. Use a **service user**
-for this session, never an admin session.
-:::
+> [!warning]
+> JCR observation requires an **open JCR session** for the lifetime of the listener. You must manage
+> this session carefully - open it in `@Activate` and close it in `@Deactivate`. Use a **service user**
+> for this session, never an admin session.
 
 ---
 
@@ -755,10 +752,9 @@ public class ExternalChangeListener
 }
 ```
 
-:::info
-Implement `ExternalResourceChangeListener` in addition to `ResourceChangeListener` to also receive
-events originating from other cluster nodes. Without it, you only see local changes.
-:::
+> [!info]
+> Implement `ExternalResourceChangeListener` in addition to `ResourceChangeListener` to also receive
+> events originating from other cluster nodes. Without it, you only see local changes.
 
 ---
 

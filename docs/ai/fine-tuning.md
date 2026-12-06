@@ -31,11 +31,10 @@ Use the cheapest reliable adaptation that passes your evals.
 | Fine-tuning | Some or all model weights | Stable behavior, style, task format, narrow skills | It beats prompting/RAG on held-out evals |
 | Continued pretraining | Broad next-token training on domain corpus | Domain language before later instruction tuning | You have scale, data rights, and ML ops |
 
-:::warning
-Fine-tuning is usually the wrong tool for **knowledge injection**. It cannot cite sources, updates require
-new training, and the model may still hallucinate. If the question is "how do I teach the model our docs?",
-use [RAG](./rag.md) first.
-:::
+> [!warning]
+> Fine-tuning is usually the wrong tool for **knowledge injection**. It cannot cite sources, updates require
+> new training, and the model may still hallucinate. If the question is "how do I teach the model our docs?",
+> use [RAG](./rag.md) first.
 
 ## What fine-tuning is good for
 

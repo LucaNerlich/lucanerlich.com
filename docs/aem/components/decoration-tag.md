@@ -27,9 +27,8 @@ layout/grid classes have somewhere to live.
 `cq:htmlTag` is the component node that lets you control what that decoration element looks like - which HTML
 tag it uses and which attributes (most importantly `class`) it carries.
 
-:::info[Official documentation]
-- [Decoration Tag (Experience League, AEM 6.5)](https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/components/decoration-tag) - the canonical reference for `cq:htmlTag` and decoration behaviour
-:::
+> [!info] Official documentation
+> - [Decoration Tag (Experience League, AEM 6.5)](https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/components/decoration-tag) - the canonical reference for `cq:htmlTag` and decoration behaviour
 
 ## Where it lives: node structure
 
@@ -82,11 +81,10 @@ The class attribute on the decoration element is a **merge** of several sources:
 So a `cq:htmlTag` with `class="my-text-wrapper"` does not *replace* the component name - it is **added**
 alongside it. You end up with something like `class="text my-text-wrapper aem-GridColumn ..."`.
 
-:::note[You cannot remove the component-name class via `cq:htmlTag`]
-The component-name token comes from the include itself, not from `cq:htmlTag`. To change it you would have to
-rename the component (breaking existing content references) or suppress decoration entirely (see below).
-`cq:htmlTag` only lets you add classes/attributes and change the tag name.
-:::
+> [!note] You cannot remove the component-name class via `cq:htmlTag`
+> The component-name token comes from the include itself, not from `cq:htmlTag`. To change it you would have to
+> rename the component (breaking existing content references) or suppress decoration entirely (see below).
+> `cq:htmlTag` only lets you add classes/attributes and change the tag name.
 
 ## When it is helpful
 
@@ -186,18 +184,16 @@ is **never** decorated, even when a container or an include asks for decoration 
           cq:noDecoration="{Boolean}true"/>
 ```
 
-:::warning
-Without a decoration element, the Page Editor has no wrapper to attach its overlay to, so a
-`cq:noDecoration` component cannot be selected or edited on its own. Use it only for components that are
-rendered for code reuse, not for components authors drop into a layout container.
-:::
+> [!warning]
+> Without a decoration element, the Page Editor has no wrapper to attach its overlay to, so a
+> `cq:noDecoration` component cannot be selected or edited on its own. Use it only for components that are
+> rendered for code reuse, not for components authors drop into a layout container.
 
-:::tip[HTL includes do not decorate by default]
-Plain HTL code-reuse includes such as `data-sly-resource="child"` do **not** render a wrapper by default.
-Use `decoration=true`, `decorationTagName`, or the Page Editor's container includes when the child must be
-editable or needs layout classes. Empty decoration tags are also suppressed automatically when the component
-renders no output.
-:::
+> [!tip] HTL includes do not decorate by default
+> Plain HTL code-reuse includes such as `data-sly-resource="child"` do **not** render a wrapper by default.
+> Use `decoration=true`, `decorationTagName`, or the Page Editor's container includes when the child must be
+> editable or needs layout classes. Empty decoration tags are also suppressed automatically when the component
+> renders no output.
 
 ## Gotchas
 

@@ -117,11 +117,10 @@ Rapid Development Environment.
 5. Paste your diff index content into the file and save.
 6. Wait a few seconds and refresh. You should see a new version of the affected index.
 
-:::warning[Do not use immediate mode on large repositories]
-In this mode every edit to `diff.index` / `diff.json` immediately creates a new index version and starts
-reindexing. On a large repository that is expensive and slow. Never use it for Cloud Service **DEV**
-environments - use Pipeline Mode there instead.
-:::
+> [!warning] Do not use immediate mode on large repositories
+> In this mode every edit to `diff.index` / `diff.json` immediately creates a new index version and starts
+> reindexing. On a large repository that is expensive and slow. Never use it for Cloud Service **DEV**
+> environments - use Pipeline Mode there instead.
 
 ## Writing a diff.json
 
@@ -173,10 +172,9 @@ The example below adds a property to the OOTB `damAssetLucene` index and defines
 }
 ```
 
-:::note
-You do not need the Tika configuration of OOTB indexes in the diff. For a fully custom index, you only
-need a Tika configuration when the definition contains analyzed properties or an aggregation definition.
-:::
+> [!note]
+> You do not need the Tika configuration of OOTB indexes in the diff. For a fully custom index, you only
+> need a Tika configuration when the definition contains analyzed properties or an aggregation definition.
 
 ## Merge rules
 

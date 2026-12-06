@@ -38,10 +38,9 @@ A production prompt is usually assembled from several pieces:
 Use high-authority instructions for durable behavior, not per-user facts. Put the user's actual request in the
 user message. Keep data and instructions separated so the model can tell what to obey and what to read.
 
-:::note
-Provider names differ. The design idea is portable, but SDK fields are not: OpenAI documents `developer`
-messages and `instructions`; Anthropic Messages uses top-level `system`; Gemini supports system instructions.
-:::
+> [!note]
+> Provider names differ. The design idea is portable, but SDK fields are not: OpenAI documents `developer`
+> messages and `instructions`; Anthropic Messages uses top-level `system`; Gemini supports system instructions.
 
 ## Start with success criteria
 

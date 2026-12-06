@@ -28,6 +28,7 @@ import type {
   TocHeading,
 } from '../src/lib/content.ts'
 import { redirects as siteRedirects } from '../redirects.ts'
+import { remarkCallouts } from './callouts.ts'
 import { knownDemoNames, remarkDemoShortcodes } from './demo-shortcode.ts'
 import {
   renderNginxRedirects,
@@ -553,6 +554,7 @@ async function renderMarkdown(source: string, context: RenderContext): Promise<R
   const file = await unified()
     .use(remarkParse)
     .use(remarkGfm)
+    .use(remarkCallouts)
     .use(remarkMermaid, { sourceRel: context.sourceRel, logger: context.logger })
     .use(remarkDemoShortcodes, {
       sourceRel: context.sourceRel,

@@ -9,6 +9,14 @@ hidden: true
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- Render GitHub Alerts / Obsidian callouts (`> [!tip]`, `> [!info]`, …) that were left as raw Markdown after the docs-renderer cutover (Docusaurus `:::tip` fences never reached the HTML pipeline).
+
+### Changed
+- Migrated site callouts from Docusaurus `:::type` admonitions to `> [!type]` alert syntax; authoring docs now describe alerts as the supported surface.
+
 ## [2.2.0] - 2026-12-05
 
 ### Added

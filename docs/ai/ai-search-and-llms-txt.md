@@ -19,10 +19,9 @@ copilot-style assistants all combine retrieval, ranking, synthesis, and citation
 practical goal for a documentation site is simple: publish accurate, crawlable, semantically structured
 content that answer engines can quote without inventing missing context.
 
-:::warning
-Do not optimize for rumors. If a provider has not documented that it uses a file, crawler, or markup, treat
-it as an experiment, not an SEO requirement.
-:::
+> [!warning]
+> Do not optimize for rumors. If a provider has not documented that it uses a file, crawler, or markup, treat
+> it as an experiment, not an SEO requirement.
 
 ## How AI answer engines retrieve and cite
 
@@ -88,10 +87,9 @@ Check vendor docs before changing production `robots.txt`, because crawler names
 that appears in logs. Blocking it does not block Googlebot, Search indexing, or Search ranking. If you want
 Google Search visibility, do not block Googlebot by accident.
 
-:::note
-`robots.txt` is advisory crawler policy, not access control. Anything private must require authentication or
-authorization. Do not rely on `robots.txt` to protect confidential content.
-:::
+> [!note]
+> `robots.txt` is advisory crawler policy, not access control. Anything private must require authentication or
+> authorization. Do not rely on `robots.txt` to protect confidential content.
 
 ## A cautious robots.txt example
 

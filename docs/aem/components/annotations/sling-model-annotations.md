@@ -32,10 +32,9 @@ for [@ChildResource](./child-resource.md) and [@ExternalizedValueMapValue](./ext
 | [`@PostConstruct`](#postconstruct) | `javax.annotation` | Runs initialization logic after all fields are injected |
 | [`@Exporter`](#exporter) | `o.a.s.models.annotations` | Enables JSON/XML export of the model |
 
-:::tip
-The injector-specific annotations (like `@ValueMapValue`, `@OSGiService`, `@SlingObject`) are **always preferred**
-over the generic `@Inject`. They are self-documenting, type-safe, and avoid ambiguity about which injector is used.
-:::
+> [!tip]
+> The injector-specific annotations (like `@ValueMapValue`, `@OSGiService`, `@SlingObject`) are **always preferred**
+> over the generic `@Inject`. They are self-documenting, type-safe, and avoid ambiguity about which injector is used.
 
 ---
 
@@ -69,10 +68,9 @@ The choice of adaptable affects which injectors work and what data is available:
 | `SlingHttpServletRequest.class` | Everything - request, resource, session, WCM mode, script variables | **Default choice** for components rendered via HTL |
 | `Resource.class` | Resource properties, child resources, OSGi services | Utility models, child models for `@ChildResource`, unit tests |
 
-:::info
-If you use `Request` as the adaptable, you can still access the underlying resource via `@SlingObject`. If you use
-`Resource`, you **cannot** access request-scoped data (WCM mode, selectors, request attributes).
-:::
+> [!info]
+> If you use `Request` as the adaptable, you can still access the underlying resource via `@SlingObject`. If you use
+> `Resource`, you **cannot** access request-scoped data (WCM mode, selectors, request attributes).
 
 ### `defaultInjectionStrategy`
 
@@ -93,11 +91,10 @@ public class StrictModel {
 }
 ```
 
-:::tip
-Always set `defaultInjectionStrategy = DefaultInjectionStrategy.OPTIONAL` and only mark specific fields as
-`REQUIRED` when truly necessary. This prevents the entire model from silently returning `null` when one
-optional field is missing.
-:::
+> [!tip]
+> Always set `defaultInjectionStrategy = DefaultInjectionStrategy.OPTIONAL` and only mark specific fields as
+> `REQUIRED` when truly necessary. This prevents the entire model from silently returning `null` when one
+> optional field is missing.
 
 ---
 
@@ -242,11 +239,10 @@ public class WrapperModel {
 |-----------|---------|
 | `injectionStrategy` | `OPTIONAL`, `REQUIRED`, or `DEFAULT` |
 
-:::warning
-`@Self` delegation creates a new model instance via `adaptTo()`. If the target model's `adaptTo()` returns
-`null` (e.g. due to a missing required field), the `@Self` field will also be `null`. Always use
-`OPTIONAL` injection or null-check.
-:::
+> [!warning]
+> `@Self` delegation creates a new model instance via `adaptTo()`. If the target model's `adaptTo()` returns
+> `null` (e.g. due to a missing required field), the `@Self` field will also be `null`. Always use
+> `OPTIONAL` injection or null-check.
 
 ---
 
@@ -284,10 +280,9 @@ public class MyModel {
 | `SlingHttpServletRequest` | Yes | No |
 | `SlingHttpServletResponse` | Yes | No |
 
-:::tip
-Use `@SlingObject` for Sling framework objects. Don't use `@Inject` for these - `@SlingObject` is explicit
-and avoids ambiguity.
-:::
+> [!tip]
+> Use `@SlingObject` for Sling framework objects. Don't use `@Inject` for these - `@SlingObject` is explicit
+> and avoids ambiguity.
 
 ---
 
@@ -398,12 +393,11 @@ public class NavigationModel {
 | `resource` | `org.apache.sling.api.resource.Resource` | The current resource |
 | `resolver` | `org.apache.sling.api.resource.ResourceResolver` | The resource resolver |
 
-:::warning
-`@ScriptVariable` only works when the model is adapted from `SlingHttpServletRequest`. It requires the
-HTL scripting context to be active, which means it won't work in unit tests without mocking the bindings.
-Consider using `@SlingObject` for `resource`/`resolver` and injecting `PageManager` via
-`resourceResolver.adaptTo(PageManager.class)` in a `@PostConstruct` if you need better testability.
-:::
+> [!warning]
+> `@ScriptVariable` only works when the model is adapted from `SlingHttpServletRequest`. It requires the
+> HTL scripting context to be active, which means it won't work in unit tests without mocking the bindings.
+> Consider using `@SlingObject` for `resource`/`resolver` and injecting `PageManager` via
+> `resourceResolver.adaptTo(PageManager.class)` in a `@PostConstruct` if you need better testability.
 
 ---
 
@@ -455,10 +449,9 @@ request.setAttribute("analyticsId", "abc-123");
 private String trackingId;
 ```
 
-:::info
-Request attributes set via `data-sly-use` are only available for that specific model invocation. They are
-**not** available to other models on the same page unless explicitly forwarded.
-:::
+> [!info]
+> Request attributes set via `data-sly-use` are only available for that specific model invocation. They are
+> **not** available to other models on the same page unless explicitly forwarded.
 
 ---
 
@@ -517,11 +510,10 @@ priority order until one succeeds.
 private String title; // Could come from ValueMap, request attribute, or other injector
 ```
 
-:::warning
-`@Inject` is **ambiguous** - you can't tell which injector will handle it by reading the code. Always prefer
-the specific annotations (`@ValueMapValue`, `@OSGiService`, `@SlingObject`, etc.) instead. They are
-self-documenting and avoid unexpected injection sources.
-:::
+> [!warning]
+> `@Inject` is **ambiguous** - you can't tell which injector will handle it by reading the code. Always prefer
+> the specific annotations (`@ValueMapValue`, `@OSGiService`, `@SlingObject`, etc.) instead. They are
+> self-documenting and avoid unexpected injection sources.
 
 ### When `@Inject` is still useful
 
@@ -562,10 +554,9 @@ private String title;
 private String pageTitle;
 ```
 
-:::tip
-Since `@ValueMapValue` has a built-in `name` attribute, prefer `@ValueMapValue(name = "jcr:title")` over
-`@Inject @Named("jcr:title")`.
-:::
+> [!tip]
+> Since `@ValueMapValue` has a built-in `name` attribute, prefer `@ValueMapValue(name = "jcr:title")` over
+> `@Inject @Named("jcr:title")`.
 
 ---
 
@@ -593,11 +584,10 @@ private QueryBuilder queryBuilder;
 | `"osgi-services"` | OSGi services |
 | `"sling-object"` | Sling framework objects |
 
-:::tip
-If you find yourself using `@Inject @Source(...)`, you should almost certainly switch to the equivalent
-injector-specific annotation instead. For example, `@Inject @Source("valuemap")` is just a verbose
-way of writing `@ValueMapValue`.
-:::
+> [!tip]
+> If you find yourself using `@Inject @Source(...)`, you should almost certainly switch to the equivalent
+> injector-specific annotation instead. For example, `@Inject @Source("valuemap")` is just a verbose
+> way of writing `@ValueMapValue`.
 
 ---
 
@@ -618,10 +608,9 @@ public class MyModel {
 }
 ```
 
-:::info
-This specific pattern is rarely needed because `@ValueMapValue` already reads from the resource's ValueMap
-automatically, even when the model adapts from a request.
-:::
+> [!info]
+> This specific pattern is rarely needed because `@ValueMapValue` already reads from the resource's ValueMap
+> automatically, even when the model adapts from a request.
 
 ### Via types for delegation
 
@@ -659,9 +648,8 @@ Applies an LDAP filter when injecting OSGi services via `@Inject`. This is the `
 private SearchService searchService;
 ```
 
-:::tip
-Prefer `@OSGiService(filter = "...")` which combines source selection and filtering in a single annotation.
-:::
+> [!tip]
+> Prefer `@OSGiService(filter = "...")` which combines source selection and filtering in a single annotation.
 
 ---
 
@@ -698,20 +686,19 @@ private long sortOrder;
 | `booleanValues` | `boolean[]` |
 | `shortValues` | `short[]` |
 
-:::tip
-For simple defaults, a null-check in your getter is often cleaner and more readable:
-
-```java
-@ValueMapValue
-private String title;
-
-public String getTitle() {
-    return StringUtils.defaultIfBlank(title, "Untitled");
-}
-```
-
-Use `@Default` when you want the default applied at injection time (before `@PostConstruct` runs).
-:::
+> [!tip]
+> For simple defaults, a null-check in your getter is often cleaner and more readable:
+>
+> ```java
+> @ValueMapValue
+> private String title;
+>
+> public String getTitle() {
+>     return StringUtils.defaultIfBlank(title, "Untitled");
+> }
+> ```
+>
+> Use `@Default` when you want the default applied at injection time (before `@PostConstruct` runs).
 
 ---
 
@@ -803,10 +790,9 @@ Requesting `/content/my-site/en/home/jcr:content/mycomponent.model.json` returns
 }
 ```
 
-:::info
-To participate in the JSON export, your model must implement `ComponentExporter` and be registered with
-the `adapters` attribute. This is required for AEM SPA Editor integration.
-:::
+> [!info]
+> To participate in the JSON export, your model must implement `ComponentExporter` and be registered with
+> the `adapters` attribute. This is required for AEM SPA Editor integration.
 
 ---
 

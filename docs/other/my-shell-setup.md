@@ -22,12 +22,11 @@ The following steps setup my shell (zsh + oh-my-zsh).
     - https://starship.rs/presets/tokyo-night
     - `starship preset tokyo-night -o ~/.config/starship.toml`
 
-:::warning[Keep secrets out of your shell config]
-The dotfiles below are sanitized examples. **Never commit real tokens, passwords, or API keys to a
-shell profile** - they end up in your shell history, backups, and any synced dotfiles repo. Load
-secrets from an untracked file instead (see [Managing secrets](#managing-secrets) at the end of this
-page).
-:::
+> [!warning] Keep secrets out of your shell config
+> The dotfiles below are sanitized examples. **Never commit real tokens, passwords, or API keys to a
+> shell profile** - they end up in your shell history, backups, and any synced dotfiles repo. Load
+> secrets from an untracked file instead (see [Managing secrets](#managing-secrets) at the end of this
+> page).
 
 Example terminal tab in my home directory
 ![shell.png](assets/shell.png)
@@ -646,9 +645,8 @@ keep `.envrc` out of version control, and run `direnv allow` once per project.
 For shared machines or CI, prefer a real secrets manager (1Password CLI, `pass`, Vault, or your
 CI provider's secret store) over plaintext files.
 
-:::danger[Rotate leaked tokens]
-If a real token has ever been committed or pasted somewhere public, **revoke and regenerate it** --
-removing it from the file is not enough, because it remains in git history. Rotate
-[GitHub tokens](https://github.com/settings/tokens) and SonarQube tokens from their respective
-account settings.
-:::
+> [!danger] Rotate leaked tokens
+> If a real token has ever been committed or pasted somewhere public, **revoke and regenerate it** --
+> removing it from the file is not enough, because it remains in git history. Rotate
+> [GitHub tokens](https://github.com/settings/tokens) and SonarQube tokens from their respective
+> account settings.

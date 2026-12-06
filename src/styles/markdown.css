@@ -114,6 +114,75 @@
   margin-bottom: 0;
 }
 
+/* GitHub Alerts / Obsidian callouts: `> [!type] Title` (see plugins/callouts.ts). */
+.doc-content .callout {
+  --callout-color: var(--accent);
+  margin: 1.5em 0;
+  padding: 10px 18px;
+  border-left: 3px solid var(--callout-color);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: color-mix(in srgb, var(--callout-color) 9%, transparent);
+}
+
+.doc-content .callout[data-callout="tip"],
+.doc-content .callout[data-callout="success"] {
+  --callout-color: #12805c;
+}
+
+.doc-content .callout[data-callout="question"],
+.doc-content .callout[data-callout="warning"] {
+  --callout-color: #cb6f10;
+}
+
+.doc-content .callout[data-callout="failure"],
+.doc-content .callout[data-callout="danger"],
+.doc-content .callout[data-callout="bug"] {
+  --callout-color: var(--danger);
+}
+
+.doc-content .callout[data-callout="example"] {
+  --callout-color: #7e4bc4;
+}
+
+.doc-content .callout[data-callout="quote"] {
+  --callout-color: var(--text-muted);
+}
+
+html[data-theme="dark"] .doc-content .callout[data-callout="tip"],
+html[data-theme="dark"] .doc-content .callout[data-callout="success"] {
+  --callout-color: #33ab84;
+}
+
+html[data-theme="dark"] .doc-content .callout[data-callout="question"],
+html[data-theme="dark"] .doc-content .callout[data-callout="warning"] {
+  --callout-color: #f29423;
+}
+
+html[data-theme="dark"] .doc-content .callout[data-callout="example"] {
+  --callout-color: #a77ae8;
+}
+
+.doc-content .callout-title {
+  color: var(--callout-color);
+  font-weight: 700;
+}
+
+.doc-content summary.callout-title {
+  cursor: pointer;
+}
+
+.doc-content .callout-content {
+  margin-top: 0.5em;
+}
+
+.doc-content .callout-content > :first-child {
+  margin-top: 0;
+}
+
+.doc-content .callout-content > :last-child {
+  margin-bottom: 0;
+}
+
 .doc-content code {
   padding: 0.15em 0.38em;
   border: 1px solid var(--code-border);

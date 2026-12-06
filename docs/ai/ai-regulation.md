@@ -13,12 +13,11 @@ order: 26
 
 # AI Regulation for Builders
 
-:::note
-This page is not legal advice.
-It is an engineering snapshot as of September 2026.
-AI law changes quickly; verify the cited primary sources and talk to counsel before relying on dates,
-classifications, or obligations for a launch.
-:::
+> [!note]
+> This page is not legal advice.
+> It is an engineering snapshot as of September 2026.
+> AI law changes quickly; verify the cited primary sources and talk to counsel before relying on dates,
+> classifications, or obligations for a launch.
 
 Builders do not need to become lawyers, but they do need to know which facts lawyers and compliance teams
 will ask for: what the system does, which data it uses, who is affected, how humans supervise it, and what

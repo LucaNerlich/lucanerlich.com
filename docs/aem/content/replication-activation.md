@@ -25,9 +25,8 @@ flowchart LR
 3. **Transport** - The serialized payload is sent over HTTP(S) to the publish instance's replication receiver servlet.
 4. **Deserialize & Install** - The publish instance unpacks the payload and writes the nodes into its own repository.
 
-:::tip
-AEM serializes not just the page node but also its `jcr:content` subtree. Referenced assets and components are **not** automatically included - they must be activated separately (or via a workflow that handles references).
-:::
+> [!tip]
+> AEM serializes not just the page node but also its `jcr:content` subtree. Referenced assets and components are **not** automatically included - they must be activated separately (or via a workflow that handles references).
 
 ## Replication Agents
 
@@ -63,11 +62,10 @@ http://localhost:4502/etc/replication/agents.author/publish.html
 | **Max Retries** | `maxRetries` | Number of retry attempts before the item is marked as failed |
 | **Log Level** | `logLevel` | `error`, `info`, or `debug` - controls verbosity in the agent log |
 
-:::warning
-Always use a dedicated, non-admin replication user on publish (a regular user with a password,
-because service users cannot log in) with minimal write permissions for `transportUser`. Never use
-`admin` in production - a compromised publish instance could otherwise gain full author-level access.
-:::
+> [!warning]
+> Always use a dedicated, non-admin replication user on publish (a regular user with a password,
+> because service users cannot log in) with minimal write permissions for `transportUser`. Never use
+> `admin` in production - a compromised publish instance could otherwise gain full author-level access.
 
 ### Creating an Agent via CRXDE
 
@@ -120,9 +118,8 @@ The flush agent sends the following headers:
 | `Content-Type` | `application/octet-stream` | Required by the Dispatcher servlet |
 | `Content-Length` | `0` | No body is sent |
 
-:::tip
-You can configure the Dispatcher's `/invalidate` section to control which content types are flushed. Restrict invalidation to only the paths you need to avoid unnecessary cache misses across unrelated site trees.
-:::
+> [!tip]
+> You can configure the Dispatcher's `/invalidate` section to control which content types are flushed. Restrict invalidation to only the paths you need to avoid unnecessary cache misses across unrelated site trees.
 
 ## Programmatic Replication
 
@@ -178,11 +175,10 @@ options.setSuppressVersions(true);
 replicator.replicate(session, ReplicationActionType.ACTIVATE, "/content/mysite/en/page", options);
 ```
 
-:::warning
-Always wrap replication calls in proper error handling and ensure the `Session` is the request's
-(user) session, so AEM enforces the user's replicate permission. Use a service user only where
-there is no user context (jobs, workflow steps).
-:::
+> [!warning]
+> Always wrap replication calls in proper error handling and ensure the `Session` is the request's
+> (user) session, so AEM enforces the user's replicate permission. Use a service user only where
+> there is no user context (jobs, workflow steps).
 
 ## Tree Activation
 
@@ -237,11 +233,10 @@ public void activateTree(ResourceResolver resolver, Replicator replicator, Strin
 }
 ```
 
-:::tip
-For large subtrees (thousands of pages), prefer **Manage Publication** or a workflow using the
-**Tree Activation** workflow step. On AEM as a Cloud Service these replace the classic Tree Activation
-tool and avoid custom HTTP request timeouts.
-:::
+> [!tip]
+> For large subtrees (thousands of pages), prefer **Manage Publication** or a workflow using the
+> **Tree Activation** workflow step. On AEM as a Cloud Service these replace the classic Tree Activation
+> tool and avoid custom HTTP request timeouts.
 
 ## Reverse Replication
 
@@ -287,9 +282,8 @@ Published content is pushed to queues in a pipeline that all publish nodes subsc
 not configure individual replication agents - the infrastructure handles distribution, retries, and
 ordering automatically.
 
-:::tip
-On AEMaaCS, use the **Manage Publication** wizard or `replicator.replicate()` as usual. The API remains the same; only the transport layer changes under the hood.
-:::
+> [!tip]
+> On AEMaaCS, use the **Manage Publication** wizard or `replicator.replicate()` as usual. The API remains the same; only the transport layer changes under the hood.
 
 ## Replication Queue Monitoring
 
@@ -321,9 +315,8 @@ Common causes of stalled queues:
 
 When a replication attempt fails, the agent retries according to `retryDelay` and `maxRetries`. If all retries are exhausted, the item remains in the queue in a **failed** state. An administrator must manually retry or remove it.
 
-:::warning
-A single failed item blocks all subsequent items in the queue (FIFO ordering). Monitor queues proactively and set up alerts for queue depth thresholds.
-:::
+> [!warning]
+> A single failed item blocks all subsequent items in the queue (FIFO ordering). Monitor queues proactively and set up alerts for queue depth thresholds.
 
 ## Common Pitfalls
 

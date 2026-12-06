@@ -14,16 +14,15 @@ content errors, and improves the authoring experience by providing immediate, in
 This guide covers the built-in validation system, how to register custom validators, and a collection
 of ready-to-use validation examples.
 
-:::info[Official documentation]
-- [Using Validation in Granite UI](https://developer.adobe.com/experience-manager/reference-materials/6-5/granite-ui/api/jcr_root/libs/granite/ui/components/coral/foundation/clientlibs/foundation/js/validation/index.html) - the `foundation.validation` API (`validator`, `selector`, `validate/show/clear`)
-- [Granite UI `field` component](https://developer.adobe.com/experience-manager/reference-materials/6-5/granite-ui/api/jcr_root/libs/granite/ui/components/coral/foundation/form/field/index.html) - the `foundation-field` adapter the validators call
-- [TextField `validation` attribute](https://developer.adobe.com/experience-manager/reference-materials/6-5/granite-ui/api/jcr_root/libs/granite/ui/components/coral/foundation/form/textfield/index.html) - how a field declares a validator
-- [Creating a New Granite UI Field Component](https://experienceleague.adobe.com/en/docs/experience-manager-65-lts/content/implementing/developing/platform/granite-ui-component)
-
-The validation framework is **identical on AEM 6.5 and AEM as a Cloud Service** - the same
-`foundation-registry` API, the same field attributes, and the same `cq.authoring.dialog` clientlib
-category. Nothing in this guide is platform-specific.
-:::
+> [!info] Official documentation
+> - [Using Validation in Granite UI](https://developer.adobe.com/experience-manager/reference-materials/6-5/granite-ui/api/jcr_root/libs/granite/ui/components/coral/foundation/clientlibs/foundation/js/validation/index.html) - the `foundation.validation` API (`validator`, `selector`, `validate/show/clear`)
+> - [Granite UI `field` component](https://developer.adobe.com/experience-manager/reference-materials/6-5/granite-ui/api/jcr_root/libs/granite/ui/components/coral/foundation/form/field/index.html) - the `foundation-field` adapter the validators call
+> - [TextField `validation` attribute](https://developer.adobe.com/experience-manager/reference-materials/6-5/granite-ui/api/jcr_root/libs/granite/ui/components/coral/foundation/form/textfield/index.html) - how a field declares a validator
+> - [Creating a New Granite UI Field Component](https://experienceleague.adobe.com/en/docs/experience-manager-65-lts/content/implementing/developing/platform/granite-ui-component)
+>
+> The validation framework is **identical on AEM 6.5 and AEM as a Cloud Service** - the same
+> `foundation-registry` API, the same field attributes, and the same `cq.authoring.dialog` clientlib
+> category. Nothing in this guide is platform-specific.
 
 ## How Validation Works
 
@@ -250,25 +249,24 @@ There are two ways to attach a validator to a dialog field:
 </myField>
 ```
 
-:::info[Two selectors, two declaration paths]
-A common misconception is that `data-validation` and `data-foundation-validation` are
-AEMaaCS-vs-6.5. They are not - **both attributes work on both platforms**, and they map to the
-two different ways you can declare a validator on a field:
-
-| Declaration in the dialog | Attribute that ends up on the rendered HTML |
-|---|---|
-| `validation="my-rule"` on the field itself | `data-validation="my-rule"` |
-| `<granite:data foundation-validation="my-rule"/>` child node | `data-foundation-validation="my-rule"` |
-
-Match both so your validator triggers regardless of how a team member declared it:
-
-```javascript
-selector: "[data-validation~='my-rule'], [data-foundation-validation~='my-rule']",
-```
-
-Note the `~=` match - Granite concatenates multiple `validation` values with spaces, so exact
-`=` match can miss fields that have several validators.
-:::
+> [!info] Two selectors, two declaration paths
+> A common misconception is that `data-validation` and `data-foundation-validation` are
+> AEMaaCS-vs-6.5. They are not - **both attributes work on both platforms**, and they map to the
+> two different ways you can declare a validator on a field:
+>
+> | Declaration in the dialog | Attribute that ends up on the rendered HTML |
+> |---|---|
+> | `validation="my-rule"` on the field itself | `data-validation="my-rule"` |
+> | `<granite:data foundation-validation="my-rule"/>` child node | `data-foundation-validation="my-rule"` |
+>
+> Match both so your validator triggers regardless of how a team member declared it:
+>
+> ```javascript
+> selector: "[data-validation~='my-rule'], [data-foundation-validation~='my-rule']",
+> ```
+>
+> Note the `~=` match - Granite concatenates multiple `validation` values with spaces, so exact
+> `=` match can miss fields that have several validators.
 
 ---
 
@@ -407,30 +405,29 @@ Restricts a path field to only accept files with specific extensions (e.g. SVG i
 })(Granite.$);
 ```
 
-:::tip[Generic extension validator]
-For a reusable validator that works with any extension, use a `granite:data` attribute to pass the
-allowed extensions:
-
-```xml
-<granite:data
-    jcr:primaryType="nt:unstructured"
-    foundation-validation="file-extension"
-    allowed-extensions="jpg,jpeg,png,webp"/>
-```
-
-```javascript
-validate: function (el) {
-    var value = $(el).val().toString().trim();
-    var allowed = el.getAttribute("data-allowed-extensions");
-    if (value.length > 0 && allowed) {
-        var pattern = new RegExp("^.*\\.(" + allowed.replace(/,/g, "|") + ")$", "i");
-        if (!pattern.test(value)) {
-            return "Allowed file types: " + allowed;
-        }
-    }
-}
-```
-:::
+> [!tip] Generic extension validator
+> For a reusable validator that works with any extension, use a `granite:data` attribute to pass the
+> allowed extensions:
+>
+> ```xml
+> <granite:data
+>     jcr:primaryType="nt:unstructured"
+>     foundation-validation="file-extension"
+>     allowed-extensions="jpg,jpeg,png,webp"/>
+> ```
+>
+> ```javascript
+> validate: function (el) {
+>     var value = $(el).val().toString().trim();
+>     var allowed = el.getAttribute("data-allowed-extensions");
+>     if (value.length > 0 && allowed) {
+>         var pattern = new RegExp("^.*\\.(" + allowed.replace(/,/g, "|") + ")$", "i");
+>         if (!pattern.test(value)) {
+>             return "Allowed file types: " + allowed;
+>         }
+>     }
+> }
+> ```
 
 ### Multifield Min / Max Items
 
@@ -862,24 +859,23 @@ walk up to the enclosing `coral-multifield-item` to reach sibling fields.
 })(Granite.$);
 ```
 
-:::tip[Partner-field revalidation]
-Changing the "URL" input doesn't automatically re-run validation on the "Label" input. After the
-author edits one side, trigger a `checkValidity()` on the partner so a previously-invalid state
-clears:
-
-```javascript
-$(document).on("change blur", "[data-link-role]", function () {
-    var $row = $(this).closest("coral-multifield-item");
-    $row.find("[data-link-role]").each(function () {
-        var api = $(this).adaptTo("foundation-validation");
-        if (api) {
-            api.checkValidity();
-            api.updateUI();
-        }
-    });
-});
-```
-:::
+> [!tip] Partner-field revalidation
+> Changing the "URL" input doesn't automatically re-run validation on the "Label" input. After the
+> author edits one side, trigger a `checkValidity()` on the partner so a previously-invalid state
+> clears:
+>
+> ```javascript
+> $(document).on("change blur", "[data-link-role]", function () {
+>     var $row = $(this).closest("coral-multifield-item");
+>     $row.find("[data-link-role]").each(function () {
+>         var api = $(this).adaptTo("foundation-validation");
+>         if (api) {
+>             api.checkValidity();
+>             api.updateUI();
+>         }
+>     });
+> });
+> ```
 
 ### Async / Server-side Validation
 
@@ -972,13 +968,12 @@ SKU exist?", "is this URL reachable?". The Foundation API is synchronous, so the
 })(Granite.$);
 ```
 
-:::warning[Server-side validation is still required]
-Client-side async checks are a UX optimisation, not a security boundary. Re-validate critical rules in
-the server endpoint that performs the operation, in a workflow/process step, or in another trusted
-post-processing layer. A Sling Model `@PostConstruct` can detect and render warnings later, but it does
-not block the dialog POST that already saved content. See [Server-Side Validation](#server-side-validation)
-below.
-:::
+> [!warning] Server-side validation is still required
+> Client-side async checks are a UX optimisation, not a security boundary. Re-validate critical rules in
+> the server endpoint that performs the operation, in a workflow/process step, or in another trusted
+> post-processing layer. A Sling Model `@PostConstruct` can detect and render warnings later, but it does
+> not block the dialog POST that already saved content. See [Server-Side Validation](#server-side-validation)
+> below.
 
 ---
 
@@ -1257,21 +1252,20 @@ Add a `css.txt` next to `js.txt` in the clientlib folder and list `css/validatio
 `css` in the `.content.xml` categories / dependencies as needed. Remember: this CSS only runs inside
 dialogs, so it can't leak onto published pages.
 
-:::tip[Show which validator is failing]
-When debugging dialogs with many overlapping validators, surface the rule name on the wrapper -
-it survives re-renders and is easy to spot in the inspector:
-
-```javascript
-show: function (el, message) {
-    $(el).closest(".coral-Form-fieldwrapper").attr("data-failed", "my-rule");
-    /* ... */
-},
-clear: function (el) {
-    $(el).closest(".coral-Form-fieldwrapper").removeAttr("data-failed");
-    /* ... */
-}
-```
-:::
+> [!tip] Show which validator is failing
+> When debugging dialogs with many overlapping validators, surface the rule name on the wrapper -
+> it survives re-renders and is easy to spot in the inspector:
+>
+> ```javascript
+> show: function (el, message) {
+>     $(el).closest(".coral-Form-fieldwrapper").attr("data-failed", "my-rule");
+>     /* ... */
+> },
+> clear: function (el) {
+>     $(el).closest(".coral-Form-fieldwrapper").removeAttr("data-failed");
+>     /* ... */
+> }
+> ```
 
 ## Accessibility
 

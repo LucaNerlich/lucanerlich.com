@@ -147,10 +147,9 @@ A launcher watches for:
 | `excludeList` | Properties to ignore (prevents re-trigger loops) | `jcr:lastModified,cq:lastModified` |
 | `enabled` | Whether the launcher is active | `{Boolean}true` |
 
-:::warning
-Without a proper `excludeList`, a workflow that modifies the payload node will re-trigger its own launcher,
-creating an **infinite loop**. Always exclude metadata properties that your workflow writes.
-:::
+> [!warning]
+> Without a proper `excludeList`, a workflow that modifies the payload node will re-trigger its own launcher,
+> creating an **infinite loop**. Always exclude metadata properties that your workflow writes.
 
 ### Participants and the AEM Inbox
 
@@ -186,10 +185,9 @@ Steps to create a new model:
 6. Configure each step by double-clicking it
 7. Click **Sync** to publish the model to `/var/workflow/models/`
 
-:::tip
-Always click **Sync** after editing. The workflow editor works on a draft version - changes are not
-active until you sync.
-:::
+> [!tip]
+> Always click **Sync** after editing. The workflow editor works on a draft version - changes are not
+> active until you sync.
 
 ### Workflow step types
 
@@ -303,11 +301,10 @@ public class AutoTagProcessStep implements WorkflowProcess {
 The `process.label` OSGi property is the name that appears in the workflow model editor's step
 configuration dropdown.
 
-:::info[Process Step Arguments]
-You can pass arguments to a Process Step in the model editor. They are available via
-`metaDataMap.get("PROCESS_ARGS", String.class)`. For multiple arguments, use a delimiter
-(e.g. comma-separated) and parse them in your code.
-:::
+> [!info] Process Step Arguments
+> You can pass arguments to a Process Step in the model editor. They are available via
+> `metaDataMap.get("PROCESS_ARGS", String.class)`. For multiple arguments, use a delimiter
+> (e.g. comma-separated) and parse them in your code.
 
 ### Accessing the payload
 
@@ -591,10 +588,9 @@ public void enableAllLaunchers() throws WorkflowException {
 }
 ```
 
-:::tip
-A common pattern during bulk content migrations: disable launchers before the import, run the import,
-then re-enable launchers. This avoids thousands of workflow instances being created for every imported node.
-:::
+> [!tip]
+> A common pattern during bulk content migrations: disable launchers before the import, run the import,
+> then re-enable launchers. This avoids thousands of workflow instances being created for every imported node.
 
 ### Disabling a launcher via overlay
 
@@ -690,20 +686,19 @@ public class WatermarkRenditionStep implements WorkflowProcess {
 
 ### AEM as a Cloud Service: Asset microservices
 
-:::warning[AEMaaCS]
-On AEM as a Cloud Service, the DAM Update Asset workflow has been replaced by **Asset microservices**.
-Custom Java workflow steps for rendition generation **do not run** on AEMaaCS. Instead:
-
-- Rendition generation is handled by Adobe's cloud-native microservices
-- Custom processing uses **Processing Profiles** (configured in the DAM admin UI)
-- For advanced custom processing, use **Asset Compute workers** (Adobe I/O Runtime)
-- **Post-processing workflows** run after the microservices have finished and can still use custom
-Java steps (metadata, tagging, notifications, moving assets) - but should not generate renditions
-
-If you are building for AEMaaCS, plan your DAM customisations around Processing Profiles, Asset
-Compute, and post-processing workflows rather than extending DAM Update Asset. See
-[Asset Processing on AEMaaCS](../content/asset-processing.md) for the full picture.
-:::
+> [!warning] AEMaaCS
+> On AEM as a Cloud Service, the DAM Update Asset workflow has been replaced by **Asset microservices**.
+> Custom Java workflow steps for rendition generation **do not run** on AEMaaCS. Instead:
+>
+> - Rendition generation is handled by Adobe's cloud-native microservices
+> - Custom processing uses **Processing Profiles** (configured in the DAM admin UI)
+> - For advanced custom processing, use **Asset Compute workers** (Adobe I/O Runtime)
+> - **Post-processing workflows** run after the microservices have finished and can still use custom
+> Java steps (metadata, tagging, notifications, moving assets) - but should not generate renditions
+>
+> If you are building for AEMaaCS, plan your DAM customisations around Processing Profiles, Asset
+> Compute, and post-processing workflows rather than extending DAM Update Asset. See
+> [Asset Processing on AEMaaCS](../content/asset-processing.md) for the full picture.
 
 ---
 

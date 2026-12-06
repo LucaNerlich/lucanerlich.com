@@ -36,9 +36,8 @@ Pick whichever you prefer; the [app code below](#write-a-simple-app) works with 
 
 ## Security: localhost is not an auth boundary
 
-:::warning
-Do not expose a local model server unless you have added network access control.
-:::
+> [!warning]
+> Do not expose a local model server unless you have added network access control.
 
 Ollama's [FAQ](https://docs.ollama.com/faq) says the local server binds to `127.0.0.1:11434` by default and
 can be exposed by setting `OLLAMA_HOST`, for example `OLLAMA_HOST=0.0.0.0:11434`. Ollama's

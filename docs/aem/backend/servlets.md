@@ -58,11 +58,10 @@ There are two ways to register a servlet. **Resource-type registration is always
 | **Resource type** | Respects Sling security, ACLs apply, follows AEM patterns | Requires a resource with the matching type to exist |
 | **Path** | Works without a resource, simple URL | Bypasses Sling ACLs, must be explicitly allowed in the Sling Servlet Resolver config |
 
-:::warning
-Path-based servlets bypass JCR access controls. On AEMaaCS, only specific path prefixes are
-allowed (`/bin/`). Always prefer resource-type registration unless you have a specific reason
-to use paths.
-:::
+> [!warning]
+> Path-based servlets bypass JCR access controls. On AEMaaCS, only specific path prefixes are
+> allowed (`/bin/`). Always prefer resource-type registration unless you have a specific reason
+> to use paths.
 
 ## Servlet Registration Annotations
 
@@ -127,10 +126,9 @@ Sling provides two servlet base classes:
 | `SlingSafeMethodsServlet` | `doGet()`, `doHead()`, `doOptions()` | Read-only operations (GET endpoints, data sources) |
 | `SlingAllMethodsServlet` | All of the above + `doPost()`, `doPut()`, `doDelete()` | Write operations (form submissions, API mutations) |
 
-:::tip
-Always extend `SlingSafeMethodsServlet` if your servlet only handles GET requests. This makes the
-read-only intent explicit and prevents accidental POST handling.
-:::
+> [!tip]
+> Always extend `SlingSafeMethodsServlet` if your servlet only handles GET requests. This makes the
+> read-only intent explicit and prevents accidental POST handling.
 
 ---
 
@@ -416,10 +414,9 @@ public class CategoryDataSourceServlet extends SlingSafeMethodsServlet {
 }
 ```
 
-:::info
-The DataSource is set as a **request attribute**, not written to the response body. The Granite UI
-framework reads the attribute and renders the dropdown options automatically.
-:::
+> [!info]
+> The DataSource is set as a **request attribute**, not written to the response body. The Granite UI
+> framework reads the attribute and renders the dropdown options automatically.
 
 ### DataSource with JCR-based values
 

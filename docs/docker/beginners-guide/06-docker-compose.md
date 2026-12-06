@@ -33,9 +33,8 @@ docker compose version
 # Docker Compose version v2.27.0
 ```
 
-:::note
-The modern command is `docker compose` (two words, a plugin). The legacy standalone binary is `docker-compose` (hyphen). They are functionally equivalent. This guide uses the modern form.
-:::
+> [!note]
+> The modern command is `docker compose` (two words, a plugin). The legacy standalone binary is `docker-compose` (hyphen). They are functionally equivalent. This guide uses the modern form.
 
 ---
 

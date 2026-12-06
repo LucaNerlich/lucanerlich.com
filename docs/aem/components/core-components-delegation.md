@@ -154,20 +154,18 @@ How it works:
   had its `sling:resourceSuperType` - so you get the Core Component's own `TitleImpl`.
 - You override `getText()` and forward everything else.
 
-:::warning[Delegate every method]
-Core Components model interfaces declare their methods as `default` methods that either throw
-`UnsupportedOperationException` or return `null`. If you forget to forward a method, the code still
-compiles, but the first HTL expression or JSON export that calls it fails or silently renders
-nothing. Forward deprecated methods (such as `getLinkURL()`) as well, and when you upgrade Core
-Components, check the interface for new methods.
-:::
+> [!warning] Delegate every method
+> Core Components model interfaces declare their methods as `default` methods that either throw
+> `UnsupportedOperationException` or return `null`. If you forget to forward a method, the code still
+> compiles, but the first HTL expression or JSON export that calls it fails or silently renders
+> nothing. Forward deprecated methods (such as `getLinkURL()`) as well, and when you upgrade Core
+> Components, check the interface for new methods.
 
-:::tip[Lombok shortcut]
-Lombok's `@Delegate` can generate the forwarding methods for you
-(`@Delegate(excludes = Customised.class)` with a private interface listing the methods you
-override). It saves boilerplate, but the generated methods are invisible in code review and
-`@Delegate` is marked experimental by Lombok - many teams prefer the explicit version above.
-:::
+> [!tip] Lombok shortcut
+> Lombok's `@Delegate` can generate the forwarding methods for you
+> (`@Delegate(excludes = Customised.class)` with a private interface listing the methods you
+> override). It saves boilerplate, but the generated methods are invisible in code review and
+> `@Delegate` is marked experimental by Lombok - many teams prefer the explicit version above.
 
 ## 3. Adding new fields
 

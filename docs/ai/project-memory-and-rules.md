@@ -19,11 +19,10 @@ run, naming conventions, and security boundaries. That context lives in **projec
 **rules** - always-on (or glob-scoped) configuration distinct from on-demand [Agent Skills](./skills.md).
 Getting the split right keeps agents aligned without blowing the [context budget](./context-engineering.md).
 
-:::warning
-Treat these files as executable influence over an agent. Wrong commands, stale paths, or vague policies make
-agents confidently do the wrong thing. Keep examples copy-paste accurate and update memory when the project
-changes.
-:::
+> [!warning]
+> Treat these files as executable influence over an agent. Wrong commands, stale paths, or vague policies make
+> agents confidently do the wrong thing. Keep examples copy-paste accurate and update memory when the project
+> changes.
 
 ## The configuration stack
 

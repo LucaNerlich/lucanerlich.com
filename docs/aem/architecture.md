@@ -105,10 +105,9 @@ The `ResourceResolver` maps the URL path to a JCR node. Resolution respects seve
 
 The result is a `Resource` object that wraps the JCR node and exposes its properties.
 
-:::tip
-Use `/etc/map` for environment-specific URL shortening (e.g. stripping `/content/my-site/en` on publish) rather than
-hardcoding shortened URLs in your code. This keeps author and publish configurations independent.
-:::
+> [!tip]
+> Use `/etc/map` for environment-specific URL shortening (e.g. stripping `/content/my-site/en` on publish) rather than
+> hardcoding shortened URLs in your code. This keeps author and publish configurations independent.
 
 ### Step 3: Script and servlet resolution
 
@@ -288,17 +287,15 @@ public class GreetingModel {
 | **Sling Model** | Default choice for all components | Testable, fast, full AEM/Sling API access |
 | **JS Use-API** | Quick prototyping only | Server-side Rhino (ES5), slowest, no unit tests |
 
-:::tip
-Always prefer Sling Models. They are the recommended approach by Adobe and the community. See the
-[Sling Models page](./backend/sling-models.md) for detailed annotation reference and patterns.
-:::
+> [!tip]
+> Always prefer Sling Models. They are the recommended approach by Adobe and the community. See the
+> [Sling Models page](./backend/sling-models.md) for detailed annotation reference and patterns.
 
-:::note[Legacy: WCMUsePojo]
-Older codebases may still use `WCMUsePojo` (extend the class, override `activate()`, look up
-properties manually). It predates Sling Models, has no dependency injection, is harder to unit
-test, and should not be used in new code. If you inherit a project that uses it, migrate to Sling
-Models as components are touched.
-:::
+> [!note] Legacy: WCMUsePojo
+> Older codebases may still use `WCMUsePojo` (extend the class, override `activate()`, look up
+> properties manually). It predates Sling Models, has no dependency injection, is harder to unit
+> test, and should not be used in new code. If you inherit a project that uses it, migrate to Sling
+> Models as components are touched.
 
 ## Data Input
 
@@ -326,11 +323,10 @@ curl -u admin:admin -d "title=Updated Title" \
 - **Package Manager** - import `.zip` content packages (useful for migrations)
 - **Groovy Console** - run scripts for bulk content operations (see [Groovy Console](./groovy-console.md))
 
-:::warning
-The `SlingPostServlet` is powerful but dangerous if exposed on Publish. Ensure it is
-[restricted via OSGi configuration](https://experienceleague.adobe.com/en/docs/experience-manager-65/content/security/security-checklist)
-and blocked by the Dispatcher on all public-facing instances.
-:::
+> [!warning]
+> The `SlingPostServlet` is powerful but dangerous if exposed on Publish. Ensure it is
+> [restricted via OSGi configuration](https://experienceleague.adobe.com/en/docs/experience-manager-65/content/security/security-checklist)
+> and blocked by the Dispatcher on all public-facing instances.
 
 ## Data Retrieval
 
@@ -426,12 +422,11 @@ WHERE ISDESCENDANTNODE(page, '/content/my-site')
 ORDER BY content.[cq:lastModified] DESC
 ```
 
-:::warning
-Every query must be backed by an Oak index. Queries that trigger an index traversal are extremely slow and
-will log `WARN` messages like `Traversed 10000 nodes`. Check the query plan with `EXPLAIN` and create
-[custom Oak indexes](https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/practices/best-practices-for-queries-and-indexing)
-where needed.
-:::
+> [!warning]
+> Every query must be backed by an Oak index. Queries that trigger an index traversal are extremely slow and
+> will log `WARN` messages like `Traversed 10000 nodes`. Check the query plan with `EXPLAIN` and create
+> [custom Oak indexes](https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/practices/best-practices-for-queries-and-indexing)
+> where needed.
 
 ### GraphQL (headless)
 
@@ -585,10 +580,9 @@ public void readContent() {
 }
 ```
 
-:::tip
-Always use try-with-resources for service resource resolvers. A leaked resolver means a leaked JCR session,
-which eventually exhausts the session pool and brings down the instance.
-:::
+> [!tip]
+> Always use try-with-resources for service resource resolvers. A leaked resolver means a leaked JCR session,
+> which eventually exhausts the session pool and brings down the instance.
 
 ## Caching and Delivery
 

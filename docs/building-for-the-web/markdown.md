@@ -76,7 +76,7 @@ MDX is stricter than Markdown about JSX-looking syntax. Characters like `{`, `}`
 | Detection | Extension decides Markdown vs MDX                                        |
 | Extras    | GFM-style tables, task lists, strikethrough; footnotes enabled           |
 | Diagrams  | Fenced `mermaid` blocks - see [Mermaid Diagrams](./mermaid-diagrams.md) |
-| Callouts  | Docusaurus admonitions (`:::tip`, `:::warning`, ...)                     |
+| Callouts  | GitHub Alerts / Obsidian callouts (`> [!tip]`, `> [!warning]`, ...)      |
 | Links     | `trailingSlash: true` - prefer relative file paths or trailing `/`       |
 | Build     | `pnpm build` throws on broken Markdown links, images, and anchors        |
 
@@ -320,7 +320,7 @@ Full reference: [Mermaid Diagrams](./mermaid-diagrams.md).
 >
 > - John Gruber
 
-Nest with extra `>` markers. Lists and code fences work inside quotes. For editorial callouts on this site, prefer [admonitions](#admonitions) over nested blockquotes.
+Nest with extra `>` markers. Lists and code fences work inside quotes. For editorial callouts on this site, prefer [alerts](#alerts) over nested blockquotes.
 
 ## Tables (GFM)
 
@@ -404,33 +404,32 @@ syntax characters.
 
 In MDX, escape or wrap expressions that look like JSX (`\{`, `` `{'<'}` ``, or put ambiguous text in code spans).
 
-## Admonitions
+## Alerts
 
-Docusaurus adds fenced admonition blocks (not standard Markdown):
+This site renders [GitHub Alerts](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts)
+and [Obsidian callouts](https://help.obsidian.md/Editing+and+formatting/Callouts) -- same blockquote form:
 
 ```markdown
-:::tip
-Short tip body.
-:::
+> [!tip]
+> Short tip body.
 
-:::warning[Title override]
-Something easy to get wrong.
-:::
+> [!warning] Title override
+> Something easy to get wrong.
 
-:::danger
-Destructive action ahead.
-:::
+> [!danger]
+> Destructive action ahead.
 ```
 
-:::tip
-Short tip body.
-:::
+> [!tip]
+> Short tip body.
 
-:::warning[Title override]
-Something easy to get wrong.
-:::
+> [!warning] Title override
+> Something easy to get wrong.
 
-Common types: `note`, `tip`, `info`, `warning`, `danger`. Keep bodies short. If the callout is longer than a short paragraph plus an optional list, it probably wants its own section instead.
+> [!danger]
+> Destructive action ahead.
+
+Common types: `note`, `tip`, `info`, `important`, `warning`, `caution`, `danger`. Titles after the type are optional. Keep bodies short. If the callout is longer than a short paragraph plus an optional list, it probably wants its own section instead.
 
 ## MDX components
 
@@ -467,7 +466,7 @@ A minimal cheat sheet for choosing syntax:
 | Table / task list / `~~strike~~` | no | yes | yes (Markdown parts) |
 | Footnote | via plugin | yes here | yes here |
 | Mermaid fence | if tool supports | yes here | yes here |
-| Admonition `:::tip` | no | Docusaurus | Docusaurus |
+| Alert `> [!tip]` | no | yes here | yes here |
 | `<Chart />` component | no | no | yes |
 | Strict `{` / `<` handling | HTML rules | HTML rules | JSX rules |
 
@@ -501,9 +500,8 @@ Paragraphs separated by a blank line.
 [^1] footnote
 
 [^1]: definition
-:::tip
-Admonition
-:::
+> [!tip]
+> Alert / callout
 ```
 
 ````markdown

@@ -32,10 +32,9 @@ that model tier. Input and output are priced separately; output is often more ex
 | **Model tier** | Provider flagship/frontier models can cost many times more than mid-tier models for the same token count |
 | **Tool fan-out** | Each tool result is appended to context and re-sent on the next model call |
 
-:::tip
-Measure cost **per successful user outcome**, not per call. A cheap model that fails twice and retries can
-cost more than one frontier call that succeeds.
-:::
+> [!tip]
+> Measure cost **per successful user outcome**, not per call. A cheap model that fails twice and retries can
+> cost more than one frontier call that succeeds.
 
 ## What drives latency
 

@@ -57,10 +57,9 @@ Common indirect sources:
 - **Third-party skills and agent plugins** - skill prompts are code-like configuration: review them like
   dependencies, not like harmless prose.
 
-:::caution
-Everything returned by a tool is untrusted input. Treat it as data, not instruction. The LLM may not keep
-that distinction reliably once both are concatenated into one context window.
-:::
+> [!caution]
+> Everything returned by a tool is untrusted input. Treat it as data, not instruction. The LLM may not keep
+> that distinction reliably once both are concatenated into one context window.
 
 ## Exfiltration channels to close
 

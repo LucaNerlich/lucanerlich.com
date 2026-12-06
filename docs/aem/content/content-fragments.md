@@ -29,13 +29,12 @@ graph LR
     Fragment -->|API| Email
 ```
 
-:::info[Official documentation]
-- [Content Fragments - overview (Experience League)](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/assets/content-fragments/content-fragments)
-- [Managing Content Fragments](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/administering/content-fragments/managing)
-- [Content Fragment Models](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/assets/content-fragments/content-fragments-models)
-- [AEM GraphQL API for Content Fragments](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/headless/graphql-api/content-fragments)
-- [Headless delivery with Content Fragments & GraphQL](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/administering/content-fragments/content-delivery-with-graphql)
-:::
+> [!info] Official documentation
+> - [Content Fragments - overview (Experience League)](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/assets/content-fragments/content-fragments)
+> - [Managing Content Fragments](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/administering/content-fragments/managing)
+> - [Content Fragment Models](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/assets/content-fragments/content-fragments-models)
+> - [AEM GraphQL API for Content Fragments](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/headless/graphql-api/content-fragments)
+> - [Headless delivery with Content Fragments & GraphQL](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/administering/content-fragments/content-delivery-with-graphql)
 
 ## Content Fragment Models
 
@@ -122,12 +121,11 @@ environments); on AEM 6.5 use **Tools > Assets > Content Fragment Models**.
    versions.
 3. Use **Associated Content** to attach related DAM assets (collections) to the fragment.
 
-:::tip[Allow models on a folder]
-A model only appears in the **Create** dialog for folders where it is permitted. Configure this on
-the DAM folder's **Properties > Policies / Cloud Configuration** (or via the model's *Allowed Content
-Fragment Models* policy). See
-[Allowing Content Fragment Models on your Assets Folder](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/assets/content-fragments/content-fragments-models).
-:::
+> [!tip] Allow models on a folder
+> A model only appears in the **Create** dialog for folders where it is permitted. Configure this on
+> the DAM folder's **Properties > Policies / Cloud Configuration** (or via the model's *Allowed Content
+> Fragment Models* policy). See
+> [Allowing Content Fragment Models on your Assets Folder](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/assets/content-fragments/content-fragments-models).
 
 Reference: [Managing Content Fragment Models](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/administering/content-fragments/managing-content-fragment-models)
 and [Managing Content Fragments](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/administering/content-fragments/managing).
@@ -171,11 +169,10 @@ The exported `.content.xml` for a model field carries the Granite UI field type 
     valueType="string"/>
 ```
 
-:::tip[Treat model changes like schema migrations]
-Because the GraphQL schema is generated from the model, **adding** a field is backwards-compatible but
-**renaming or removing** one is a breaking change for every headless consumer. Version models
-deliberately and coordinate changes with client teams.
-:::
+> [!tip] Treat model changes like schema migrations
+> Because the GraphQL schema is generated from the model, **adding** a field is backwards-compatible but
+> **renaming or removing** one is a breaking change for every headless consumer. Version models
+> deliberately and coordinate changes with client teams.
 
 ---
 
@@ -202,13 +199,12 @@ structure is essential for programmatic access.
 │       └── dc:description = "..."
 ```
 
-:::info
-Content Fragment data lives under `jcr:content/data`. The `cq:model` reference sits on `data`, while
-field values sit on the variation node underneath (`master` by default, plus any custom variations).
-The element names match the field names defined in the model. Fragment/Content Reference fields
-are stored as a plain **String path**; switch the field to a multifield to get a **String array**
-of paths instead (see `relatedArticles` above).
-:::
+> [!info]
+> Content Fragment data lives under `jcr:content/data`. The `cq:model` reference sits on `data`, while
+> field values sit on the variation node underneath (`master` by default, plus any custom variations).
+> The element names match the field names defined in the model. Fragment/Content Reference fields
+> are stored as a plain **String path**; switch the field to a multifield to get a **String array**
+> of paths instead (see `relatedArticles` above).
 
 ### Variations
 

@@ -180,11 +180,10 @@ description: Generate descriptive commit messages from staged changes. Use when 
 | `paths` | No | Host-specific glob patterns scoping the skill to matching files (Cursor, Claude Code, VS Code/Copilot). |
 | `disable-model-invocation` | No | Host-specific explicit-invocation-only behavior (Cursor, Claude Code, VS Code/Copilot). |
 
-:::tip
-The `description` field is the trigger. Write in **third person**, include both **WHAT** the skill does and
-**WHEN** to use it, and add concrete trigger terms ("commit message", "staged diff", "PR review"). Vague
-descriptions like "helps with documents" rarely match reliably.
-:::
+> [!tip]
+> The `description` field is the trigger. Write in **third person**, include both **WHAT** the skill does and
+> **WHEN** to use it, and add concrete trigger terms ("commit message", "staged diff", "PR review"). Vague
+> descriptions like "helps with documents" rarely match reliably.
 
 ### Authoring rules
 

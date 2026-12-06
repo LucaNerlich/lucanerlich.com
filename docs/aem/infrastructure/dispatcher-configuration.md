@@ -21,9 +21,8 @@ Client → CDN → Dispatcher (Apache httpd + mod_dispatcher) → AEM Publish
 
 A well-tuned Dispatcher configuration can reduce publish-tier load by 80–95 %, dramatically improve response times, and harden the attack surface of your AEM installation.
 
-:::tip
-In AEMaaCS the Dispatcher configuration ships as part of your Git repository and is validated on every Cloud Manager pipeline run. Always test locally with the Dispatcher SDK before pushing.
-:::
+> [!tip]
+> In AEMaaCS the Dispatcher configuration ships as part of your Git repository and is validated on every Cloud Manager pipeline run. Always test locally with the Dispatcher SDK before pushing.
 
 ---
 
@@ -77,16 +76,14 @@ dispatcher/src/
 | `conf.dispatcher.d/` | Dispatcher module directives - farms, filters, cache, headers | `filters.any`, `rules.any`, `default.farm` |
 | `opt-in/` | Feature flags consumed by the Dispatcher SDK tooling | `USE_SOURCES_DIRECTLY` |
 
-:::warning
-Do **not** rename or restructure the top-level directories. The Cloud Manager pipeline validator expects exactly this layout and will reject the deployment if files are missing or misplaced.
-:::
+> [!warning]
+> Do **not** rename or restructure the top-level directories. The Cloud Manager pipeline validator expects exactly this layout and will reject the deployment if files are missing or misplaced.
 
-:::note
-In AEMaaCS, files such as `default_*.any`, `dispatcher.any`, `default.farm`, and
-`default.vhost` are baseline examples or immutable framework files. Put project changes in
-customer files such as `filters.any`, `rules.any`, `clientheaders.any`, custom vhosts, and custom
-farms. The Cloud runtime uses the current immutable versions even if you edit them locally.
-:::
+> [!note]
+> In AEMaaCS, files such as `default_*.any`, `dispatcher.any`, `default.farm`, and
+> `default.vhost` are baseline examples or immutable framework files. Put project changes in
+> customer files such as `filters.any`, `rules.any`, `clientheaders.any`, custom vhosts, and custom
+> farms. The Cloud runtime uses the current immutable versions even if you edit them locally.
 
 ---
 
@@ -105,9 +102,8 @@ Both delivery targets use the same `mod_dispatcher` binary, but the surrounding 
 | Hostname in `renders` | `default_renders.any` uses `${AEM_HOST}` and `${AEM_PORT}` from the cloud runtime / SDK | Real publish hostnames |
 | Opt-in flags | `opt-in/USE_SOURCES_DIRECTLY` | Not applicable |
 
-:::tip
-If you maintain a codebase that targets both AEMaaCS and 6.5, keep two farm files and use the `USE_SOURCES_DIRECTLY` marker only in the AEMaaCS profile. The validator will otherwise flag the 6.5-only constructs.
-:::
+> [!tip]
+> If you maintain a codebase that targets both AEMaaCS and 6.5, keep two farm files and use the `USE_SOURCES_DIRECTLY` marker only in the AEMaaCS profile. The validator will otherwise flag the 6.5-only constructs.
 
 ---
 
@@ -248,9 +244,8 @@ then evaluates `/virtualhosts` entries from top to bottom inside each farm. Keep
 include order (for example `00_default.farm`, `10_site.farm`) and place the broad fallback farm so
 it cannot shadow more specific farms.
 
-:::warning
-Forgetting `"localhost"` in `virtualhosts.any` is a classic cause of local SDK requests returning `404` - the Apache side accepts the request, but the Dispatcher farm silently declines it.
-:::
+> [!warning]
+> Forgetting `"localhost"` in `virtualhosts.any` is a classic cause of local SDK requests returning `404` - the Apache side accepts the request, but the Dispatcher farm silently declines it.
 
 ---
 
@@ -313,9 +308,8 @@ Filter rules are evaluated **top-to-bottom**, but the **last matching rule wins*
 | `/crx/*` | Deny | CRX/DE repository browser |
 | `/bin/*` | Deny | Internal servlets and workflow triggers |
 
-:::warning
-Overly permissive filter rules (e.g., `/0002 { /type "allow" /url "/*" }`) are the **number-one cause** of Dispatcher security incidents. Always deny by default and only allow explicit, known paths.
-:::
+> [!warning]
+> Overly permissive filter rules (e.g., `/0002 { /type "allow" /url "/*" }`) are the **number-one cause** of Dispatcher security incidents. Always deny by default and only allow explicit, known paths.
 
 ---
 
@@ -369,9 +363,8 @@ You can configure a **grace period** so that stale content is served while the D
 }
 ```
 
-:::tip
-A grace period of 2 seconds is usually sufficient to prevent a thundering-herd effect when a popular page is invalidated and dozens of requests arrive simultaneously.
-:::
+> [!tip]
+> A grace period of 2 seconds is usually sufficient to prevent a thundering-herd effect when a popular page is invalidated and dozens of requests arrive simultaneously.
 
 ---
 
@@ -416,9 +409,8 @@ RewriteCond %{REQUEST_URI} ^(.+)/$
 RewriteRule ^(.+)/$ $1 [R=301,L]
 ```
 
-:::tip
-Always test rewrite rules locally with `curl -v` against your Docker-based Dispatcher before pushing to Cloud Manager. Redirect loops are surprisingly easy to create.
-:::
+> [!tip]
+> Always test rewrite rules locally with `curl -v` against your Docker-based Dispatcher before pushing to Cloud Manager. Redirect loops are surprisingly easy to create.
 
 ---
 
@@ -452,9 +444,8 @@ The `statfileslevel` setting controls how deep in the directory tree `.stat` fil
 | `"3"` | `.stat` per third-level directory (e.g., `/content/mysite/en/`) | Good for multi-language sites |
 | `"4"+` | Deeper granularity - only nearby cached files are invalidated | Precise but more `.stat` file overhead |
 
-:::tip
-For a typical multi-language site with content under `/content/<site>/<language>/`, `statfileslevel "3"` is a good starting point. It ensures that flushing an English page does not invalidate cached German pages.
-:::
+> [!tip]
+> For a typical multi-language site with content under `/content/<site>/<language>/`, `statfileslevel "3"` is a good starting point. It ensures that flushing an English page does not invalidate cached German pages.
 
 ### Flush Agent Configuration
 
@@ -512,9 +503,8 @@ curl -s "https://www.mysite.com/news/sitemap.xml" \
   | xargs -P 4 curl -s -o /dev/null
 ```
 
-:::tip
-Warming is **not** a substitute for a proper grace period. If you rely exclusively on warming, a missed cron run leaves users waiting for slow first-byte times. Combine both: short grace period + post-deploy warm.
-:::
+> [!tip]
+> Warming is **not** a substitute for a proper grace period. If you rely exclusively on warming, a missed cron run leaves users waiting for slow first-byte times. Combine both: short grace period + post-deploy warm.
 
 ---
 
@@ -580,9 +570,8 @@ layers when using shared-cache directives:
 Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=60
 ```
 
-:::warning
-Never set long TTLs on personalized or authenticated content. Doing so caches user-specific data and serves it to other visitors. Use `Cache-Control: private, no-store` for such responses.
-:::
+> [!warning]
+> Never set long TTLs on personalized or authenticated content. Doing so caches user-specific data and serves it to other visitors. Use `Cache-Control: private, no-store` for such responses.
 
 ---
 
@@ -638,15 +627,14 @@ ls -la /mnt/var/www/html/content/mysite/en/
 stat /mnt/var/www/html/content/mysite/.stat
 ```
 
-:::tip
-Run the validator as a Git pre-commit hook so that broken configurations never reach your remote branch:
-
-```bash
-#!/bin/sh
-# .git/hooks/pre-commit
-./dispatcher-sdk/bin/validate.sh dispatcher/src || exit 1
-```
-:::
+> [!tip]
+> Run the validator as a Git pre-commit hook so that broken configurations never reach your remote branch:
+>
+> ```bash
+> #!/bin/sh
+> # .git/hooks/pre-commit
+> ./dispatcher-sdk/bin/validate.sh dispatcher/src || exit 1
+> ```
 
 ---
 
@@ -733,9 +721,8 @@ response.setHeader("Content-Security-Policy",
     "default-src 'self'; script-src 'self' 'nonce-" + nonce + "'");
 ```
 
-:::warning
-Don't set the same header in two layers. If both the CDN and Apache set `X-Frame-Options`, most CDNs emit a duplicate header which some browsers treat as a policy violation.
-:::
+> [!warning]
+> Don't set the same header in two layers. If both the CDN and Apache set `X-Frame-Options`, most CDNs emit a duplicate header which some browsers treat as a policy violation.
 
 ---
 
@@ -809,9 +796,8 @@ readinessProbe:
   periodSeconds: 10
 ```
 
-:::tip
-Keep the liveness probe Dispatcher-only and the readiness probe end-to-end. That way a brief publish outage marks the pod non-ready (traffic drains) without restarting the Dispatcher container.
-:::
+> [!tip]
+> Keep the liveness probe Dispatcher-only and the readiness probe end-to-end. That way a brief publish outage marks the pod non-ready (traffic drains) without restarting the Dispatcher container.
 
 ---
 
@@ -1329,9 +1315,8 @@ reference them in response transformations to avoid duplicating match logic.
 edge, do it there. Reserve Dispatcher rewrite rules for backend-specific transformations
 that need access to the AEM response.
 
-:::tip
-For the full specification, see the [Adobe documentation on CDN traffic configuration](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/content-delivery/cdn-configuring-traffic).
-:::
+> [!tip]
+> For the full specification, see the [Adobe documentation on CDN traffic configuration](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/content-delivery/cdn-configuring-traffic).
 
 ---
 
@@ -1379,9 +1364,8 @@ Many issues (broken links, missing assets, redirect loops) only surface when the
 
 Setting `statfileslevel "0"` in a multi-site installation means **every flush nukes the entire cache** across all sites. Review the level carefully based on your content tree depth.
 
-:::warning
-Always run `./bin/validate.sh` before committing. Cloud Manager will reject deployments with invalid Dispatcher configs, and a broken pipeline blocks all teams from deploying.
-:::
+> [!warning]
+> Always run `./bin/validate.sh` before committing. Cloud Manager will reject deployments with invalid Dispatcher configs, and a broken pipeline blocks all teams from deploying.
 
 ---
 

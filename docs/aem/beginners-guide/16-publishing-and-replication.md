@@ -74,10 +74,9 @@ author service is distributed to the publish service through Adobe-managed infra
 | Cache flush | Dispatcher Flush agent | Automatic Dispatcher invalidation; CDN expires by TTL |
 | API | `Replicator` | `Replicator` (still works) |
 
-:::note[Terminology]
-"Replication agent" is 6.5/AMS vocabulary. On AEMaaCS you will hear "content distribution". The
-authoring actions (Activate/Deactivate) and the `Replicator` API are the same on both.
-:::
+> [!note] Terminology
+> "Replication agent" is 6.5/AMS vocabulary. On AEMaaCS you will hear "content distribution". The
+> authoring actions (Activate/Deactivate) and the `Replicator` API are the same on both.
 
 ## Publishing programmatically
 

@@ -8,9 +8,8 @@ tags: [aem, performance, optimization]
 
 Performance in AEM spans multiple layers: content queries against the Oak repository, server-side rendering through Sling Models and HTL, caching at the Dispatcher level, and frontend delivery to the browser. Optimising only one layer while ignoring the others will leave bottlenecks on the table. This page walks through each layer with concrete techniques, code examples, and the most common pitfalls.
 
-:::tip[Rule of thumb]
-Measure first, optimise second. Use `request.log`, the query performance tool, and browser DevTools to find the real bottleneck before changing code.
-:::
+> [!tip] Rule of thumb
+> Measure first, optimise second. Use `request.log`, the query performance tool, and browser DevTools to find the real bottleneck before changing code.
 
 ---
 
@@ -61,9 +60,8 @@ AND node.[sling:resourceType] = 'mysite/components/article'
 
 If the plan says **traverse**, your query has no suitable index and must be fixed.
 
-:::warning[Traversal queries]
-A traversal warning in `error.log` - `*WARN* org.apache.jackrabbit.oak.plugins.index.Cursors$TraversingCursor Traversal query ... ; consider creating an index` - means Oak is walking the tree node by node. In production this can time out or bring the instance to its knees. **Never ignore traversal warnings.**
-:::
+> [!warning] Traversal queries
+> A traversal warning in `error.log` - `*WARN* org.apache.jackrabbit.oak.plugins.index.Cursors$TraversingCursor Traversal query ... ; consider creating an index` - means Oak is walking the tree node by node. In production this can time out or bring the instance to its knees. **Never ignore traversal warnings.**
 
 ### QueryBuilder Best Practices
 
@@ -86,9 +84,8 @@ SearchResult result = query.getResult();
 long approxTotal = result.getTotalMatches();
 ```
 
-:::warning[Never use `p.limit=-1`]
-Setting `p.limit=-1` fetches **every** matching node in a single call. On a large repository this can return hundreds of thousands of results, exhaust heap memory, and crash the instance. Always paginate.
-:::
+> [!warning] Never use `p.limit=-1`
+> Setting `p.limit=-1` fetches **every** matching node in a single call. On a large repository this can return hundreds of thousands of results, exhaust heap memory, and crash the instance. Always paginate.
 
 ### JCR-SQL2 Index Hints
 
@@ -264,9 +261,8 @@ Load non-critical JavaScript asynchronously so it does not block the initial ren
 <script src="/etc.clientlibs/mysite/clientlibs/interactions.js" defer></script>
 ```
 
-:::tip[Critical render path]
-Only the CSS and JS required for above-the-fold content should be render-blocking. Everything else should be `defer` or `async`.
-:::
+> [!tip] Critical render path
+> Only the CSS and JS required for above-the-fold content should be render-blocking. Everything else should be `defer` or `async`.
 
 ### Critical CSS Inlining
 
@@ -312,9 +308,8 @@ The Dispatcher is the first line of defence against unnecessary load on AEM publ
 
 ### Cache Hit Ratio Target
 
-:::tip[Aim for > 95 % cache hit ratio]
-Monitor the Dispatcher `access.log` and `dispatcher.log`. If fewer than 95 % of requests are served from cache, investigate your invalidation rules and cache filter configuration.
-:::
+> [!tip] Aim for > 95 % cache hit ratio
+> Monitor the Dispatcher `access.log` and `dispatcher.log`. If fewer than 95 % of requests are served from cache, investigate your invalidation rules and cache filter configuration.
 
 ### TTL vs Invalidation-Based Caching
 
@@ -410,9 +405,8 @@ try (ResourceResolver resolver = resolverFactory.getServiceResourceResolver(para
 }
 ```
 
-:::warning[Resolver leaks]
-A leaked `ResourceResolver` keeps an open JCR session, which holds repository state in memory. Over time this causes `OutOfMemoryError` and forces a restart. **Always** use try-with-resources.
-:::
+> [!warning] Resolver leaks
+> A leaked `ResourceResolver` keeps an open JCR session, which holds repository state in memory. Over time this causes `OutOfMemoryError` and forces a restart. **Always** use try-with-resources.
 
 ### Batch `session.save()` Calls
 
@@ -485,9 +479,8 @@ Or set a threshold via OSGi:
 }
 ```
 
-:::tip[`queryFailTraversal`]
-Setting `queryFailTraversal=true` causes traversal queries to **fail immediately** rather than running slowly. This is highly recommended in production to prevent runaway queries.
-:::
+> [!tip] `queryFailTraversal`
+> Setting `queryFailTraversal=true` causes traversal queries to **fail immediately** rather than running slowly. This is highly recommended in production to prevent runaway queries.
 
 ### JMX Beans for Repository Statistics
 
@@ -527,17 +520,15 @@ lets you run `EXPLAIN` queries, see which index is selected, and view the query 
 
 ## Common Pitfalls
 
-:::warning[Avoid these frequent mistakes]
-
-1. **Queries without indexes** - Every custom query must have a matching Oak index. Check with `EXPLAIN` before deploying.
-2. **ResourceResolver leaks** - Always close resolvers with try-with-resources. A single leaked resolver per request will eventually crash the instance.
-3. **Blocking JS in `<head>`** - Render-blocking scripts destroy Time to Interactive. Use `defer` or `async` for non-critical scripts.
-4. **Uncached Dispatcher paths** - If a URL pattern is not in the Dispatcher cache rules, every request hits publish. Audit `/cache/rules` regularly.
-5. **Over-invalidation** - A broad stat-file level or overly aggressive flush agents can nuke the entire cache on every activation. Use fine-grained invalidation rules.
-6. **`p.limit=-1` in QueryBuilder** - Fetches all results in one call. Always paginate.
-7. **Heavy `@PostConstruct` methods** - Run on every adaptation. Move expensive work into lazy getters.
-8. **Saving inside loops** - Each `resolver.commit()` / `session.save()` is a full repository commit. Batch writes.
-:::
+> [!warning] Avoid these frequent mistakes
+> 1. **Queries without indexes** - Every custom query must have a matching Oak index. Check with `EXPLAIN` before deploying.
+> 2. **ResourceResolver leaks** - Always close resolvers with try-with-resources. A single leaked resolver per request will eventually crash the instance.
+> 3. **Blocking JS in `<head>`** - Render-blocking scripts destroy Time to Interactive. Use `defer` or `async` for non-critical scripts.
+> 4. **Uncached Dispatcher paths** - If a URL pattern is not in the Dispatcher cache rules, every request hits publish. Audit `/cache/rules` regularly.
+> 5. **Over-invalidation** - A broad stat-file level or overly aggressive flush agents can nuke the entire cache on every activation. Use fine-grained invalidation rules.
+> 6. **`p.limit=-1` in QueryBuilder** - Fetches all results in one call. Always paginate.
+> 7. **Heavy `@PostConstruct` methods** - Run on every adaptation. Move expensive work into lazy getters.
+> 8. **Saving inside loops** - Each `resolver.commit()` / `session.save()` is a full repository commit. Batch writes.
 
 ---
 

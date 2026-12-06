@@ -8,17 +8,15 @@ order: 1
 
 # Touch UI / Author UI
 
-:::info
-The modern AEM authoring interface is officially called the **Touch UI** (also referred to as the
-Author UI). It replaced the legacy Classic UI and is the interface used across AEM 6.5 LTS and
-AEM as a Cloud Service.
-:::
+> [!info]
+> The modern AEM authoring interface is officially called the **Touch UI** (also referred to as the
+> Author UI). It replaced the legacy Classic UI and is the interface used across AEM 6.5 LTS and
+> AEM as a Cloud Service.
 
-:::note
-Classic UI is deprecated in AEM 6.5 and is not available in AEM as a Cloud Service. Authoring
-customisations should target the Touch-enabled authoring UI and load through authoring clientlib
-categories such as `cq.authoring.editor`, `cq.authoring.editor.hook`, or `cq.authoring.dialog`.
-:::
+> [!note]
+> Classic UI is deprecated in AEM 6.5 and is not available in AEM as a Cloud Service. Authoring
+> customisations should target the Touch-enabled authoring UI and load through authoring clientlib
+> categories such as `cq.authoring.editor`, `cq.authoring.editor.hook`, or `cq.authoring.dialog`.
 
 ## Add the Styles Plugin to the RTE
 

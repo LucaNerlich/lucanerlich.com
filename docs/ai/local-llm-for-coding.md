@@ -158,13 +158,12 @@ curl -s http://127.0.0.1:11434/api/version
 A JSON version string means you are talking to Ollama. `connection refused` means the app is not
 running, or it is bound somewhere else.
 
-:::warning
-Keep Ollama, LM Studio, and Open WebUI on localhost unless you have added authentication and a network
-control. Ollama binds to `127.0.0.1:11434` by default. `OLLAMA_HOST=0.0.0.0:11434` publishes an API
-with no auth. LM Studio API tokens are off until you enable them. Open WebUI authentication defaults
-to on (`WEBUI_AUTH=True`); do not set `WEBUI_AUTH=False` on a shared or exposed instance. The longer
-note is in [Build a Local LLM App](./local-llm-app.md#security-localhost-is-not-an-auth-boundary).
-:::
+> [!warning]
+> Keep Ollama, LM Studio, and Open WebUI on localhost unless you have added authentication and a network
+> control. Ollama binds to `127.0.0.1:11434` by default. `OLLAMA_HOST=0.0.0.0:11434` publishes an API
+> with no auth. LM Studio API tokens are off until you enable them. Open WebUI authentication defaults
+> to on (`WEBUI_AUTH=True`); do not set `WEBUI_AUTH=False` on a shared or exposed instance. The longer
+> note is in [Build a Local LLM App](./local-llm-app.md#security-localhost-is-not-an-auth-boundary).
 
 LM Studio is a reasonable server if you would rather download models in a GUI. Boykis ran Gemma that
 way. The model choice above does not change. Point Continue at
@@ -384,14 +383,13 @@ Read AGENTS.md, or the nearest project-memory file, before changing the build.
 Do not add a dependency, a workflow, or a config knob that the repo does not already use.
 ```
 
-:::note
-Continue's [codebase and documentation guide](https://docs.continue.dev/guides/codebase-documentation-awareness)
-deprecates `@Codebase`, `@Folder`, and `@Docs`. For the repo you have open, use agent mode's file and
-search tools, plus `.continue/rules`. For public docs while you are online, use an MCP server such as
-[Context7](https://github.com/upstash/context7). That server calls Context7's API, so it is not an
-offline feature. A key from their dashboard raises the rate limit; pass it with Continue's secrets
-support, not as a string committed in the repo.
-:::
+> [!note]
+> Continue's [codebase and documentation guide](https://docs.continue.dev/guides/codebase-documentation-awareness)
+> deprecates `@Codebase`, `@Folder`, and `@Docs`. For the repo you have open, use agent mode's file and
+> search tools, plus `.continue/rules`. For public docs while you are online, use an MCP server such as
+> [Context7](https://github.com/upstash/context7). That server calls Context7's API, so it is not an
+> offline feature. A key from their dashboard raises the rate limit; pass it with Continue's secrets
+> support, not as a string committed in the repo.
 
 ```yaml title=".continue/mcpServers/context7.yaml"
 name: Context7
@@ -487,11 +485,10 @@ and the GPU it uses is the one Ollama itself sees. `:cuda` is for Open WebUI's o
 inside the container. Skip it here, or Continue on the host will be looking at a different model
 store.
 
-:::warning[Docker Engine before 28.0.0]
-Publishing to `127.0.0.1` is the right bind, but on Docker Engine older than 28.0.0, hosts on the
-same layer-2 segment can still reach ports published to localhost. Use a firewall as well on those
-versions. See [Docker's port-publishing documentation](https://docs.docker.com/engine/network/port-publishing/).
-:::
+> [!warning] Docker Engine before 28.0.0
+> Publishing to `127.0.0.1` is the right bind, but on Docker Engine older than 28.0.0, hosts on the
+> same layer-2 segment can still reach ports published to localhost. Use a firewall as well on those
+> versions. See [Docker's port-publishing documentation](https://docs.docker.com/engine/network/port-publishing/).
 
 ### Docker Compose
 
@@ -531,11 +528,10 @@ deploy:
                   capabilities: [gpu]
 ```
 
-:::warning[Pin production images]
-`:main` and `:cuda` move. They are fine for a local experiment. Pin a release tag
-(`:<version>` or `:<version>-cuda`, from the Open WebUI quick start) before you need the setup to
-come back the same way. Back up `./data` before upgrades.
-:::
+> [!warning] Pin production images
+> `:main` and `:cuda` move. They are fine for a local experiment. Pin a release tag
+> (`:<version>` or `:<version>-cuda`, from the Open WebUI quick start) before you need the setup to
+> come back the same way. Back up `./data` before upgrades.
 
 ## In the editor
 
