@@ -186,10 +186,12 @@ export default function App({ initialPath }: AppProps) {
   }, [])
 
   useEffect(() => {
-    if (!searchOpen) return
+    if (!searchOpen && !sidebarOpen) return
 
     // Lock the viewport scrollport only. Also locking body can create a
     // second scroll container and fight scrollbar-gutter: stable on html.
+    // Sidebar drawer uses the same lock so body overscroll does not steal
+    // touch scrolling from the inner nav.
     const { documentElement } = document
     const previousOverflow = documentElement.style.overflow
     documentElement.style.overflow = 'hidden'
@@ -197,7 +199,7 @@ export default function App({ initialPath }: AppProps) {
     return () => {
       documentElement.style.overflow = previousOverflow
     }
-  }, [searchOpen])
+  }, [searchOpen, sidebarOpen])
 
   useEffect(() => {
     let stored: string | null = null

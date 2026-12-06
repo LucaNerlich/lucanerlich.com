@@ -981,17 +981,27 @@
     height: 30px;
   }
 
+  /*
+   * Drawer shell is fixed + transformed for the slide-in. Keep overflow on an
+   * inner nav (same pattern as .toc-mobile-panel / .toc-mobile-nav) so touch
+   * scrolling is not applied to the transformed element — that rubber-bands
+   * and snaps back on mobile instead of holding scroll position.
+   */
   .sidebar {
     position: fixed;
     top: 0;
     bottom: 0;
     left: 0;
     z-index: 60;
+    display: flex;
     width: min(320px, 86vw);
     height: 100vh;
-    padding: 0 14px 40px;
+    height: 100dvh;
+    flex-direction: column;
+    padding: 0;
     border-right: 1px solid var(--border);
     box-shadow: var(--shadow-lg);
+    overflow: hidden;
     transform: translateX(-102%);
     transition: transform 200ms ease;
   }
@@ -1001,14 +1011,14 @@
   }
 
   .sidebar-mobile-header {
-    position: sticky;
-    top: 0;
+    position: relative;
     z-index: 1;
     display: flex;
+    flex: none;
     height: 60px;
     align-items: center;
     justify-content: space-between;
-    margin: 0 -14px 14px;
+    margin: 0;
     padding: 0 14px 0 18px;
     border-bottom: 1px solid var(--border);
     background: var(--bg-subtle);
@@ -1017,6 +1027,17 @@
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 14px 14px 40px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
   }
 
   .sidebar-scrim {
