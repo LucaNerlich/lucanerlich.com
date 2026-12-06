@@ -9,6 +9,7 @@ import { ArrowIcon } from './components/Icons'
 import { demoLoaders, isDemoName } from './demos/registry'
 import type { DocsPage, NavPage } from './lib/content'
 import { flattenNav } from './lib/nav'
+import { enhanceMermaidDiagrams } from './lib/mermaid-download'
 import { ensurePageHtml, resolvePageHtml } from './lib/page-html'
 import { trackUmamiPageview } from './umami.ts'
 
@@ -347,6 +348,7 @@ function Article({ page, previous, next }: ArticleProps) {
 
     let cancelled = false
     const roots: Root[] = []
+    const disposeMermaid = enhanceMermaidDiagrams(container)
 
     const mountIslands = async () => {
       const nodes = container.querySelectorAll<HTMLElement>('[data-demo]')
@@ -367,6 +369,7 @@ function Article({ page, previous, next }: ArticleProps) {
 
     return () => {
       cancelled = true
+      disposeMermaid()
       for (const root of roots) {
         queueMicrotask(() => root.unmount())
       }
