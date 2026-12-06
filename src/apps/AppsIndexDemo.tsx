@@ -23,6 +23,13 @@ const APPS: AppEntry[] = [
             'Run a gift exchange: manage participants, draw names at random, and export a secret assignment file for each person.',
         icon: '🎁',
     },
+    {
+        slug: 'mermaid-playground',
+        title: 'Mermaid playground',
+        description:
+            'Live Mermaid editor with form builders, reusable snippets, Pele preview, and Download as PNG.',
+        icon: '📐',
+    },
 ]
 
 export default function AppsIndexDemo(): ReactNode {

@@ -11,6 +11,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- Mermaid playground app at `/apps/mermaid-playground/`: live Pele preview, form-driven builders and insertable snippets for non-experts, and Download as PNG (reuses the site Mermaid PNG export).
+- Mermaid playground shareable `?s=` URL state, debounced localStorage autosave, and undo/redo history.
+
 ### Fixed
 - Render GitHub Alerts / Obsidian callouts (`> [!tip]`, `> [!info]`, …) that were left as raw Markdown after the docs-renderer cutover (Docusaurus `:::tip` fences never reached the HTML pipeline).
 
