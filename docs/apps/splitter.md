@@ -5,6 +5,4 @@ slug: /apps/splitter
 hidden: true
 ---
 
-# Splitter
-
 {{demo:SplitterApp}}

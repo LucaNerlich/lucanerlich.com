@@ -259,9 +259,14 @@ export default function App({ initialPath }: AppProps) {
     currentIndex >= 0 && currentIndex < flatPages.length - 1
       ? flatPages[currentIndex + 1]
       : undefined
+  const appsRoute = isAppsRoute(route.pathname)
+  const showToc = Boolean(page?.headings.length) && !appsRoute
 
   return (
-    <div className="docs-shell" data-color-scheme={scheme}>
+    <div
+      className={`docs-shell${appsRoute ? ' is-apps' : ''}`}
+      data-color-scheme={scheme}
+    >
       <Topbar
         siteTitle={site.title}
         scheme={scheme}
@@ -270,7 +275,7 @@ export default function App({ initialPath }: AppProps) {
         onToggleScheme={toggleScheme}
       />
 
-      <div className={`docs-layout${page?.headings.length ? ' has-toc' : ''}`}>
+      <div className={`docs-layout${showToc ? ' has-toc' : ''}${appsRoute ? ' is-apps' : ''}`}>
         <Sidebar
           nav={nav}
           currentRoute={route.pathname}
@@ -285,13 +290,14 @@ export default function App({ initialPath }: AppProps) {
               page={page}
               previous={previousPage}
               next={nextPage}
+              appsLayout={appsRoute}
             />
           ) : (
             <NotFound />
           )}
         </main>
 
-        {page && page.headings.length > 0 && <Toc headings={page.headings} />}
+        {showToc && page && <Toc headings={page.headings} />}
       </div>
 
       <SiteFooter />
@@ -301,7 +307,7 @@ export default function App({ initialPath }: AppProps) {
           <SearchPalette
             open={searchOpen}
             nav={nav}
-            hasToc={Boolean(page?.headings.length)}
+            hasToc={showToc}
             onClose={() => setSearchOpen(false)}
             navigate={navigate}
           />
@@ -315,9 +321,11 @@ interface ArticleProps {
   page: DocsPage
   previous?: NavPage
   next?: NavPage
+  /** Shared `/apps/*` shell: full-bleed width, app islands own chrome. */
+  appsLayout?: boolean
 }
 
-function Article({ page, previous, next }: ArticleProps) {
+function Article({ page, previous, next, appsLayout = false }: ArticleProps) {
   const contentRef = useRef<HTMLDivElement>(null)
   const [html, setHtml] = useState(() => resolvePageHtml(page))
 
@@ -377,8 +385,8 @@ function Article({ page, previous, next }: ArticleProps) {
   }, [html])
 
   return (
-    <article className="doc">
-      {page.breadcrumb.length > 0 && (
+    <article className={appsLayout ? 'doc doc--app' : 'doc'}>
+      {!appsLayout && page.breadcrumb.length > 0 && (
         <nav className="breadcrumbs" aria-label="Breadcrumb">
           <ol>
             {page.breadcrumb.map((item, index) => {
@@ -397,9 +405,11 @@ function Article({ page, previous, next }: ArticleProps) {
         </nav>
       )}
 
-      <header className="doc-header">
-        <h1>{page.title}</h1>
-      </header>
+      {!appsLayout && (
+        <header className="doc-header">
+          <h1>{page.title}</h1>
+        </header>
+      )}
 
       <div
         ref={contentRef}
@@ -407,7 +417,7 @@ function Article({ page, previous, next }: ArticleProps) {
         dangerouslySetInnerHTML={{ __html: html }}
       />
 
-      {(previous || next) && (
+      {!appsLayout && (previous || next) && (
         <nav className="pager" aria-label="Previous and next pages">
           {previous ? (
             <a className="pager-link pager-previous" href={previous.route}>
@@ -461,6 +471,11 @@ function initialRoute(initialPath?: string): RouteState {
 function normalizePath(pathname: string): string {
   if (!pathname || pathname === '/') return '/'
   return pathname.endsWith('/') ? pathname : `${pathname}/`
+}
+
+/** Apps live under `/apps/` and use a full-bleed content shell. */
+function isAppsRoute(pathname: string): boolean {
+  return pathname === '/apps/' || pathname.startsWith('/apps/')
 }
 
 function decodeHash(hash: string): string {

@@ -5,6 +5,4 @@ slug: /apps
 hidden: true
 ---
 
-# Apps
-
 {{demo:AppsIndex}}

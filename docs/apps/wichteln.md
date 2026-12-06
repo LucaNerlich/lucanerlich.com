@@ -5,6 +5,4 @@ slug: /apps/wichteln
 hidden: true
 ---
 
-# Wichteln
-
 {{demo:WichtelnApp}}
