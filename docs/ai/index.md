@@ -43,5 +43,6 @@ Practical introductions to the building blocks of modern AI: large language mode
 - [Build a Local LLM App](./local-llm-app.md)
 - [Local & offline Copilot alternative](./local-llm-for-coding.md)
 - [AI Agent Harnesses](./agent-harnesses.md)
+- [Adobe CX Enterprise Coworker](./adobe-cx-enterprise-coworker.md)
 - [AI Glossary](./glossary.md)
 - [assets](./assets/)
