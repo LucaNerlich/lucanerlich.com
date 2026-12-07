@@ -475,8 +475,41 @@
 .exportGroup {
     display: inline-flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    gap: 2px;
     align-items: center;
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-subtle, var(--bg));
+}
+
+.exportButton {
+    appearance: none;
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 650;
+    min-height: 34px;
+    padding: 0.35rem 0.7rem;
+    cursor: pointer;
+}
+
+.exportButton:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.exportButton:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.exportButton:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
 }
 
 .zoomLabel {

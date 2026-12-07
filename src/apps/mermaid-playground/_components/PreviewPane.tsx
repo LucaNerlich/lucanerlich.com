@@ -3,6 +3,7 @@ import type {ReactNode} from 'react'
 import type {Mounted} from 'pele'
 import {
     copyMermaidPng,
+    copyMermaidSource,
     copyMermaidSvg,
     downloadMermaidPng,
     downloadMermaidSource,
@@ -164,7 +165,7 @@ export default function PreviewPane({
         successMessage?: string,
     ) => {
         const figure = figureRef.current
-        if (!figure && label !== 'mmd') return
+        if (!figure && label !== 'mmd' && label !== 'copy-mermaid') return
         setBusy(label)
         onCopyStatus?.(null)
         try {
@@ -234,35 +235,7 @@ export default function PreviewPane({
                     >
                         <button
                             type="button"
-                            className={styles.secondaryButton}
-                            onClick={() =>
-                                void runExport('mmd', () =>
-                                    downloadMermaidSource(source, 0),
-                                )
-                            }
-                            disabled={!source.trim() || Boolean(busy)}
-                            title="Download Mermaid source (.mmd)"
-                        >
-                            {busy === 'mmd' ? '…' : '.mmd'}
-                        </button>
-                        <button
-                            type="button"
-                            className={styles.secondaryButton}
-                            onClick={() =>
-                                void runExport('svg', () => {
-                                    const figure = figureRef.current
-                                    if (!figure) throw new Error('No diagram')
-                                    downloadMermaidSvg(figure, 0)
-                                })
-                            }
-                            disabled={exportDisabled}
-                            title="Download SVG"
-                        >
-                            {busy === 'svg' ? '…' : 'SVG'}
-                        </button>
-                        <button
-                            type="button"
-                            className={styles.primaryButton}
+                            className={styles.exportButton}
                             onClick={() =>
                                 void runExport('png', async () => {
                                     const figure = figureRef.current
@@ -277,7 +250,52 @@ export default function PreviewPane({
                         </button>
                         <button
                             type="button"
-                            className={styles.secondaryButton}
+                            className={styles.exportButton}
+                            onClick={() =>
+                                void runExport('svg', () => {
+                                    const figure = figureRef.current
+                                    if (!figure) throw new Error('No diagram')
+                                    downloadMermaidSvg(figure, 0)
+                                })
+                            }
+                            disabled={exportDisabled}
+                            title="Download SVG"
+                        >
+                            {busy === 'svg' ? '…' : 'SVG'}
+                        </button>
+                        <button
+                            type="button"
+                            className={styles.exportButton}
+                            onClick={() =>
+                                void runExport('mmd', () =>
+                                    downloadMermaidSource(source, 0),
+                                )
+                            }
+                            disabled={!source.trim() || Boolean(busy)}
+                            title="Download Mermaid source (.mmd)"
+                        >
+                            {busy === 'mmd' ? '…' : '.mmd'}
+                        </button>
+                        <button
+                            type="button"
+                            className={styles.exportButton}
+                            onClick={() =>
+                                void runExport(
+                                    'copy-mermaid',
+                                    async () => {
+                                        await copyMermaidSource(source)
+                                    },
+                                    'Mermaid copied',
+                                )
+                            }
+                            disabled={!source.trim() || Boolean(busy)}
+                            title="Copy Mermaid source to clipboard"
+                        >
+                            {busy === 'copy-mermaid' ? '…' : 'Copy Mermaid'}
+                        </button>
+                        <button
+                            type="button"
+                            className={styles.exportButton}
                             onClick={() =>
                                 void runExport(
                                     'copy-svg',
@@ -296,7 +314,7 @@ export default function PreviewPane({
                         </button>
                         <button
                             type="button"
-                            className={styles.secondaryButton}
+                            className={styles.exportButton}
                             onClick={() =>
                                 void runExport(
                                     'copy-png',

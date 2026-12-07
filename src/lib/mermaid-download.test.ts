@@ -26,11 +26,13 @@ const {
     bakeThemeIntoSvg,
     downloadMermaidSvg,
     downloadMermaidSource,
+    readMermaidSource,
+    copyMermaidSource,
     mermaidSvgMarkup,
 } = await import('./mermaid-download.ts')
 
 describe('enhanceMermaidDiagrams', () => {
-    it('appends an export bar after the SVG and stays idempotent', () => {
+    it('appends a unified export bar after the SVG and stays idempotent', () => {
         const root = document.createElement('div')
         root.innerHTML = `
             <figure class="mermaid-diagram" style="--pele-bg:#fff;--pele-fg:#111">
@@ -65,6 +67,37 @@ describe('enhanceMermaidDiagrams', () => {
 
         dispose()
         assert.equal(figure.querySelectorAll('.mermaid-download-bar').length, 0)
+        root.remove()
+    })
+
+    it('adds .mmd + Copy Mermaid when figure carries source JSON', () => {
+        const root = document.createElement('div')
+        root.innerHTML = `
+            <figure class="mermaid-diagram">
+                <svg class="pele" xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20"></svg>
+                <script type="application/json" class="mermaid-source">"flowchart LR\\n  A --> B"</script>
+            </figure>
+        `
+        document.body.append(root)
+
+        enhanceMermaidDiagrams(root)
+        const figure = root.querySelector('figure.mermaid-diagram')
+        assert.ok(figure)
+        assert.equal(figure.firstElementChild?.localName, 'svg')
+        assert.equal(readMermaidSource(figure), 'flowchart LR\n  A --> B')
+        const buttons = [...figure.querySelectorAll('button.mermaid-download')]
+        assert.equal(buttons.length, 6)
+        assert.deepEqual(
+            buttons.map((button) => button.getAttribute('aria-label')),
+            [
+                'Download diagram as PNG',
+                'Download diagram as SVG',
+                'Download Mermaid source',
+                'Copy Mermaid source to clipboard',
+                'Copy diagram SVG to clipboard',
+                'Copy diagram PNG to clipboard',
+            ],
+        )
         root.remove()
     })
 
@@ -136,6 +169,25 @@ describe('downloadMermaidSource', () => {
         } finally {
             document.createElement = originalCreate
         }
+    })
+})
+
+describe('copyMermaidSource', () => {
+    it('writes Mermaid text via clipboard.writeText fallback', async () => {
+        const writes: string[] = []
+        Object.defineProperty(globalThis, 'navigator', {
+            value: {
+                clipboard: {
+                    writeText: async (text: string) => {
+                        writes.push(text)
+                    },
+                },
+            },
+            configurable: true,
+        })
+
+        await copyMermaidSource('sequenceDiagram\n  A->>B: hi')
+        assert.deepEqual(writes, ['sequenceDiagram\n  A->>B: hi'])
     })
 })
 

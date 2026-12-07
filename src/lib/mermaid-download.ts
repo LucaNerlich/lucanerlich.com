@@ -45,36 +45,66 @@ type ExportAction = {
     run: (figure: HTMLElement, index: number) => void | Promise<void>
 }
 
-const ARTICLE_ACTIONS: ExportAction[] = [
-    {
-        label: 'PNG',
-        ariaLabel: 'Download diagram as PNG',
-        title: 'Download as PNG',
-        icon: DOWNLOAD_ICON,
-        run: (figure, index) => downloadMermaidPng(figure, index),
-    },
-    {
-        label: 'SVG',
-        ariaLabel: 'Download diagram as SVG',
-        title: 'Download as SVG',
-        icon: DOWNLOAD_ICON,
-        run: (figure, index) => downloadMermaidSvg(figure, index),
-    },
-    {
-        label: 'Copy SVG',
-        ariaLabel: 'Copy diagram SVG to clipboard',
-        title: 'Copy SVG',
-        icon: COPY_ICON,
-        run: (figure) => copyMermaidSvg(figure),
-    },
-    {
-        label: 'Copy PNG',
-        ariaLabel: 'Copy diagram PNG to clipboard',
-        title: 'Copy PNG',
-        icon: COPY_ICON,
-        run: (figure) => copyMermaidPng(figure),
-    },
-]
+/** One coherent export bar: downloads, then source, then clipboard copies. */
+function articleActions(figure: HTMLElement): ExportAction[] {
+    const source = readMermaidSource(figure)
+    const actions: ExportAction[] = [
+        {
+            label: 'PNG',
+            ariaLabel: 'Download diagram as PNG',
+            title: 'Download as PNG',
+            icon: DOWNLOAD_ICON,
+            run: (target, index) => downloadMermaidPng(target, index),
+        },
+        {
+            label: 'SVG',
+            ariaLabel: 'Download diagram as SVG',
+            title: 'Download as SVG',
+            icon: DOWNLOAD_ICON,
+            run: (target, index) => downloadMermaidSvg(target, index),
+        },
+    ]
+
+    if (source !== null) {
+        actions.push(
+            {
+                label: '.mmd',
+                ariaLabel: 'Download Mermaid source',
+                title: 'Download Mermaid (.mmd)',
+                icon: DOWNLOAD_ICON,
+                run: (_target, index) => downloadMermaidSource(source, index),
+            },
+            {
+                label: 'Copy Mermaid',
+                ariaLabel: 'Copy Mermaid source to clipboard',
+                title: 'Copy Mermaid source',
+                icon: COPY_ICON,
+                run: async () => {
+                    await copyMermaidSource(source)
+                },
+            },
+        )
+    }
+
+    actions.push(
+        {
+            label: 'Copy SVG',
+            ariaLabel: 'Copy diagram SVG to clipboard',
+            title: 'Copy SVG',
+            icon: COPY_ICON,
+            run: (target) => copyMermaidSvg(target),
+        },
+        {
+            label: 'Copy PNG',
+            ariaLabel: 'Copy diagram PNG to clipboard',
+            title: 'Copy PNG',
+            icon: COPY_ICON,
+            run: (target) => copyMermaidPng(target),
+        },
+    )
+
+    return actions
+}
 
 // ------------------------------------------------------------------
 // Public API
@@ -104,7 +134,7 @@ export function enhanceMermaidDiagrams(root: ParentNode): () => void {
         bar.setAttribute('aria-label', 'Diagram export')
 
         const buttonCleanups: Array<() => void> = []
-        for (const action of ARTICLE_ACTIONS) {
+        for (const action of articleActions(figure)) {
             const button = figure.ownerDocument.createElement('button')
             button.type = 'button'
             button.className = BUTTON_CLASS
@@ -130,7 +160,8 @@ export function enhanceMermaidDiagrams(root: ParentNode): () => void {
             })
         }
 
-        // After the SVG so Pele zoom still sees svg as firstElementChild.
+        // After the SVG (and optional source script) so Pele zoom still
+        // sees svg as firstElementChild.
         figure.append(bar)
 
         cleanups.push(() => {
@@ -181,6 +212,34 @@ export function downloadMermaidSource(source: string, index = 0): void {
     const text = source.endsWith('\n') ? source : `${source}\n`
     const blob = new Blob([text], {type: 'text/plain;charset=utf-8'})
     triggerDownload(blob, `mermaid-diagram-${index + 1}.mmd`)
+}
+
+/**
+ * Read build-time Mermaid source from a docs figure
+ * (`script.mermaid-source[type=application/json]`).
+ */
+export function readMermaidSource(figure: HTMLElement): string | null {
+    const script = figure.querySelector(
+        ':scope > script.mermaid-source[type="application/json"]',
+    )
+    // Avoid `instanceof HTMLScriptElement` -- happy-dom tests may omit that global.
+    if (!(script instanceof Element) || script.tagName !== 'SCRIPT') return null
+    const raw = script.textContent?.trim()
+    if (!raw) return null
+    try {
+        const value: unknown = JSON.parse(raw)
+        return typeof value === 'string' && value.length > 0 ? value : null
+    } catch {
+        return null
+    }
+}
+
+/** Copy Mermaid diagram source text to the clipboard. */
+export async function copyMermaidSource(source: string): Promise<void> {
+    await writeClipboard(
+        {'text/plain': new Blob([source], {type: 'text/plain'})},
+        source,
+    )
 }
 
 /** Copy a themed SVG (markup) to the clipboard. */
