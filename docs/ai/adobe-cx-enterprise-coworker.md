@@ -89,10 +89,10 @@ architecture-beta
     goal:R -- L:llm
     llm:B -- T:skills
     llm:B -- T:memory
-    llm:R -- L:tools
+    llm:R -- L:gov
+    gov:R -- L:tools
     tools:B -- T:data
-    tools:R -- L:gov
-    gov:T -- B:llm
+    tools:T -- B:llm
 ```
 
 ### Extensibility: plugins, skills, MCP
@@ -121,7 +121,8 @@ architecture-beta
     service mcp(server)[MCP servers] in customize
     service ajo(server)[Journey Optimizer] in targets
     service rtdcp(database)[Real-Time CDP] in targets
-    service workfront(blank)[Workfront Target] in targets
+    service workfront(blank)[Workfront] in targets
+    service target(blank)[Adobe Target] in targets
 
     chat:R -- L:plugin
     plugin:B -- T:skill
@@ -129,6 +130,7 @@ architecture-beta
     mcp:R -- L:ajo
     mcp:R -- L:rtdcp
     mcp:R -- L:workfront
+    mcp:R -- L:target
 ```
 
 ## Governance and human checkpoints
@@ -179,7 +181,7 @@ architecture-beta
     service harness(server)[CX harness] in coworker
     service sites(server)[Sites] in aemcs
     service assets(disk)[Assets] in aemcs
-    service target(blank)[Adobe Target] in aemcs
+    service target(blank)[Adobe Target]
 
     author:R -- L:rail
     rail:R -- L:harness
@@ -232,14 +234,16 @@ architecture-beta
     group external(cloud)[External AI]
     group adobe(cloud)[Adobe CX]
 
-    service copilot(internet)[M365 Copilot]
-    service claude(internet)[Claude ChatGPT]
+    service copilot(internet)[M365 Copilot] in external
+    service claude(internet)[Claude] in external
+    service chatgpt(internet)[ChatGPT] in external
     service gateway(server)[Coworker gateway] in adobe
     service harness(server)[CX harness] in adobe
-    service apps(database)[CX Enterprise apps] in adobe
+    service apps(server)[CX Enterprise apps] in adobe
 
     copilot:R -- L:gateway
     claude:R -- L:gateway
+    chatgpt:R -- L:gateway
     gateway:R -- L:harness
     harness:B -- T:apps
 ```
