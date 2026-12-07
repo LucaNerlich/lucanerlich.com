@@ -31,12 +31,14 @@ when syncing the vendor again.
 
 **Upstream:** Mermaid multi-format export (`src/lib/mermaid-download.ts`, wired from
 `Article` in `src/App.tsx`, styles on `.mermaid-download-bar` / `.mermaid-download` in
-`src/styles/markdown.css`). Each Pele `.mermaid-diagram` figure gets PNG/SVG download
-plus copy-SVG/copy-PNG controls. Playground also offers `.mmd` source download via the
-same helpers. Export uses the **current** theme’s `--pele-*` colors plus a solid
-`--pele-bg` fill for PNG. Controls append after the SVG (normal flow) so Pele
-`enableZoom`’s `firstElementChild` lookup stays intact. Ported to docs-renderer
-(`cursor/mermaid-multi-export-77fa`).
+`src/styles/markdown.css`). Each Pele `.mermaid-diagram` figure gets one unified
+export bar: PNG/SVG download, `.mmd` + **Copy Mermaid** when build-time source is
+embedded (`script.mermaid-source`), plus copy-SVG/copy-PNG. Playground uses the same
+helpers in a matching segmented export group. Export uses the **current** theme’s
+`--pele-*` colors plus a solid `--pele-bg` fill for PNG. Controls append after the
+SVG (normal flow) so Pele `enableZoom`’s `firstElementChild` lookup stays intact.
+Ported to docs-renderer (`cursor/copy-mermaid-unified-export-9000`; prior
+`cursor/mermaid-multi-export-77fa` / #25).
 
 **Upstream:** search index quality (`plugins/search-chunk.ts`,
 `SearchPalette` match snippets, Topbar prefetch + platform ⌘/Ctrl hint,

@@ -588,9 +588,12 @@ function remarkMermaid(options: { sourceRel: string; logger: DocsLogger }) {
           icons: peleArchitectureIcon,
         })
         diagramIndex += 1
+        // Keep SVG as firstElementChild for Pele zoom; JSON-escape `<` so
+        // a `</script>` in the diagram source cannot break out of the tag.
+        const sourceJson = JSON.stringify(node.value).replace(/</g, '\\u003c')
         parent.children[index] = {
           type: 'html',
-          value: `<figure class="mermaid-diagram">${svg}</figure>`,
+          value: `<figure class="mermaid-diagram">${svg}<script type="application/json" class="mermaid-source">${sourceJson}</script></figure>`,
         } as Html
       } catch (error) {
         options.logger.warn(
