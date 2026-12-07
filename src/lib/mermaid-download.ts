@@ -13,7 +13,10 @@
 
 const ENHANCED = 'data-mermaid-download'
 const BAR_CLASS = 'mermaid-download-bar'
-const BUTTON_CLASS = 'mermaid-download'
+const MENU_CLASS = 'mermaid-export-menu'
+const TRIGGER_CLASS = 'mermaid-download'
+const PANEL_CLASS = 'mermaid-export-panel'
+const ITEM_CLASS = 'mermaid-export-item'
 
 const THEME_VARS = [
     '--pele-bg',
@@ -37,73 +40,180 @@ const DOWNLOAD_ICON =
 const COPY_ICON =
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
 
+const CHEVRON_ICON =
+    '<svg class="mermaid-export-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>'
+
 type ExportAction = {
     label: string
     ariaLabel: string
-    title: string
-    icon: string
     run: (figure: HTMLElement, index: number) => void | Promise<void>
 }
 
-/** One coherent export bar: downloads, then source, then clipboard copies. */
-function articleActions(figure: HTMLElement): ExportAction[] {
+type ExportMenu = {
+    id: string
+    label: string
+    ariaLabel: string
+    icon: string
+    items: ExportAction[]
+}
+
+/** One bar with Download + Copy menus (not a flat row of format buttons). */
+function articleMenus(figure: HTMLElement): ExportMenu[] {
     const source = readMermaidSource(figure)
-    const actions: ExportAction[] = [
+
+    const downloadItems: ExportAction[] = [
         {
             label: 'PNG',
             ariaLabel: 'Download diagram as PNG',
-            title: 'Download as PNG',
-            icon: DOWNLOAD_ICON,
             run: (target, index) => downloadMermaidPng(target, index),
         },
         {
             label: 'SVG',
             ariaLabel: 'Download diagram as SVG',
-            title: 'Download as SVG',
-            icon: DOWNLOAD_ICON,
             run: (target, index) => downloadMermaidSvg(target, index),
         },
     ]
-
     if (source !== null) {
-        actions.push(
-            {
-                label: '.mmd',
-                ariaLabel: 'Download Mermaid source',
-                title: 'Download Mermaid (.mmd)',
-                icon: DOWNLOAD_ICON,
-                run: (_target, index) => downloadMermaidSource(source, index),
-            },
-            {
-                label: 'Copy Mermaid',
-                ariaLabel: 'Copy Mermaid source to clipboard',
-                title: 'Copy Mermaid source',
-                icon: COPY_ICON,
-                run: async () => {
-                    await copyMermaidSource(source)
-                },
-            },
-        )
+        downloadItems.push({
+            label: '.mmd',
+            ariaLabel: 'Download Mermaid source',
+            run: (_target, index) => downloadMermaidSource(source, index),
+        })
     }
 
-    actions.push(
+    const copyItems: ExportAction[] = []
+    if (source !== null) {
+        copyItems.push({
+            label: 'Mermaid',
+            ariaLabel: 'Copy Mermaid source to clipboard',
+            run: async () => {
+                await copyMermaidSource(source)
+            },
+        })
+    }
+    copyItems.push(
         {
-            label: 'Copy SVG',
+            label: 'SVG',
             ariaLabel: 'Copy diagram SVG to clipboard',
-            title: 'Copy SVG',
-            icon: COPY_ICON,
             run: (target) => copyMermaidSvg(target),
         },
         {
-            label: 'Copy PNG',
+            label: 'PNG',
             ariaLabel: 'Copy diagram PNG to clipboard',
-            title: 'Copy PNG',
-            icon: COPY_ICON,
             run: (target) => copyMermaidPng(target),
         },
     )
 
-    return actions
+    return [
+        {
+            id: 'download',
+            label: 'Download',
+            ariaLabel: 'Download diagram',
+            icon: DOWNLOAD_ICON,
+            items: downloadItems,
+        },
+        {
+            id: 'copy',
+            label: 'Copy',
+            ariaLabel: 'Copy diagram',
+            icon: COPY_ICON,
+            items: copyItems,
+        },
+    ]
+}
+
+function setMenuOpen(
+    menu: HTMLElement,
+    trigger: HTMLButtonElement,
+    panel: HTMLElement,
+    open: boolean,
+): void {
+    menu.classList.toggle('is-open', open)
+    trigger.setAttribute('aria-expanded', open ? 'true' : 'false')
+    if (open) panel.removeAttribute('hidden')
+    else panel.setAttribute('hidden', '')
+}
+
+function closeMenusInBar(bar: HTMLElement, except?: HTMLElement): void {
+    for (const menu of bar.querySelectorAll<HTMLElement>(`.${MENU_CLASS}`)) {
+        if (except && menu === except) continue
+        const trigger = menu.querySelector<HTMLButtonElement>(`.${TRIGGER_CLASS}`)
+        const panel = menu.querySelector<HTMLElement>(`.${PANEL_CLASS}`)
+        if (trigger && panel) setMenuOpen(menu, trigger, panel, false)
+    }
+}
+
+function mountExportMenu(
+    bar: HTMLElement,
+    figure: HTMLElement,
+    index: number,
+    menuDef: ExportMenu,
+): () => void {
+    const doc = figure.ownerDocument
+    const menu = doc.createElement('div')
+    menu.className = MENU_CLASS
+    menu.dataset.menu = menuDef.id
+
+    const trigger = doc.createElement('button')
+    trigger.type = 'button'
+    trigger.className = TRIGGER_CLASS
+    trigger.setAttribute('aria-haspopup', 'menu')
+    trigger.setAttribute('aria-expanded', 'false')
+    trigger.setAttribute('aria-label', menuDef.ariaLabel)
+    trigger.title = menuDef.label
+    trigger.innerHTML = `${menuDef.icon}<span class="mermaid-download-label">${menuDef.label}</span>${CHEVRON_ICON}`
+
+    const panel = doc.createElement('div')
+    panel.className = PANEL_CLASS
+    panel.setAttribute('role', 'menu')
+    panel.setAttribute('aria-label', menuDef.ariaLabel)
+    panel.setAttribute('hidden', '')
+
+    const itemCleanups: Array<() => void> = []
+    for (const action of menuDef.items) {
+        const item = doc.createElement('button')
+        item.type = 'button'
+        item.className = ITEM_CLASS
+        item.setAttribute('role', 'menuitem')
+        item.setAttribute('aria-label', action.ariaLabel)
+        item.textContent = action.label
+
+        const onItemClick = (event: Event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            setMenuOpen(menu, trigger, panel, false)
+            void Promise.resolve(action.run(figure, index)).catch((error) => {
+                console.error('[mermaid-download]', error)
+                trigger.setAttribute('aria-invalid', 'true')
+                window.setTimeout(() => trigger.removeAttribute('aria-invalid'), 2000)
+            })
+        }
+
+        item.addEventListener('click', onItemClick)
+        panel.append(item)
+        itemCleanups.push(() => {
+            item.removeEventListener('click', onItemClick)
+            item.remove()
+        })
+    }
+
+    const onTriggerClick = (event: Event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        const willOpen = trigger.getAttribute('aria-expanded') !== 'true'
+        closeMenusInBar(bar, menu)
+        setMenuOpen(menu, trigger, panel, willOpen)
+    }
+
+    trigger.addEventListener('click', onTriggerClick)
+    menu.append(trigger, panel)
+    bar.append(menu)
+
+    return () => {
+        trigger.removeEventListener('click', onTriggerClick)
+        for (const dispose of itemCleanups) dispose()
+        menu.remove()
+    }
 }
 
 // ------------------------------------------------------------------
@@ -133,39 +243,30 @@ export function enhanceMermaidDiagrams(root: ParentNode): () => void {
         bar.setAttribute('role', 'group')
         bar.setAttribute('aria-label', 'Diagram export')
 
-        const buttonCleanups: Array<() => void> = []
-        for (const action of articleActions(figure)) {
-            const button = figure.ownerDocument.createElement('button')
-            button.type = 'button'
-            button.className = BUTTON_CLASS
-            button.setAttribute('aria-label', action.ariaLabel)
-            button.title = action.title
-            button.innerHTML = `${action.icon}<span class="mermaid-download-label">${action.label}</span>`
+        const menuCleanups = articleMenus(figure).map((menuDef) =>
+            mountExportMenu(bar, figure, index, menuDef),
+        )
 
-            const onClick = (event: Event) => {
-                event.preventDefault()
-                event.stopPropagation()
-                void Promise.resolve(action.run(figure, index)).catch((error) => {
-                    console.error('[mermaid-download]', error)
-                    button.setAttribute('aria-invalid', 'true')
-                    window.setTimeout(() => button.removeAttribute('aria-invalid'), 2000)
-                })
-            }
-
-            button.addEventListener('click', onClick)
-            bar.append(button)
-            buttonCleanups.push(() => {
-                button.removeEventListener('click', onClick)
-                button.remove()
-            })
+        const onDocumentPointer = (event: Event) => {
+            const target = event.target
+            if (!(target instanceof Node) || bar.contains(target)) return
+            closeMenusInBar(bar)
         }
+        const onDocumentKeydown = (event: Event) => {
+            if (!(event instanceof KeyboardEvent) || event.key !== 'Escape') return
+            closeMenusInBar(bar)
+        }
+        figure.ownerDocument.addEventListener('pointerdown', onDocumentPointer)
+        figure.ownerDocument.addEventListener('keydown', onDocumentKeydown)
 
         // After the SVG (and optional source script) so Pele zoom still
         // sees svg as firstElementChild.
         figure.append(bar)
 
         cleanups.push(() => {
-            for (const dispose of buttonCleanups) dispose()
+            figure.ownerDocument.removeEventListener('pointerdown', onDocumentPointer)
+            figure.ownerDocument.removeEventListener('keydown', onDocumentKeydown)
+            for (const dispose of menuCleanups) dispose()
             bar.remove()
             figure.removeAttribute(ENHANCED)
         })

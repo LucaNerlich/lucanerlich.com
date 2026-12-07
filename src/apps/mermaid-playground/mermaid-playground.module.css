@@ -483,8 +483,15 @@
     background: var(--bg-subtle, var(--bg));
 }
 
+.exportMenu {
+    position: relative;
+}
+
 .exportButton {
     appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     margin: 0;
     border: 1px solid transparent;
     border-radius: 6px;
@@ -498,7 +505,8 @@
     cursor: pointer;
 }
 
-.exportButton:hover:not(:disabled) {
+.exportButton:hover:not(:disabled),
+.exportMenuOpen > .exportButton {
     background: color-mix(in srgb, var(--text) 8%, transparent);
 }
 
@@ -508,6 +516,60 @@
 }
 
 .exportButton:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.exportChevron {
+    font-size: 0.7rem;
+    line-height: 1;
+    opacity: 0.75;
+}
+
+.exportPanel {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 8.5rem;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-elevated, var(--bg));
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.exportMenuItem {
+    appearance: none;
+    display: block;
+    width: 100%;
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 650;
+    text-align: left;
+    min-height: 34px;
+    padding: 0.4rem 0.7rem;
+    cursor: pointer;
+}
+
+.exportMenuItem:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.exportMenuItem:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.exportMenuItem:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
 }
