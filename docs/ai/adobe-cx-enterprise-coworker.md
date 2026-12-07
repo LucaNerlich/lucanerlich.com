@@ -127,21 +127,21 @@ architecture-beta
     group targets(cloud)[Connected targets]
 
     service chat(internet)[Coworker Chat]
-    service plugin(server)[Plugin] in customize
     service skill(disk)[Skills] in customize
     service mcp(server)[MCP servers] in customize
+    service plugin(server)[Plugin] in customize
     service ajo(server)[Journey Optimizer] in targets
     service rtdcp(database)[Real-Time CDP] in targets
     service workfront(server)[Workfront] in targets
     service target(server)[Adobe Target] in targets
 
+    chat:R -- L:skill
+    chat:R -- L:mcp
     chat:R -- L:plugin
-    plugin:B -- T:skill
-    plugin:B -- T:mcp
-    mcp:R -- L:ajo
-    mcp:R -- L:rtdcp
-    mcp:R -- L:workfront
-    mcp:R -- L:target
+    mcp:B -- T:ajo
+    mcp:B -- T:rtdcp
+    mcp:B -- T:workfront
+    mcp:B -- T:target
 ```
 
 ## Governance and human checkpoints
