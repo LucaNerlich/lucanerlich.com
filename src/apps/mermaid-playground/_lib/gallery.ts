@@ -89,6 +89,36 @@ const TIPS: Partial<
             '/building-for-the-web/mermaid-diagrams/#architecture-diagrams',
         guideLabel: 'Architecture diagrams',
     },
+    'arch-beta-multi-group': {
+        tip: 'Name each group for a trust or runtime boundary, then place services with `in`.',
+        guideHref:
+            '/building-for-the-web/mermaid-diagrams/#architecture-multi-group',
+        guideLabel: 'Multi-group topology',
+    },
+    'arch-beta-db-server': {
+        tip: 'Fan storage and database onto a server with T/B and L/R edges -- classic architecture-beta layout.',
+        guideHref:
+            '/building-for-the-web/mermaid-diagrams/#architecture-db-server',
+        guideLabel: 'Database and server',
+    },
+    'arch-beta-edge-sides': {
+        tip: 'Every edge needs a side: `id:SIDE -- SIDE:id` with L, R, T, or B.',
+        guideHref:
+            '/building-for-the-web/mermaid-diagrams/#architecture-edge-sides',
+        guideLabel: 'Edge sides',
+    },
+    'arch-beta-blank': {
+        tip: '`blank` is a real built-in icon -- use it for unlabeled hops or placeholders.',
+        guideHref:
+            '/building-for-the-web/mermaid-diagrams/#architecture-blank-icon',
+        guideLabel: 'Blank icon',
+    },
+    'arch-beta-nested': {
+        tip: 'Nest groups with `in parentId`. Child groups often use `blank` so the outer cloud icon stays primary.',
+        guideHref:
+            '/building-for-the-web/mermaid-diagrams/#architecture-nested-groups',
+        guideLabel: 'Nested groups',
+    },
 }
 
 const EXTRA_GALLERY: GalleryItem[] = [
