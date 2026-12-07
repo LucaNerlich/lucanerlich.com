@@ -472,6 +472,13 @@
     margin-right: 0.25rem;
 }
 
+.exportGroup {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    align-items: center;
+}
+
 .zoomLabel {
     min-width: 3.25rem;
     text-align: center;

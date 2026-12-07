@@ -29,14 +29,14 @@ replacement; this site ships a floating “On this page” control + bottom shee
 landing the same UX in [docs-renderer](https://github.com/LucaNerlich/docs-renderer)
 when syncing the vendor again.
 
-**Upstream candidate:** Mermaid PNG download (`src/lib/mermaid-download.ts`, wired from
-`Article` in `src/App.tsx`, styles on `.mermaid-download` in `src/styles/markdown.css`).
-Each Pele `.mermaid-diagram` figure gets an accessible “Download as PNG” control
-(SVG→canvas). Export uses the **current** theme’s `--pele-*` colors plus a solid
-`--pele-bg` fill. The button is appended after the SVG (normal flow, right-aligned)
-so it does not cover diagram nodes and Pele `enableZoom`’s `firstElementChild` SVG
-lookup / top-right zoom controls stay intact. Prefer the same helper in
-docs-renderer when syncing.
+**Upstream:** Mermaid multi-format export (`src/lib/mermaid-download.ts`, wired from
+`Article` in `src/App.tsx`, styles on `.mermaid-download-bar` / `.mermaid-download` in
+`src/styles/markdown.css`). Each Pele `.mermaid-diagram` figure gets PNG/SVG download
+plus copy-SVG/copy-PNG controls. Playground also offers `.mmd` source download via the
+same helpers. Export uses the **current** theme’s `--pele-*` colors plus a solid
+`--pele-bg` fill for PNG. Controls append after the SVG (normal flow) so Pele
+`enableZoom`’s `firstElementChild` lookup stays intact. Ported to docs-renderer
+(`cursor/mermaid-multi-export-77fa`).
 
 **Upstream:** search index quality (`plugins/search-chunk.ts`,
 `SearchPalette` match snippets, Topbar prefetch + platform ⌘/Ctrl hint,

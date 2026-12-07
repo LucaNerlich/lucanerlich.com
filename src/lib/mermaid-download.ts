@@ -1,17 +1,18 @@
 /**
- * Client enhancement: "Download as PNG" for Pele Mermaid figures.
+ * Client enhancement + export helpers for Pele Mermaid figures.
  *
  * Theme choice: export uses the **current** light/dark `--pele-*` colors
  * (resolved at click time), with a solid `--pele-bg` canvas fill so the PNG
  * stays readable when pasted onto slides or chat. Defaults in Pele's
  * `var(--pele-*, fallback)` only apply if a variable is unset.
  *
- * Pan/zoom: the control is appended after the SVG (normal flow, not overlaid)
- * so Pele `enableZoom`'s `firstElementChild` lookup still finds the diagram and
- * top-right zoom controls stay free.
+ * Pan/zoom: article controls are appended after the SVG (normal flow, not
+ * overlaid) so Pele `enableZoom`'s `firstElementChild` lookup still finds the
+ * diagram and top-right zoom controls stay free.
  */
 
 const ENHANCED = 'data-mermaid-download'
+const BAR_CLASS = 'mermaid-download-bar'
 const BUTTON_CLASS = 'mermaid-download'
 
 const THEME_VARS = [
@@ -33,12 +34,54 @@ const THEME_VARS = [
 const DOWNLOAD_ICON =
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>'
 
+const COPY_ICON =
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
+
+type ExportAction = {
+    label: string
+    ariaLabel: string
+    title: string
+    icon: string
+    run: (figure: HTMLElement, index: number) => void | Promise<void>
+}
+
+const ARTICLE_ACTIONS: ExportAction[] = [
+    {
+        label: 'PNG',
+        ariaLabel: 'Download diagram as PNG',
+        title: 'Download as PNG',
+        icon: DOWNLOAD_ICON,
+        run: (figure, index) => downloadMermaidPng(figure, index),
+    },
+    {
+        label: 'SVG',
+        ariaLabel: 'Download diagram as SVG',
+        title: 'Download as SVG',
+        icon: DOWNLOAD_ICON,
+        run: (figure, index) => downloadMermaidSvg(figure, index),
+    },
+    {
+        label: 'Copy SVG',
+        ariaLabel: 'Copy diagram SVG to clipboard',
+        title: 'Copy SVG',
+        icon: COPY_ICON,
+        run: (figure) => copyMermaidSvg(figure),
+    },
+    {
+        label: 'Copy PNG',
+        ariaLabel: 'Copy diagram PNG to clipboard',
+        title: 'Copy PNG',
+        icon: COPY_ICON,
+        run: (figure) => copyMermaidPng(figure),
+    },
+]
+
 // ------------------------------------------------------------------
 // Public API
 // ------------------------------------------------------------------
 
 /**
- * Find `.mermaid-diagram` figures under `root` and attach a download control
+ * Find `.mermaid-diagram` figures under `root` and attach export controls
  * to each. Idempotent. Returns a disposer that removes the controls.
  */
 export function enhanceMermaidDiagrams(root: ParentNode): () => void {
@@ -55,30 +98,44 @@ export function enhanceMermaidDiagrams(root: ParentNode): () => void {
             figure.style.position = 'relative'
         }
 
-        const button = figure.ownerDocument.createElement('button')
-        button.type = 'button'
-        button.className = BUTTON_CLASS
-        button.setAttribute('aria-label', 'Download diagram as PNG')
-        button.title = 'Download as PNG'
-        button.innerHTML = `${DOWNLOAD_ICON}<span class="mermaid-download-label">PNG</span>`
+        const bar = figure.ownerDocument.createElement('div')
+        bar.className = BAR_CLASS
+        bar.setAttribute('role', 'group')
+        bar.setAttribute('aria-label', 'Diagram export')
 
-        const onClick = (event: Event) => {
-            event.preventDefault()
-            event.stopPropagation()
-            void downloadMermaidPng(figure, index).catch((error) => {
-                console.error('[mermaid-download]', error)
-                button.setAttribute('aria-invalid', 'true')
-                window.setTimeout(() => button.removeAttribute('aria-invalid'), 2000)
+        const buttonCleanups: Array<() => void> = []
+        for (const action of ARTICLE_ACTIONS) {
+            const button = figure.ownerDocument.createElement('button')
+            button.type = 'button'
+            button.className = BUTTON_CLASS
+            button.setAttribute('aria-label', action.ariaLabel)
+            button.title = action.title
+            button.innerHTML = `${action.icon}<span class="mermaid-download-label">${action.label}</span>`
+
+            const onClick = (event: Event) => {
+                event.preventDefault()
+                event.stopPropagation()
+                void Promise.resolve(action.run(figure, index)).catch((error) => {
+                    console.error('[mermaid-download]', error)
+                    button.setAttribute('aria-invalid', 'true')
+                    window.setTimeout(() => button.removeAttribute('aria-invalid'), 2000)
+                })
+            }
+
+            button.addEventListener('click', onClick)
+            bar.append(button)
+            buttonCleanups.push(() => {
+                button.removeEventListener('click', onClick)
+                button.remove()
             })
         }
 
-        button.addEventListener('click', onClick)
         // After the SVG so Pele zoom still sees svg as firstElementChild.
-        figure.append(button)
+        figure.append(bar)
 
         cleanups.push(() => {
-            button.removeEventListener('click', onClick)
-            button.remove()
+            for (const dispose of buttonCleanups) dispose()
+            bar.remove()
             figure.removeAttribute(ENHANCED)
         })
     })
@@ -96,25 +153,65 @@ function requireDiagramSvg(figure: HTMLElement): SVGSVGElement {
     return svg
 }
 
+function peleBackground(figure: HTMLElement): string {
+    return getComputedStyle(figure).getPropertyValue('--pele-bg').trim() || '#ffffff'
+}
+
 /** Rasterize the diagram in `figure` and trigger a file download. */
 export async function downloadMermaidPng(
     figure: HTMLElement,
     index = 0,
 ): Promise<void> {
     const prepared = bakeThemeIntoSvg(requireDiagramSvg(figure), figure)
-    const background =
-        getComputedStyle(figure).getPropertyValue('--pele-bg').trim() || '#ffffff'
-    const blob = await svgToPngBlob(prepared, { background, scale: 2 })
-    const filename = `mermaid-diagram-${index + 1}.png`
-    triggerDownload(blob, filename)
+    const blob = await svgToPngBlob(prepared, {
+        background: peleBackground(figure),
+        scale: 2,
+    })
+    triggerDownload(blob, `mermaid-diagram-${index + 1}.png`)
 }
 
 /** Download the diagram as a standalone themed SVG. */
 export function downloadMermaidSvg(figure: HTMLElement, index = 0): void {
-    const prepared = bakeThemeIntoSvg(requireDiagramSvg(figure), figure)
-    const markup = new XMLSerializer().serializeToString(prepared)
-    const blob = new Blob([markup], {type: 'image/svg+xml;charset=utf-8'})
+    const blob = mermaidSvgBlob(figure)
     triggerDownload(blob, `mermaid-diagram-${index + 1}.svg`)
+}
+
+/** Download Mermaid source as a `.mmd` text file. */
+export function downloadMermaidSource(source: string, index = 0): void {
+    const text = source.endsWith('\n') ? source : `${source}\n`
+    const blob = new Blob([text], {type: 'text/plain;charset=utf-8'})
+    triggerDownload(blob, `mermaid-diagram-${index + 1}.mmd`)
+}
+
+/** Copy a themed SVG (markup) to the clipboard. */
+export async function copyMermaidSvg(figure: HTMLElement): Promise<void> {
+    const markup = mermaidSvgMarkup(figure)
+    await writeClipboard({
+        'image/svg+xml': new Blob([markup], {type: 'image/svg+xml'}),
+        'text/plain': new Blob([markup], {type: 'text/plain'}),
+    }, markup)
+}
+
+/** Copy a raster PNG of the diagram to the clipboard. */
+export async function copyMermaidPng(figure: HTMLElement): Promise<void> {
+    const prepared = bakeThemeIntoSvg(requireDiagramSvg(figure), figure)
+    const blob = await svgToPngBlob(prepared, {
+        background: peleBackground(figure),
+        scale: 2,
+    })
+    await writeClipboard({'image/png': blob})
+}
+
+/** Serialize a themed standalone SVG for the figure. */
+export function mermaidSvgMarkup(figure: HTMLElement): string {
+    const prepared = bakeThemeIntoSvg(requireDiagramSvg(figure), figure)
+    return new XMLSerializer().serializeToString(prepared)
+}
+
+export function mermaidSvgBlob(figure: HTMLElement): Blob {
+    return new Blob([mermaidSvgMarkup(figure)], {
+        type: 'image/svg+xml;charset=utf-8',
+    })
 }
 
 /**
@@ -219,6 +316,37 @@ export function triggerDownload(blob: Blob, filename: string): void {
 // ------------------------------------------------------------------
 // Internals
 // ------------------------------------------------------------------
+
+async function writeClipboard(
+    items: Record<string, Blob>,
+    textFallback?: string,
+): Promise<void> {
+    const clipboard = navigator.clipboard
+    if (!clipboard) {
+        throw new Error('Clipboard unavailable')
+    }
+
+    if (typeof ClipboardItem !== 'undefined' && typeof clipboard.write === 'function') {
+        try {
+            // Some engines want Promise<Blob> values; Blob also works in Chromium.
+            const payload: Record<string, Blob | Promise<Blob>> = {}
+            for (const [type, blob] of Object.entries(items)) {
+                payload[type] = blob
+            }
+            await clipboard.write([new ClipboardItem(payload)])
+            return
+        } catch {
+            // Fall through to text when image MIME types are rejected.
+        }
+    }
+
+    if (textFallback !== undefined && typeof clipboard.writeText === 'function') {
+        await clipboard.writeText(textFallback)
+        return
+    }
+
+    throw new Error('Clipboard write failed')
+}
 
 function naturalSize(svg: SVGSVGElement, axis: 'width' | 'height'): number {
     const attr = Number(svg.getAttribute(axis))
