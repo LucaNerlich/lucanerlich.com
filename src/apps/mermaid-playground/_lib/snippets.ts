@@ -296,6 +296,97 @@ export const SNIPPETS: Snippet[] = [
 `,
     },
     {
+        id: 'arch-beta-three-tier',
+        title: 'Three-tier icons',
+        description: 'Browser → app server → Postgres',
+        category: 'architecture',
+        source: `architecture-beta
+    group web(cloud)[Web tier]
+
+    service client(internet)[Browser]
+    service app(server)[App server] in web
+    service db(database)[Postgres] in web
+
+    client:R -- L:app
+    app:B -- T:db
+`,
+    },
+    {
+        id: 'arch-beta-cdn-origin',
+        title: 'CDN and origin',
+        description: 'CDN in front of origin with disk + DB',
+        category: 'architecture',
+        source: `architecture-beta
+    group edge(cloud)[Edge]
+    group origin(cloud)[Origin]
+
+    service user(internet)[User]
+    service cdn(internet)[CDN] in edge
+    service app(server)[Origin] in origin
+    service assets(disk)[Static assets] in origin
+    service db(database)[Catalog DB] in origin
+
+    user:R -- L:cdn
+    cdn:R -- L:app
+    app:B -- T:db
+    app:R -- L:assets
+`,
+    },
+    {
+        id: 'arch-beta-cache-db',
+        title: 'Cache in front of DB',
+        description: 'API → disk cache → primary database',
+        category: 'architecture',
+        source: `architecture-beta
+    group data(cloud)[Data]
+
+    service api(server)[API]
+    service cache(disk)[Cache] in data
+    service db(database)[Primary DB] in data
+
+    api:R -- L:cache
+    cache:B -- T:db
+`,
+    },
+    {
+        id: 'arch-beta-dual-client',
+        title: 'Dual-client API',
+        description: 'Web and mobile into one API and DB',
+        category: 'architecture',
+        source: `architecture-beta
+    group app(cloud)[App]
+
+    service web(internet)[Web]
+    service mobile(internet)[Mobile]
+    service api(server)[API] in app
+    service db(database)[Postgres] in app
+
+    web:R -- L:api
+    mobile:R -- L:api
+    api:B -- T:db
+`,
+    },
+    {
+        id: 'arch-beta-icon-roster',
+        title: 'Built-in icon roster',
+        description: 'internet, server, database, disk, blank (+ cloud group)',
+        category: 'architecture',
+        source: `architecture-beta
+    group demo(cloud)[Built-in icons]
+
+    service net(internet)[internet] in demo
+    service srv(server)[server] in demo
+    service db(database)[database] in demo
+    service store(disk)[disk] in demo
+    service hop(blank)[blank] in demo
+
+    net:R -- L:srv
+    srv:R -- L:db
+    db:R -- L:store
+    store:R -- L:hop
+`,
+    },
+    {
         id: 'seq-auth',
         title: 'Auth handshake',
         description: 'Client → gateway → auth → app',

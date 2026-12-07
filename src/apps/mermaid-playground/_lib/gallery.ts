@@ -86,38 +86,68 @@ const TIPS: Partial<
     'arch-beta': {
         tip: 'architecture-beta icons: cloud, database, disk, internet, server, blank. Other packs (fa:, logos:) need a custom Pele icons resolver.',
         guideHref:
-            '/building-for-the-web/mermaid-diagrams/#architecture-diagrams',
-        guideLabel: 'Architecture diagrams',
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-cloud-edge',
+        guideLabel: 'Cloud edge and data plane',
     },
     'arch-beta-multi-group': {
         tip: 'Name each group for a trust or runtime boundary, then place services with `in`.',
         guideHref:
-            '/building-for-the-web/mermaid-diagrams/#architecture-multi-group',
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-multi-group',
         guideLabel: 'Multi-group topology',
     },
     'arch-beta-db-server': {
         tip: 'Fan storage and database onto a server with T/B and L/R edges -- classic architecture-beta layout.',
         guideHref:
-            '/building-for-the-web/mermaid-diagrams/#architecture-db-server',
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-db-server',
         guideLabel: 'Database and server',
     },
     'arch-beta-edge-sides': {
         tip: 'Every edge needs a side: `id:SIDE -- SIDE:id` with L, R, T, or B.',
         guideHref:
-            '/building-for-the-web/mermaid-diagrams/#architecture-edge-sides',
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-edge-sides',
         guideLabel: 'Edge sides',
     },
     'arch-beta-blank': {
         tip: '`blank` is a real built-in icon -- use it for unlabeled hops or placeholders.',
         guideHref:
-            '/building-for-the-web/mermaid-diagrams/#architecture-blank-icon',
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-blank-icon',
         guideLabel: 'Blank icon',
     },
     'arch-beta-nested': {
         tip: 'Nest groups with `in parentId`. Child groups often use `blank` so the outer cloud icon stays primary.',
         guideHref:
-            '/building-for-the-web/mermaid-diagrams/#architecture-nested-groups',
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-nested-groups',
         guideLabel: 'Nested groups',
+    },
+    'arch-beta-three-tier': {
+        tip: 'Smallest useful icon stack: internet client, server app, database.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-three-tier',
+        guideLabel: 'Three-tier with icons',
+    },
+    'arch-beta-cdn-origin': {
+        tip: 'Put CDN on `internet`, origin on `server`, then fan to `disk` and `database`.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-cdn-origin',
+        guideLabel: 'CDN and origin',
+    },
+    'arch-beta-cache-db': {
+        tip: 'Reuse `disk` as a cache glyph when you do not have a dedicated cache icon.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-cache-db',
+        guideLabel: 'Cache in front of database',
+    },
+    'arch-beta-dual-client': {
+        tip: 'Multiple `internet` clients can share one `server` without inventing extra icons.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-dual-client',
+        guideLabel: 'Dual-client API',
+    },
+    'arch-beta-icon-roster': {
+        tip: 'Group icon is `cloud`; services show internet, server, database, disk, and blank.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-icon-roster',
+        guideLabel: 'Icon roster',
     },
 }
 

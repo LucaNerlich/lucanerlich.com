@@ -1065,7 +1065,7 @@ architecture-beta
 ```
 ````
 
-### Cloud edge and data plane
+### Cloud edge and data plane {#architecture-cloud-edge}
 
 Two groups, one edge path, and every built-in icon except `blank`:
 
@@ -1185,6 +1185,97 @@ architecture-beta
     gateway:R -- L:web
     web:B -- T:api
     api:R -- L:db
+```
+
+### Three-tier with icons {#architecture-three-tier}
+
+Classic client → app → data using only `internet`, `server`, and `database`:
+
+```mermaid
+architecture-beta
+    group web(cloud)[Web tier]
+
+    service client(internet)[Browser]
+    service app(server)[App server] in web
+    service db(database)[Postgres] in web
+
+    client:R -- L:app
+    app:B -- T:db
+```
+
+### CDN and origin {#architecture-cdn-origin}
+
+Edge cache in front of origin, with static assets on disk and state in a database:
+
+```mermaid
+architecture-beta
+    group edge(cloud)[Edge]
+    group origin(cloud)[Origin]
+
+    service user(internet)[User]
+    service cdn(internet)[CDN] in edge
+    service app(server)[Origin] in origin
+    service assets(disk)[Static assets] in origin
+    service db(database)[Catalog DB] in origin
+
+    user:R -- L:cdn
+    cdn:R -- L:app
+    app:B -- T:db
+    app:R -- L:assets
+```
+
+### Cache in front of database {#architecture-cache-db}
+
+Use `disk` for a cache tier and `database` for durable storage:
+
+```mermaid
+architecture-beta
+    group data(cloud)[Data]
+
+    service api(server)[API]
+    service cache(disk)[Cache] in data
+    service db(database)[Primary DB] in data
+
+    api:R -- L:cache
+    cache:B -- T:db
+```
+
+### Dual-client API {#architecture-dual-client}
+
+Two `internet` clients sharing one API and one database:
+
+```mermaid
+architecture-beta
+    group app(cloud)[App]
+
+    service web(internet)[Web]
+    service mobile(internet)[Mobile]
+    service api(server)[API] in app
+    service db(database)[Postgres] in app
+
+    web:R -- L:api
+    mobile:R -- L:api
+    api:B -- T:db
+```
+
+### Icon roster {#architecture-icon-roster}
+
+One service per built-in icon so you can see the full set Pele draws without custom packs:
+
+```mermaid
+architecture-beta
+    group demo(cloud)[Built-in icons]
+
+    service net(internet)[internet] in demo
+    service srv(server)[server] in demo
+    service db(database)[database] in demo
+    service store(disk)[disk] in demo
+    service hop(blank)[blank] in demo
+
+    net:R -- L:srv
+    srv:R -- L:db
+    db:R -- L:store
+    store:R -- L:hop
 ```
 
 ---
