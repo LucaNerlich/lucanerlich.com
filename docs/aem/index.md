@@ -10,7 +10,6 @@ Notes and how-tos for Adobe Experience Manager development and operations.
 
 - [Beginners Guide](./beginners-guide/)
 - [Architecture](./architecture.md)
-- [Adobe CX Enterprise Coworker](../ai/adobe-cx-enterprise-coworker.md) (agentic Chat across AEM and CX apps)
 - [AEM Glossary](./glossary.md)
 - [AEM Recipes](./recipes.md)
 - [Edge Delivery](./edge-delivery/)
@@ -26,3 +25,4 @@ Notes and how-tos for Adobe Experience Manager development and operations.
 - [Content & Data](./content/)
 - [UI](./ui/)
 - [Infrastructure](./infrastructure/)
+- [Adobe CX Enterprise Coworker](../ai/adobe-cx-enterprise-coworker.md) (Ask Coworker / AEMaaCS agentic Chat -- page lives under `/ai/`)

@@ -1,20 +1,27 @@
 ---
 title: Adobe CX Enterprise Coworker
 description: Official naming, modules, CX Enterprise harness architecture, and Mermaid diagrams for how Adobe's agentic CX coworker connects AEM, Journey Optimizer, Real-Time CDP, and open MCP tools.
-order: 37
+order: 36
 ---
 
 # Adobe CX Enterprise Coworker
 
 **Adobe CX Enterprise Coworker** (often shortened to *Coworker* or *CX Coworker*) is Adobe's
-generally available agentic teammate for customer experience and marketing work. You describe a goal
-in natural language; Coworker plans multi-step work, executes it across licensed Adobe CX Enterprise
-apps and connected systems, validates results, and returns finished work for human approval.
+agentic teammate for customer experience and marketing work. You describe a goal in natural
+language; Coworker plans multi-step work, executes it across licensed Adobe CX Enterprise apps and
+connected systems, validates results, and returns finished work for human approval.
 
-It is the evolution of **AI Assistant** plus **Adobe Experience Platform Agent Orchestrator**: product
-knowledge and insights still work, but Coworker can *complete* workflows rather than only answer
-questions. Licensing is typically via **AI Credits**; Chat access still requires licenses for the
-underlying CX Enterprise products it acts in.
+Adobe announced product general availability in June 2026. **Chat** is generally available;
+**Campaigns** ships as an AI-first module with regional launch limits; **Projects** is in limited
+availability. It is the evolution of **AI Assistant** plus **Adobe Experience Platform Agent
+Orchestrator**: product knowledge and insights still work, but Coworker can *complete* workflows
+rather than only answer questions.
+
+Licensing differs from the older Agent Orchestrator path. Coworker Chat and Campaigns are
+**AI-first** applications: agentic features are included in the Coworker application license and do
+**not** require an Experience Platform Agent Orchestrator license. Usage still draws **AI Credits**
+per Adobe's consumption docs. Chat access also requires licenses for the underlying CX Enterprise
+products it acts in.
 
 > [!note]
 > Product naming and capability lists change as Adobe expands connectors. Treat diagrams here as a
@@ -28,13 +35,13 @@ underlying CX Enterprise products it acts in.
 | Module | Role | Status (public docs) |
 |--------|------|----------------------|
 | **Coworker Chat** | Conversational plan → execute → validate → approve loop | Generally available |
-| **Coworker Campaigns** | Goal / brief → on-brand campaign plan, assets, journey map | Available as AI-first offering |
-| **Coworker Projects** | Multi-team, multi-timeline coordination with autonomy checkpoints | Documented as coming soon |
+| **Coworker Campaigns** | Goal / brief → on-brand campaign plan, assets, journey map | AI-first module; live launch currently limited to North American regions |
+| **Coworker Projects** | Multi-team, multi-timeline coordination with autonomy checkpoints | Limited availability (Experience League; marketing may still say "coming soon") |
 
 Compatible CX Enterprise applications called out for Chat include Real-Time CDP (B2C; B2B coming
-soon), Journey Optimizer (B2C / B2B), Adobe Campaign v8, Customer Journey Analytics, Content /
-Marketing Campaign Analytics, Adobe Analytics, Adobe Target, **AEM**, Workfront, Marketo Engage, and
-Marketo Optimizer.
+soon), Journey Optimizer (B2C / B2B), Adobe Campaign v8, Customer Journey Analytics, Content
+Analytics, Marketing Campaign Analytics, Adobe Analytics, Adobe Target, **AEM**, Workfront, Marketo
+Engage, and Marketo Optimizer.
 
 ```mermaid
 architecture-beta
@@ -44,7 +51,7 @@ architecture-beta
     service user(internet)[Practitioner]
     service chat(server)[Chat] in surfaces
     service campaigns(server)[Campaigns] in surfaces
-    service projects(blank)[Projects] in surfaces
+    service projects(server)[Projects] in surfaces
     service harness(server)[CX harness] in runtime
     service audit(database)[Audit trail] in runtime
 
@@ -71,7 +78,11 @@ attempted), can split parallel workstreams, and reunites results before surfacin
 Adobe positions specialized agents (Audience, Journey, Brand Experience, Data Insights, and others)
 as *complementary*: they encode domain blueprints; Coworker acts as the team captain that sequences
 skills across tools and marketers. Open standards called out publicly include **Model Context
-Protocol (MCP)** and **Agent-to-Agent (A2A)**.
+Protocol (MCP)** and **Agent-to-Agent (A2A)** (A2A appears mainly in Adobe News / marketing
+announcements; Experience League product docs emphasize MCP and the harness).
+
+This **CX Enterprise harness** is Adobe's product orchestration layer -- not the same topic as the
+coding-agent [AI Agent Harnesses](./agent-harnesses.md) page on this site.
 
 ```mermaid
 architecture-beta
@@ -83,16 +94,16 @@ architecture-beta
     service skills(disk)[Skill files] in store
     service memory(disk)[Enterprise memory] in store
     service tools(server)[MCP tool calls] in loop
-    service gov(blank)[Governance gate] in loop
+    service gov(server)[Governance gate] in loop
     service data(database)[Product data] in store
 
     goal:R -- L:llm
     llm:B -- T:skills
     llm:B -- T:memory
-    llm:R -- L:tools
+    llm:R -- L:gov
+    gov:R -- L:tools
     tools:B -- T:data
-    tools:R -- L:gov
-    gov:T -- B:llm
+    tools:T -- B:llm
 ```
 
 ### Extensibility: plugins, skills, MCP
@@ -102,7 +113,7 @@ Customizations in Coworker Chat group **Skills**, **Integrations** (MCP servers)
 
 | Concept | What it is |
 |---------|------------|
-| **Skill** | Reusable task instructions (`SKILL.md`-style) Coworker loads when relevant, or you invoke with `/` |
+| **Skill** | Reusable task instructions Coworker loads when relevant, or you invoke with `/` |
 | **MCP server** | Governed connection to Adobe or third-party tools (SSE or HTTP; optional auth headers) |
 | **Plugin** | Installable package that bundles skills + MCP servers for a business function |
 | **Marketplace** | Catalog where plugins are discovered per org enablement |
@@ -121,7 +132,8 @@ architecture-beta
     service mcp(server)[MCP servers] in customize
     service ajo(server)[Journey Optimizer] in targets
     service rtdcp(database)[Real-Time CDP] in targets
-    service workfront(blank)[Workfront Target] in targets
+    service workfront(server)[Workfront] in targets
+    service target(server)[Adobe Target] in targets
 
     chat:R -- L:plugin
     plugin:B -- T:skill
@@ -129,6 +141,7 @@ architecture-beta
     mcp:R -- L:ajo
     mcp:R -- L:rtdcp
     mcp:R -- L:workfront
+    mcp:R -- L:target
 ```
 
 ## Governance and human checkpoints
@@ -145,7 +158,7 @@ architecture-beta
 
     service agent(server)[Coworker action]
     service policy(disk)[Roles policies] in control
-    service gate(blank)[Approval gate] in control
+    service gate(server)[Approval gate] in control
     service human(internet)[Stakeholder]
     service log(database)[Audit trail] in control
 
@@ -167,7 +180,7 @@ Figma → visual content fragments), forms, development support, onboarding, Con
 Access patterns include the **Ask Coworker** icon (right rail), Coworker from CX Enterprise Home,
 and the Apps menu. Typical AEM prompts Adobe documents: generate channel-ready assets, check brand
 compliance, author or update Sites pages, onboard Assets, and accelerate experimentation with
-**Adobe Target** on AEM-hosted sites.
+**Adobe Target** on AEM-hosted sites (Target is a separate CX app, not part of AEMaaCS).
 
 ```mermaid
 architecture-beta
@@ -179,7 +192,7 @@ architecture-beta
     service harness(server)[CX harness] in coworker
     service sites(server)[Sites] in aemcs
     service assets(disk)[Assets] in aemcs
-    service target(blank)[Adobe Target] in aemcs
+    service target(server)[Adobe Target]
 
     author:R -- L:rail
     rail:R -- L:harness
@@ -192,16 +205,26 @@ For Sling / JCR / publish topology (orthogonal to Coworker), see [AEM Architectu
 
 ## Journey Optimizer and data apps
 
-**Adobe Journey Optimizer** exposes Coworker skills such as Journey Create and Journey Analyze:
-describe a journey (or upload a flowchart image), resolve audiences, preview a validated graph, and
-create a **draft** after explicit approval. Analyze skills surface audience overlap, schedule
-collisions, fallout, and broken configurations. B2B Edition adds account / person journey lookup,
-creation, and node-rule skills with the same approve-before-write model.
+**Adobe Journey Optimizer** exposes Coworker journey skills for creation, analysis, and related
+flows. Capabilities differ slightly between B2C Journey Optimizer and Journey Optimizer B2B Edition:
 
-Audience work typically lands in **Real-Time CDP** (search existing audiences, estimate reach, flag
-duplicates, apply naming and governance). Insights skills lean on Customer Journey Analytics and
-related analytics apps. Cross-app workflows are the point: one Chat thread can touch CDP audiences,
-AJO journeys, AEM content, and Target experiments without the practitioner stitching UIs by hand.
+- **Journey Create (B2C):** describe a journey in natural language (or upload a flowchart image);
+  search existing audiences and, with Manage Segments, create new audiences; walk through
+  event-triggered, audience-targeted, business-event, audience-qualification, and conditional flows.
+- **Journey Create (B2B):** turn a brief into a validated account or person journey graph; resolve a
+  *named* audience to its Experience Platform audience ID; preview the graph; create a **draft only
+  after explicit approval**. B2B creation does not discover audiences, author message copy, or
+  publish.
+- **Journey Analyze (B2C):** audience overlap, schedule collisions, fallout, broken configurations,
+  and related hygiene / health checks.
+- **B2B observability:** natural-language questions about account / person progression, split-path
+  counts, lifecycle timing, and related sync health -- without writing to live journeys.
+
+Audience evaluation and creation for journeys typically land in **Real-Time CDP** via Coworker Chat
+audience workflows (search, size estimate, natural-language audience creation with phased approval,
+publish / save with naming and governance). Cross-app workflows are the point: one Chat thread can
+touch CDP audiences, AJO journeys, AEM content, and Target experiments without the practitioner
+stitching UIs by hand.
 
 ```mermaid
 architecture-beta
@@ -211,7 +234,7 @@ architecture-beta
     service harness(server)[CX harness]
     service ajo(server)[Journey Optimizer] in cx
     service cdp(database)[Real-Time CDP] in cx
-    service cja(disk)[CJA insights] in cx
+    service cja(server)[CJA insights] in cx
 
     chat:R -- L:harness
     harness:B -- T:ajo
@@ -220,26 +243,72 @@ architecture-beta
     ajo:L -- R:cdp
 ```
 
+### Coworker ↔ Journey Optimizer flows
+
+How practitioners use Coworker with AJO, based on Experience League journey and audience docs:
+
+1. Open **Coworker Chat** and describe the journey goal (text brief, or B2C flowchart image).
+2. Coworker uses journey skills to shape the graph; for B2C it can search or create audiences (with
+   the right segment permissions); for B2B it resolves a named audience ID.
+3. Review the proposed journey. B2B requires **explicit preview approval** before a draft is written;
+   B2C docs emphasize conversational creation and configuration without the same crisp
+   approve-before-draft contract in the overview.
+4. Draft lands in Journey Optimizer (still unpublished). Follow-up skills configure nodes (B2B rules
+   skill), generate channel content where available, or run Analyze / observability checks.
+5. Audience inventory work (search, evaluate size, create from natural language, publish) runs
+   through Real-Time CDP skills in the same Chat surface, then feeds AJO targeting.
+
+```mermaid
+architecture-beta
+    group coworker(cloud)[Coworker Chat]
+    group ajo(cloud)[Journey Optimizer]
+    group cdp(cloud)[Real-Time CDP]
+
+    service marketer(internet)[Marketer brief]
+    service chat(server)[Coworker Chat] in coworker
+    service create(server)[Journey Create] in coworker
+    service analyze(server)[Journey Analyze] in coworker
+    service audiences(database)[Audience skills] in cdp
+    service draft(disk)[Draft journey] in ajo
+    service live(server)[Live journeys] in ajo
+
+    marketer:R -- L:chat
+    chat:B -- T:create
+    chat:B -- T:analyze
+    create:R -- L:audiences
+    create:B -- T:draft
+    analyze:R -- L:live
+    audiences:B -- T:draft
+```
+
 ## Open access: Coworker gateway
 
-Coworker is headless-friendly: Adobe documents a **Coworker gateway** so teams can reach the same
-governed capabilities from external AI platforms (for example Microsoft 365 Copilot, Claude, and
-ChatGPT) over MCP, plus prebuilt connections such as Jira, Slack, and SharePoint. Custom agents can
-register skills into the same workflows.
+Coworker is headless-friendly: Adobe documents a **Coworker gateway** so teams can reach Coworker
+from external AI platforms over MCP (and related platform connectors). Supported surfaces include
+Microsoft 365 Copilot, ChatGPT, Claude, Gemini Enterprise, AWS Quick, IBM watsonx Orchestrate, and
+Databricks. Prebuilt connections such as Jira, Slack, and SharePoint are called out on the product
+page.
+
+Coworker in those AI platforms returns **read-only marketing insights**. It inherits the signed-in
+Adobe identity's permissions, does **not** modify customer data, and does **not** support all
+capabilities available in the Coworker Chat interface. Treat gateway access as a subset of Chat --
+not capability parity.
 
 ```mermaid
 architecture-beta
     group external(cloud)[External AI]
     group adobe(cloud)[Adobe CX]
 
-    service copilot(internet)[M365 Copilot]
-    service claude(internet)[Claude ChatGPT]
+    service copilot(internet)[M365 Copilot] in external
+    service claude(internet)[Claude] in external
+    service chatgpt(internet)[ChatGPT] in external
     service gateway(server)[Coworker gateway] in adobe
     service harness(server)[CX harness] in adobe
-    service apps(database)[CX Enterprise apps] in adobe
+    service apps(server)[CX Enterprise apps] in adobe
 
     copilot:R -- L:gateway
     claude:R -- L:gateway
+    chatgpt:R -- L:gateway
     gateway:R -- L:harness
     harness:B -- T:apps
 ```
@@ -253,10 +322,10 @@ architecture-beta
 | Approval gates | [Human-in-the-Loop](./human-in-the-loop.md) |
 | Chat vs Campaigns vs Projects | [AI in Products](./ai-in-products.md) interaction models |
 
-For Mermaid `architecture-beta` syntax (built-in icons only: `cloud`, `database`, `disk`, `internet`,
-`server`, `blank`), see the
-[Architecture Cookbook](../building-for-the-web/mermaid-architecture-blocks/) and the
-[Mermaid playground](/apps/mermaid-playground/).
+Diagrams on this page use Mermaid `architecture-beta` **icons mode** with Pele's built-in icons
+(`cloud`, `database`, `disk`, `internet`, `server` -- prefer these over `blank`). See the
+[Architecture Cookbook](../building-for-the-web/mermaid-architecture-blocks.md#cloud-and-service-icons)
+and the [Mermaid playground](/apps/mermaid-playground/).
 
 ## Sources
 
@@ -269,5 +338,10 @@ Public Adobe material used for this page (retrieved December 2026):
 - [Coworker and AEM (Experience League Learn)](https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/coworker/aem-in-coworker)
 - [Agentic AI in CX Enterprise](https://experienceleague.adobe.com/en/docs/cx-enterprise-ai/experience-cloud-ai/overview/agentic-ai)
 - [Coworker for journeys (Journey Optimizer)](https://experienceleague.adobe.com/en/docs/journey-optimizer/using/orchestrate-journeys/journeys-coworker-skills)
+- [Journey skills for B2B](https://experienceleague.adobe.com/en/docs/journey-optimizer-b2b/user/ai-capabilities/coworker-skills/journey-skills)
+- [Coworker Chat workflows (audiences)](https://experienceleague.adobe.com/en/docs/coworker/content/chat/use-cases/workflows)
+- [Coworker for AI Platforms](https://experienceleague.adobe.com/en/docs/coworker/content/ai-platforms)
+- [Coworker Projects overview](https://experienceleague.adobe.com/en/docs/coworker/content/projects/overview)
+- [Launch and manage a campaign](https://experienceleague.adobe.com/en/docs/cx-enterprise-coworker/content/campaigns/launch-manage-campaign)
 - [Coworker plugins](https://experienceleague.adobe.com/en/docs/cx-enterprise-coworker/content/customizations/plugins/what-are-plugins)
 - [Introducing CX Enterprise Coworker (blog)](https://business.adobe.com/blog/introducing-cx-enterprise-coworker)
