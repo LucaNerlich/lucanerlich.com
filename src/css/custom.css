@@ -38,6 +38,12 @@ html[data-theme='dark'] {
     corner-shape: squircle;
 }
 
+/* Squircle on SVG subtrees can wipe nested Pele icon strokes in some engines. */
+svg,
+svg * {
+    corner-shape: initial;
+}
+
 p img {
     border-radius: var(--radius-sm);
 }

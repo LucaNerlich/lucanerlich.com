@@ -84,7 +84,7 @@ const TIPS: Partial<
         guideLabel: 'ER diagrams',
     },
     'arch-beta': {
-        tip: 'architecture-beta needs Pele icon names -- stick to the cookbook set.',
+        tip: 'architecture-beta icons: cloud, database, disk, internet, server, blank. Other packs (fa:, logos:) need a custom Pele icons resolver.',
         guideHref:
             '/building-for-the-web/mermaid-diagrams/#architecture-diagrams',
         guideLabel: 'Architecture diagrams',
