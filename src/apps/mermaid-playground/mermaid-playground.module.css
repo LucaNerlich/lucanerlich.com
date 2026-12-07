@@ -67,8 +67,9 @@
 
 .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0.85rem;
+    grid-template-columns: minmax(0, var(--mp-split, 48%)) 10px minmax(0, 1fr);
+    gap: 0;
+    column-gap: 0;
     flex: 1 1 auto;
     min-height: 0;
 }
@@ -87,6 +88,38 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     background: var(--bg-elevated);
+    margin-right: 0.35rem;
+}
+
+.previewWrap {
+    margin-left: 0.35rem;
+}
+
+.splitHandle {
+    width: 10px;
+    margin: 0.25rem 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--border) 80%, transparent);
+    cursor: col-resize;
+    touch-action: none;
+    align-self: stretch;
+}
+
+.splitHandle:hover,
+.splitHandle:focus-visible {
+    background: color-mix(in srgb, var(--accent) 45%, var(--border));
+    outline: none;
+}
+
+:global(body.mp-splitting) {
+    cursor: col-resize;
+    user-select: none;
+}
+
+.shareMeta {
+    margin: 0;
+    color: var(--text-muted, var(--custom-muted));
+    font-size: 0.85rem;
 }
 
 .workspaceTabs,
@@ -139,6 +172,39 @@
     display: flex;
     flex: 1 1 auto;
     min-height: 0;
+}
+
+.editorShell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.editorToolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.cmHost {
+    flex: 1 1 auto;
+    min-height: 22rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg-subtle, var(--bg));
+}
+
+.cmHost :global(.cm-editor) {
+    height: 100%;
+}
+
+.cmHost :global(.cm-editor.cm-focused) {
+    outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    outline-offset: -1px;
 }
 
 .editor {
@@ -215,10 +281,109 @@
     align-items: center;
 }
 
+.builderStack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px dashed var(--border);
+}
+
+.rowControls {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.15rem;
+    align-items: center;
+}
+
 .builderActions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+}
+
+.galleryList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.galleryItem {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--border);
+}
+
+.galleryItem:first-child {
+    border-top: none;
+    padding-top: 0;
+}
+
+.galleryHeader {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.galleryTitle {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.98rem;
+    font-weight: 650;
+}
+
+.galleryPreview {
+    margin: 0;
+    padding: 0.55rem 0.65rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle, var(--bg));
+    color: var(--text-muted, var(--custom-muted));
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    overflow: auto;
+    max-height: 7.5rem;
+}
+
+.galleryTip {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-muted, var(--custom-muted));
+}
+
+.galleryActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    align-items: center;
+}
+
+.draftBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.draftRow {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.65rem;
+    align-items: flex-start;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
 }
 
 .snippetList {
@@ -290,6 +455,29 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
+}
+
+.previewControls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.zoomGroup {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.15rem;
+    align-items: center;
+    margin-right: 0.25rem;
+}
+
+.zoomLabel {
+    min-width: 3.25rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--text-muted, var(--custom-muted));
+    font-variant-numeric: tabular-nums;
 }
 
 .panelTitle {
@@ -403,6 +591,15 @@
         grid-template-columns: 1fr;
     }
 
+    .splitHandle {
+        display: none;
+    }
+
+    .workspace,
+    .previewWrap {
+        margin: 0;
+    }
+
     .mobileTabs {
         display: flex;
     }
@@ -416,6 +613,7 @@
     }
 
     .editor,
+    .cmHost,
     .sidePanel,
     .preview {
         min-height: 18rem;
