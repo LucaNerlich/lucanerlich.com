@@ -29,6 +29,8 @@ const {
     readMermaidSource,
     copyMermaidSource,
     mermaidSvgMarkup,
+    placeMermaidExportPanel,
+    clearMermaidExportPanel,
 } = await import('./mermaid-download.ts')
 
 describe('enhanceMermaidDiagrams', () => {
@@ -130,6 +132,69 @@ describe('enhanceMermaidDiagrams', () => {
         root.innerHTML = `<figure class="mermaid-diagram"><pre>broken</pre></figure>`
         enhanceMermaidDiagrams(root)
         assert.equal(root.querySelectorAll('button.mermaid-download').length, 0)
+    })
+
+    it('opens menus with position:fixed so overflow ancestors cannot clip them', () => {
+        const root = document.createElement('div')
+        root.innerHTML = `
+            <figure class="mermaid-diagram" style="overflow-x:auto;height:80px">
+                <svg class="pele" xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20"></svg>
+            </figure>
+        `
+        document.body.append(root)
+
+        enhanceMermaidDiagrams(root)
+        const trigger = root.querySelector<HTMLButtonElement>(
+            '[data-menu="download"] > button.mermaid-download',
+        )
+        const panel = root.querySelector<HTMLElement>(
+            '[data-menu="download"] > .mermaid-export-panel',
+        )
+        assert.ok(trigger)
+        assert.ok(panel)
+        assert.equal(panel.hasAttribute('hidden'), true)
+
+        trigger.click()
+        assert.equal(panel.hasAttribute('hidden'), false)
+        assert.equal(panel.style.position, 'fixed')
+        assert.ok(panel.style.top)
+        assert.ok(panel.style.left)
+
+        trigger.click()
+        assert.equal(panel.hasAttribute('hidden'), true)
+        assert.equal(panel.style.position, '')
+
+        root.remove()
+    })
+})
+
+describe('placeMermaidExportPanel', () => {
+    it('pins the panel in the viewport and clear restores styles', () => {
+        const trigger = document.createElement('button')
+        trigger.style.position = 'fixed'
+        trigger.style.top = '40px'
+        trigger.style.left = '40px'
+        trigger.style.width = '80px'
+        trigger.style.height = '32px'
+        const panel = document.createElement('div')
+        panel.style.width = '120px'
+        panel.style.height = '90px'
+        document.body.append(trigger, panel)
+
+        placeMermaidExportPanel(trigger, panel)
+        assert.equal(panel.style.position, 'fixed')
+        assert.ok(panel.style.top)
+        assert.ok(panel.style.left)
+        assert.equal(panel.style.zIndex, '1000')
+
+        clearMermaidExportPanel(panel)
+        assert.equal(panel.style.position, '')
+        assert.equal(panel.style.top, '')
+        assert.equal(panel.style.left, '')
+        assert.equal(panel.style.zIndex, '')
+
+        trigger.remove()
+        panel.remove()
     })
 })
 

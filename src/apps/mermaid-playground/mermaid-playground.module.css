@@ -450,6 +450,8 @@
 }
 
 .previewToolbar {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -526,11 +528,16 @@
     opacity: 0.75;
 }
 
+/*
+ * Absolute is a fallback; open menus are pinned with position:fixed via
+ * placeMermaidExportPanel so overflow/stacking in the preview pane cannot
+ * clip them.
+ */
 .exportPanel {
     position: absolute;
     top: calc(100% + 4px);
     right: 0;
-    z-index: 5;
+    z-index: 1000;
     display: flex;
     flex-direction: column;
     gap: 2px;

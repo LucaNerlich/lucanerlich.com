@@ -402,11 +402,16 @@ html[data-theme="dark"] .doc-content .callout[data-callout="example"] {
   transform: rotate(180deg);
 }
 
+/*
+ * Default absolute placement is a no-JS / SSR fallback. Once opened,
+ * `placeMermaidExportPanel` switches to `position: fixed` so figure
+ * `overflow-x: auto` (and other clipping ancestors) cannot hide the menu.
+ */
 .mermaid-export-panel {
   position: absolute;
   top: calc(100% + 4px);
   right: 0;
-  z-index: 4;
+  z-index: 1000;
   display: flex;
   flex-direction: column;
   gap: 2px;
