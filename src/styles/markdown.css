@@ -301,9 +301,22 @@ html[data-theme="dark"] .doc-content .callout[data-callout="example"] {
   text-align: center;
 }
 
-.mermaid-diagram svg {
+/*
+ * Only the root Pele SVG should flex to the figure. Nested `.pele-icon`
+ * SVGs keep their width/height attributes -- a blanket `svg` rule with
+ * `height: auto` / `max-width: 100%` can collapse architecture-beta glyphs
+ * in some engines.
+ */
+.mermaid-diagram > svg {
   display: inline-block;
   max-width: 100%;
+  height: auto;
+}
+
+.mermaid-diagram svg.pele-icon {
+  display: inline;
+  max-width: none;
+  width: auto;
   height: auto;
 }
 

@@ -5,6 +5,7 @@ import {
     downloadMermaidPng,
     downloadMermaidSvg,
 } from '../../../lib/mermaid-download'
+import {peleArchitectureIcon} from '../../../lib/pele-architecture-icons'
 import {parseErrorInfo, type ParseErrorInfo} from '../_lib/parseError'
 import styles from '../mermaid-playground.module.css'
 
@@ -107,7 +108,9 @@ export default function PreviewPane({
         void import('pele').then(({mount}) => {
             if (cancelled || !figureRef.current) return
             const mounted = mount(figureRef.current, source, {
-                zoom: {controls: false, maxScale: 8},
+                // always: diagrams that fit the pane still accept Fit/1:1/±.
+                zoom: {controls: false, maxScale: 8, always: true},
+                icons: peleArchitectureIcon,
                 onError: (err) => {
                     reportError(parseErrorInfo(err))
                 },

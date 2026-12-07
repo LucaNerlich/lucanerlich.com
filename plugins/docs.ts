@@ -4,6 +4,7 @@ import matter from 'gray-matter'
 import GithubSlugger from 'github-slugger'
 import { toString as mdastToString } from 'mdast-util-to-string'
 import { render as renderMermaid } from 'pele'
+import { peleArchitectureIcon } from '../src/lib/pele-architecture-icons.ts'
 import rehypeHighlight from 'rehype-highlight'
 import rehypeRaw from 'rehype-raw'
 import rehypeSlug from 'rehype-slug'
@@ -583,6 +584,7 @@ function remarkMermaid(options: { sourceRel: string; logger: DocsLogger }) {
         const { svg } = renderMermaid(node.value, {
           responsive: true,
           idPrefix: `mermaid-${diagramIndex}`,
+          icons: peleArchitectureIcon,
         })
         diagramIndex += 1
         parent.children[index] = {
