@@ -14,14 +14,19 @@ All notable changes to this project will be documented in this file.
 ### Added
 - Mermaid playground app at `/apps/mermaid-playground/`: live Pele preview, form-driven builders and insertable snippets for non-experts, and Download as PNG (reuses the site Mermaid PNG export).
 - Mermaid playground shareable `?s=` URL state, debounced localStorage autosave, and undo/redo history.
+- Frontmatter `search: false` to omit a page from the Fuse index (`hidden` still only affects nav).
+- Unit tests for search chunking, index compaction, and a Fuse top-hit smoke case.
 
 ### Fixed
 - Render GitHub Alerts / Obsidian callouts (`> [!tip]`, `> [!info]`, …) that were left as raw Markdown after the docs-renderer cutover (Docusaurus `:::tip` fences never reached the HTML pipeline).
+- Search palette snippets now follow Fuse `includeMatches` instead of a naive first-term `indexOf`.
+- Topbar search shortcut hint shows `Ctrl K` or `⌘ K` based on platform.
 
 ### Changed
 - Migrated site callouts from Docusaurus `:::type` admonitions to `> [!type]` alert syntax; authoring docs now describe alerts as the supported surface.
 - Removed dead Docusaurus leftovers: `scripts/legacy/`, unused `docs/**/_category_.json` (folder metadata lives in `config.yaml`), and docs-renderer-accurate authoring notes in the Markdown guide.
 - Migrated inert `sidebar_position` into docs-renderer `order` (including 93 pages that had no `order`), dropped ignored `sidebar_label` / `tags` / `keywords` / `sidebar_class_name`, deleted `sidebar-order.ts` and `ifm-bridge.css`, and remapped demo/app CSS from `--ifm-*` to docs-renderer tokens.
+- Search index chunks on h2 **and** h3 (hard-capped at `SEARCH_TEXT_MAX`), omits empty `section`/`breadcrumb` fields, and prefetches `search-index.json` on search-trigger hover/focus.
 
 ## [2.2.0] - 2026-12-05
 
