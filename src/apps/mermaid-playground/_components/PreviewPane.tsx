@@ -1,13 +1,15 @@
-import {useEffect, useEffectEvent, useRef, useState} from 'react'
+import {useEffect, useEffectEvent, useLayoutEffect, useRef, useState} from 'react'
 import type {ReactNode} from 'react'
 import type {Mounted} from 'pele'
 import {
+    clearMermaidExportPanel,
     copyMermaidPng,
     copyMermaidSource,
     copyMermaidSvg,
     downloadMermaidPng,
     downloadMermaidSource,
     downloadMermaidSvg,
+    placeMermaidExportPanel,
 } from '../../../lib/mermaid-download'
 import {peleArchitectureIcon} from '../../../lib/pele-architecture-icons'
 import {parseErrorInfo, type ParseErrorInfo} from '../_lib/parseError'
@@ -89,6 +91,10 @@ export default function PreviewPane({
     const [busy, setBusy] = useState<string | null>(null)
     const [openMenu, setOpenMenu] = useState<ExportMenuId | null>(null)
     const exportGroupRef = useRef<HTMLDivElement>(null)
+    const downloadTriggerRef = useRef<HTMLButtonElement>(null)
+    const copyTriggerRef = useRef<HTMLButtonElement>(null)
+    const downloadPanelRef = useRef<HTMLDivElement>(null)
+    const copyPanelRef = useRef<HTMLDivElement>(null)
     const [zoomLabel, setZoomLabel] = useState('—')
 
     const reportError = useEffectEvent((info: ParseErrorInfo | null) => {
@@ -163,6 +169,30 @@ export default function PreviewPane({
         refreshZoomLabel()
     }, [diagramTheme, ready])
 
+    useLayoutEffect(() => {
+        const trigger =
+            openMenu === 'download'
+                ? downloadTriggerRef.current
+                : openMenu === 'copy'
+                  ? copyTriggerRef.current
+                  : null
+        const panel =
+            openMenu === 'download'
+                ? downloadPanelRef.current
+                : openMenu === 'copy'
+                  ? copyPanelRef.current
+                  : null
+
+        if (trigger && panel) {
+            placeMermaidExportPanel(trigger, panel)
+            return () => clearMermaidExportPanel(panel)
+        }
+
+        if (downloadPanelRef.current) clearMermaidExportPanel(downloadPanelRef.current)
+        if (copyPanelRef.current) clearMermaidExportPanel(copyPanelRef.current)
+        return undefined
+    }, [openMenu])
+
     useEffect(() => {
         if (!openMenu) return
         const onPointerDown = (event: PointerEvent) => {
@@ -175,11 +205,16 @@ export default function PreviewPane({
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') setOpenMenu(null)
         }
+        const onViewportChange = () => setOpenMenu(null)
         document.addEventListener('pointerdown', onPointerDown)
         document.addEventListener('keydown', onKeyDown)
+        window.addEventListener('resize', onViewportChange)
+        document.addEventListener('scroll', onViewportChange, true)
         return () => {
             document.removeEventListener('pointerdown', onPointerDown)
             document.removeEventListener('keydown', onKeyDown)
+            window.removeEventListener('resize', onViewportChange)
+            document.removeEventListener('scroll', onViewportChange, true)
         }
     }, [openMenu])
 
@@ -288,11 +323,14 @@ export default function PreviewPane({
         items: ExportMenuItem[],
     ): ReactNode => {
         const isOpen = openMenu === id
+        const triggerRef = id === 'download' ? downloadTriggerRef : copyTriggerRef
+        const panelRef = id === 'download' ? downloadPanelRef : copyPanelRef
         return (
             <div
                 className={`${styles.exportMenu}${isOpen ? ` ${styles.exportMenuOpen}` : ''}`}
             >
                 <button
+                    ref={triggerRef}
                     type="button"
                     className={styles.exportButton}
                     aria-haspopup="menu"
@@ -308,7 +346,12 @@ export default function PreviewPane({
                     </span>
                 </button>
                 {isOpen ? (
-                    <div className={styles.exportPanel} role="menu" aria-label={label}>
+                    <div
+                        ref={panelRef}
+                        className={styles.exportPanel}
+                        role="menu"
+                        aria-label={label}
+                    >
                         {items.map((item) => (
                             <button
                                 key={item.id}

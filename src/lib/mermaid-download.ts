@@ -122,6 +122,54 @@ function articleMenus(figure: HTMLElement): ExportMenu[] {
     ]
 }
 
+/**
+ * Pin a menu panel with `position: fixed` so ancestor `overflow` (e.g.
+ * `.mermaid-diagram { overflow-x: auto }`) cannot clip it. Flips above the
+ * trigger when there is not enough room below the viewport.
+ */
+export function placeMermaidExportPanel(
+    trigger: HTMLElement,
+    panel: HTMLElement,
+): void {
+    panel.style.position = 'fixed'
+    panel.style.right = 'auto'
+    panel.style.bottom = 'auto'
+    panel.style.zIndex = '1000'
+
+    // Measure after making the panel layout-visible (caller removes `hidden`).
+    const triggerRect = trigger.getBoundingClientRect()
+    const panelRect = panel.getBoundingClientRect()
+    const gap = 4
+    const margin = 8
+
+    let top = triggerRect.bottom + gap
+    if (
+        top + panelRect.height > window.innerHeight - margin
+        && triggerRect.top - gap - panelRect.height >= margin
+    ) {
+        top = triggerRect.top - gap - panelRect.height
+    }
+
+    let left = triggerRect.right - panelRect.width
+    left = Math.max(
+        margin,
+        Math.min(left, window.innerWidth - panelRect.width - margin),
+    )
+
+    panel.style.top = `${Math.round(top)}px`
+    panel.style.left = `${Math.round(left)}px`
+}
+
+/** Clear inline placement set by `placeMermaidExportPanel`. */
+export function clearMermaidExportPanel(panel: HTMLElement): void {
+    panel.style.position = ''
+    panel.style.top = ''
+    panel.style.left = ''
+    panel.style.right = ''
+    panel.style.bottom = ''
+    panel.style.zIndex = ''
+}
+
 function setMenuOpen(
     menu: HTMLElement,
     trigger: HTMLButtonElement,
@@ -130,8 +178,13 @@ function setMenuOpen(
 ): void {
     menu.classList.toggle('is-open', open)
     trigger.setAttribute('aria-expanded', open ? 'true' : 'false')
-    if (open) panel.removeAttribute('hidden')
-    else panel.setAttribute('hidden', '')
+    if (open) {
+        panel.removeAttribute('hidden')
+        placeMermaidExportPanel(trigger, panel)
+    } else {
+        panel.setAttribute('hidden', '')
+        clearMermaidExportPanel(panel)
+    }
 }
 
 function closeMenusInBar(bar: HTMLElement, except?: HTMLElement): void {
@@ -256,8 +309,13 @@ export function enhanceMermaidDiagrams(root: ParentNode): () => void {
             if (!(event instanceof KeyboardEvent) || event.key !== 'Escape') return
             closeMenusInBar(bar)
         }
+        // Fixed panels track the viewport; close on scroll/resize so they
+        // never float detached from the trigger after layout moves.
+        const onViewportChange = () => closeMenusInBar(bar)
         figure.ownerDocument.addEventListener('pointerdown', onDocumentPointer)
         figure.ownerDocument.addEventListener('keydown', onDocumentKeydown)
+        figure.ownerDocument.defaultView?.addEventListener('resize', onViewportChange)
+        figure.ownerDocument.addEventListener('scroll', onViewportChange, true)
 
         // After the SVG (and optional source script) so Pele zoom still
         // sees svg as firstElementChild.
@@ -266,6 +324,8 @@ export function enhanceMermaidDiagrams(root: ParentNode): () => void {
         cleanups.push(() => {
             figure.ownerDocument.removeEventListener('pointerdown', onDocumentPointer)
             figure.ownerDocument.removeEventListener('keydown', onDocumentKeydown)
+            figure.ownerDocument.defaultView?.removeEventListener('resize', onViewportChange)
+            figure.ownerDocument.removeEventListener('scroll', onViewportChange, true)
             for (const dispose of menuCleanups) dispose()
             bar.remove()
             figure.removeAttribute(ENHANCED)
