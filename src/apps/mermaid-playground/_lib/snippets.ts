@@ -198,6 +198,104 @@ export const SNIPPETS: Snippet[] = [
 `,
     },
     {
+        id: 'arch-beta-multi-group',
+        title: 'Multi-group topology',
+        description: 'Edge, app, and data groups with disk + DB',
+        category: 'architecture',
+        source: `architecture-beta
+    group edge(cloud)[Edge]
+    group app(cloud)[App]
+    group data(cloud)[Data]
+
+    service cdn(internet)[CDN] in edge
+    service api(server)[API] in app
+    service worker(server)[Worker] in app
+    service db(database)[Postgres] in data
+    service files(disk)[Object store] in data
+    service user(internet)[User]
+
+    user:R -- L:cdn
+    cdn:R -- L:api
+    api:B -- T:db
+    api:R -- L:worker
+    worker:B -- T:files
+`,
+    },
+    {
+        id: 'arch-beta-db-server',
+        title: 'Database and server',
+        description: 'Gateway, server, database, and disk fan-in',
+        category: 'architecture',
+        source: `architecture-beta
+    group api(cloud)[API]
+
+    service db(database)[Database] in api
+    service disk1(disk)[Storage] in api
+    service disk2(disk)[Cache disk] in api
+    service server(server)[Server] in api
+    service gateway(internet)[Gateway]
+
+    db:L -- R:server
+    disk1:T -- B:server
+    disk2:T -- B:db
+    server:T -- B:gateway
+`,
+    },
+    {
+        id: 'arch-beta-edge-sides',
+        title: 'Edge sides L R T B',
+        description: 'Hub with north, south, west, and east anchors',
+        category: 'architecture',
+        source: `architecture-beta
+    service north(server)[North]
+    service south(server)[South]
+    service west(server)[West]
+    service east(server)[East]
+    service hub(server)[Hub]
+
+    north:B -- T:hub
+    south:T -- B:hub
+    west:R -- L:hub
+    east:L -- R:hub
+`,
+    },
+    {
+        id: 'arch-beta-blank',
+        title: 'Blank icon hop',
+        description: 'Generic blank service between client and server',
+        category: 'architecture',
+        source: `architecture-beta
+    group box(cloud)[Boundary]
+
+    service known(server)[Known service] in box
+    service mystery(blank)[Internal hop] in box
+    service outside(internet)[Client]
+
+    outside:R -- L:mystery
+    mystery:R -- L:known
+`,
+    },
+    {
+        id: 'arch-beta-nested',
+        title: 'Nested groups',
+        description: 'Public and private API groups inside a platform',
+        category: 'architecture',
+        source: `architecture-beta
+    group platform(cloud)[Platform]
+    group public_api(blank)[Public API] in platform
+    group private_api(blank)[Private API] in platform
+
+    service gateway(internet)[Gateway] in platform
+    service web(server)[Web] in public_api
+    service api(server)[API] in private_api
+    service db(database)[Database] in private_api
+
+    gateway:R -- L:web
+    web:B -- T:api
+    api:R -- L:db
+`,
+    },
+    {
         id: 'seq-auth',
         title: 'Auth handshake',
         description: 'Client → gateway → auth → app',
