@@ -300,7 +300,13 @@ flowchart LR
 ## Cloud and service icons
 
 `architecture-beta` ships icons: `cloud`, `database`, `disk`, `internet`, `server`, `blank`. Sides
-are `L`, `R`, `T`, `B`.
+are `L`, `R`, `T`, `B`. Same starters live in the
+[Mermaid playground](/apps/mermaid-playground/) gallery and the
+[Architecture Diagrams](/building-for-the-web/mermaid-diagrams/#architecture-diagrams) guide.
+
+### Cloud edge and data plane {#architecture-cloud-edge}
+
+Two groups, one edge path, and every built-in icon except `blank`:
 
 ```mermaid
 architecture-beta
@@ -319,6 +325,196 @@ architecture-beta
     lb:R -- L:api
     api:B -- T:db
     api:R -- L:files
+```
+
+### Three-tier with icons {#architecture-three-tier}
+
+Classic client → app → data using only `internet`, `server`, and `database`:
+
+```mermaid
+architecture-beta
+    group web(cloud)[Web tier]
+
+    service client(internet)[Browser]
+    service app(server)[App server] in web
+    service db(database)[Postgres] in web
+
+    client:R -- L:app
+    app:B -- T:db
+```
+
+### CDN and origin {#architecture-cdn-origin}
+
+Edge cache in front of origin, with static assets on disk and state in a database:
+
+```mermaid
+architecture-beta
+    group edge(cloud)[Edge]
+    group origin(cloud)[Origin]
+
+    service user(internet)[User]
+    service cdn(internet)[CDN] in edge
+    service app(server)[Origin] in origin
+    service assets(disk)[Static assets] in origin
+    service db(database)[Catalog DB] in origin
+
+    user:R -- L:cdn
+    cdn:R -- L:app
+    app:B -- T:db
+    app:R -- L:assets
+```
+
+### Cache in front of database {#architecture-cache-db}
+
+Use `disk` for a cache tier and `database` for durable storage:
+
+```mermaid
+architecture-beta
+    group data(cloud)[Data]
+
+    service api(server)[API]
+    service cache(disk)[Cache] in data
+    service db(database)[Primary DB] in data
+
+    api:R -- L:cache
+    cache:B -- T:db
+```
+
+### Dual-client API {#architecture-dual-client}
+
+Two `internet` clients sharing one API and one database:
+
+```mermaid
+architecture-beta
+    group app(cloud)[App]
+
+    service web(internet)[Web]
+    service mobile(internet)[Mobile]
+    service api(server)[API] in app
+    service db(database)[Postgres] in app
+
+    web:R -- L:api
+    mobile:R -- L:api
+    api:B -- T:db
+```
+
+### Multi-group topology {#architecture-multi-group}
+
+Name each group for a trust or runtime boundary, then place services with `in`:
+
+```mermaid
+architecture-beta
+    group edge(cloud)[Edge]
+    group app(cloud)[App]
+    group data(cloud)[Data]
+
+    service cdn(internet)[CDN] in edge
+    service api(server)[API] in app
+    service worker(server)[Worker] in app
+    service db(database)[Postgres] in data
+    service files(disk)[Object store] in data
+    service user(internet)[User]
+
+    user:R -- L:cdn
+    cdn:R -- L:api
+    api:B -- T:db
+    api:R -- L:worker
+    worker:B -- T:files
+```
+
+### Database and server {#architecture-db-server}
+
+Fan storage and database onto a server -- the classic architecture-beta layout:
+
+```mermaid
+architecture-beta
+    group api(cloud)[API]
+
+    service db(database)[Database] in api
+    service disk1(disk)[Storage] in api
+    service disk2(disk)[Cache disk] in api
+    service server(server)[Server] in api
+    service gateway(internet)[Gateway]
+
+    db:L -- R:server
+    disk1:T -- B:server
+    disk2:T -- B:db
+    server:T -- B:gateway
+```
+
+### Edge sides {#architecture-edge-sides}
+
+Every edge needs a side: `id:SIDE -- SIDE:id` with `L`, `R`, `T`, or `B`:
+
+```mermaid
+architecture-beta
+    service north(server)[North]
+    service south(server)[South]
+    service west(server)[West]
+    service east(server)[East]
+    service hub(server)[Hub]
+
+    north:B -- T:hub
+    south:T -- B:hub
+    west:R -- L:hub
+    east:L -- R:hub
+```
+
+### Blank icon {#architecture-blank-icon}
+
+`blank` is a real built-in icon -- use it for unlabeled hops or placeholders:
+
+```mermaid
+architecture-beta
+    group box(cloud)[Boundary]
+
+    service known(server)[Known service] in box
+    service mystery(blank)[Internal hop] in box
+    service outside(internet)[Client]
+
+    outside:R -- L:mystery
+    mystery:R -- L:known
+```
+
+### Nested groups {#architecture-nested-groups}
+
+Nest groups with `in parentId`. Child groups often use `blank` so the outer cloud icon stays
+primary:
+
+```mermaid
+architecture-beta
+    group platform(cloud)[Platform]
+    group public_api(blank)[Public API] in platform
+    group private_api(blank)[Private API] in platform
+
+    service gateway(internet)[Gateway] in platform
+    service web(server)[Web] in public_api
+    service api(server)[API] in private_api
+    service db(database)[Database] in private_api
+
+    gateway:R -- L:web
+    web:B -- T:api
+    api:R -- L:db
+```
+
+### Icon roster {#architecture-icon-roster}
+
+One service per built-in icon so you can see the full set Pele draws without custom packs:
+
+```mermaid
+architecture-beta
+    group demo(cloud)[Built-in icons]
+
+    service net(internet)[internet] in demo
+    service srv(server)[server] in demo
+    service db(database)[database] in demo
+    service store(disk)[disk] in demo
+    service hop(blank)[blank] in demo
+
+    net:R -- L:srv
+    srv:R -- L:db
+    db:R -- L:store
+    store:R -- L:hop
 ```
 
 When you stay on flowcharts, encode the role in the **label** instead of inventing icons Pele does
