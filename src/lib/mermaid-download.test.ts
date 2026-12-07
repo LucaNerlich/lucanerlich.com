@@ -20,6 +20,7 @@ globals.URL = window.URL
 const {
     enhanceMermaidDiagrams,
     bakeThemeIntoSvg,
+    downloadMermaidSvg,
 } = await import('./mermaid-download.ts')
 
 describe('enhanceMermaidDiagrams', () => {
@@ -82,5 +83,12 @@ describe('bakeThemeIntoSvg', () => {
         assert.equal(baked.style.getPropertyValue('--pele-accent'), 'rgb(90, 140, 220)')
 
         figure.remove()
+    })
+})
+
+describe('downloadMermaidSvg', () => {
+    it('throws when the figure has no SVG', () => {
+        const figure = document.createElement('figure')
+        assert.throws(() => downloadMermaidSvg(figure), /No Mermaid SVG/)
     })
 })

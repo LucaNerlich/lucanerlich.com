@@ -1,0 +1,187 @@
+/**
+ * Curated "start from" gallery entries with tips and cookbook deep links.
+ */
+
+import {SNIPPETS, type Snippet, type SnippetCategory} from './snippets'
+
+export type GalleryTip = {
+    diagramType: string
+    tip: string
+    guideHref: string
+    guideLabel: string
+}
+
+export type GalleryItem = Snippet & {
+    tip?: string
+    guideHref?: string
+    guideLabel?: string
+    previewLines?: number
+}
+
+const TIPS: Partial<
+    Record<
+        string,
+        {tip: string; guideHref: string; guideLabel: string}
+    >
+> = {
+    'flow-basic': {
+        tip: 'Use stadium shape for actors and diamonds for decisions.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#flowcharts',
+        guideLabel: 'Flowcharts guide',
+    },
+    'flow-request-path': {
+        tip: 'Keep request paths left-to-right so hops read like a timeline.',
+        guideHref: '/building-for-the-web/mermaid-architecture-blocks/',
+        guideLabel: 'Architecture cookbook',
+    },
+    'flow-subgraphs': {
+        tip: 'Subgraphs are boundaries -- name them for the trust domain, not the tech.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#groups-and-subgraphs',
+        guideLabel: 'Groups & subgraphs',
+    },
+    'flow-auth': {
+        tip: 'Show the edge validating tokens before the app sees the request.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#auth-at-the-edge',
+        guideLabel: 'Auth at the edge',
+    },
+    'flow-queues': {
+        tip: 'Dotted arrows work well for async consume paths.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#queues-and-workers',
+        guideLabel: 'Queues & workers',
+    },
+    'seq-auth': {
+        tip: 'Name participants once, then keep messages short.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#sequence-diagrams',
+        guideLabel: 'Sequence diagrams',
+    },
+    'seq-order': {
+        tip: 'Reply arrows (-->>) make request/response pairs obvious.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#sequence-diagrams',
+        guideLabel: 'Sequence diagrams',
+    },
+    'c4-context': {
+        tip: 'C4 context stays at people and systems -- defer containers.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#c4-diagrams',
+        guideLabel: 'C4 diagrams',
+    },
+    'c4-containers': {
+        tip: 'One System_Boundary keeps the shop internals readable.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#c4-diagrams',
+        guideLabel: 'C4 diagrams',
+    },
+    'state-simple': {
+        tip: 'Always connect [*] for start and end so the lifecycle is closed.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#state-diagrams',
+        guideLabel: 'State diagrams',
+    },
+    'er-simple': {
+        tip: 'Cardinality tokens encode 1:1 / 1:N without prose.',
+        guideHref:
+            '/building-for-the-web/mermaid-diagrams/#entity-relationship-diagrams',
+        guideLabel: 'ER diagrams',
+    },
+    'arch-beta': {
+        tip: 'architecture-beta needs Pele icon names -- stick to the cookbook set.',
+        guideHref:
+            '/building-for-the-web/mermaid-diagrams/#architecture-diagrams',
+        guideLabel: 'Architecture diagrams',
+    },
+}
+
+const EXTRA_GALLERY: GalleryItem[] = [
+    {
+        id: 'class-basic',
+        title: 'Class inheritance',
+        description: 'Animal ← Dog with members',
+        category: 'other',
+        tip: 'Use <|-- for inheritance and keep member lists short.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#class-diagrams',
+        guideLabel: 'Class diagrams',
+        source: `classDiagram
+    class Animal {
+        +String name
+        +speak()
+    }
+    class Dog {
+        +bark()
+    }
+    Animal <|-- Dog
+`,
+    },
+    {
+        id: 'gantt-basic',
+        title: 'Gantt schedule',
+        description: 'Design → build → ship',
+        category: 'other',
+        tip: 'dateFormat YYYY-MM-DD keeps Pele and Mermaid Live aligned.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#gantt-charts',
+        guideLabel: 'Gantt charts',
+        source: `gantt
+    title Release plan
+    dateFormat YYYY-MM-DD
+    section Delivery
+    Design :2026-01-01, 5d
+    Build  :2026-01-06, 10d
+    Ship   :2026-01-16, 2d
+`,
+    },
+    {
+        id: 'mindmap-basic',
+        title: 'Mindmap outline',
+        description: 'Product themes and channels',
+        category: 'other',
+        tip: 'Indent with two spaces per level under root((…)).',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#mind-maps',
+        guideLabel: 'Mind maps',
+        source: `mindmap
+  root((Product))
+    Users
+      Builders
+      Readers
+    Channels
+      Docs
+      Playground
+`,
+    },
+]
+
+export const GALLERY_ITEMS: GalleryItem[] = [
+    ...SNIPPETS.filter((snippet) => !snippet.fragment).map((snippet) => {
+        const meta = TIPS[snippet.id]
+        return {
+            ...snippet,
+            tip: meta?.tip,
+            guideHref: meta?.guideHref,
+            guideLabel: meta?.guideLabel,
+        }
+    }),
+    ...EXTRA_GALLERY,
+]
+
+export const GALLERY_CATEGORIES: Array<{
+    id: SnippetCategory | 'all'
+    label: string
+}> = [
+    {id: 'all', label: 'All'},
+    {id: 'flowchart', label: 'Flowcharts'},
+    {id: 'sequence', label: 'Sequences'},
+    {id: 'architecture', label: 'Architecture'},
+    {id: 'c4', label: 'C4'},
+    {id: 'other', label: 'Other'},
+]
+
+export function galleryByCategory(
+    category: SnippetCategory | 'all',
+): GalleryItem[] {
+    if (category === 'all') return GALLERY_ITEMS
+    return GALLERY_ITEMS.filter((item) => item.category === category)
+}
+
+export function previewSource(source: string, maxLines = 6): string {
+    const lines = source.trimEnd().split('\n')
+    if (lines.length <= maxLines) return lines.join('\n')
+    return `${lines.slice(0, maxLines).join('\n')}\n…`
+}

@@ -88,22 +88,33 @@ export function enhanceMermaidDiagrams(root: ParentNode): () => void {
     }
 }
 
+function requireDiagramSvg(figure: HTMLElement): SVGSVGElement {
+    const svg = figure.querySelector(':scope > svg.pele, :scope > svg')
+    if (!(svg instanceof SVGSVGElement)) {
+        throw new Error('No Mermaid SVG found')
+    }
+    return svg
+}
+
 /** Rasterize the diagram in `figure` and trigger a file download. */
 export async function downloadMermaidPng(
     figure: HTMLElement,
     index = 0,
 ): Promise<void> {
-    const svg = figure.querySelector(':scope > svg.pele, :scope > svg')
-    if (!(svg instanceof SVGSVGElement)) {
-        throw new Error('No Mermaid SVG found')
-    }
-
-    const prepared = bakeThemeIntoSvg(svg, figure)
+    const prepared = bakeThemeIntoSvg(requireDiagramSvg(figure), figure)
     const background =
         getComputedStyle(figure).getPropertyValue('--pele-bg').trim() || '#ffffff'
     const blob = await svgToPngBlob(prepared, { background, scale: 2 })
     const filename = `mermaid-diagram-${index + 1}.png`
     triggerDownload(blob, filename)
+}
+
+/** Download the diagram as a standalone themed SVG. */
+export function downloadMermaidSvg(figure: HTMLElement, index = 0): void {
+    const prepared = bakeThemeIntoSvg(requireDiagramSvg(figure), figure)
+    const markup = new XMLSerializer().serializeToString(prepared)
+    const blob = new Blob([markup], {type: 'image/svg+xml;charset=utf-8'})
+    triggerDownload(blob, `mermaid-diagram-${index + 1}.svg`)
 }
 
 /**

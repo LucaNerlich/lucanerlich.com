@@ -66,15 +66,22 @@ function clampSource(source: string): string | null {
     return source
 }
 
-/** Compress Mermaid source for a shareable query payload. */
+/**
+ * Compress Mermaid source for a shareable query payload.
+ * Prefers deflate-raw (`z.`) and picks the shorter of compressed vs bare
+ * base64 when both work -- decode still accepts either form.
+ */
 export async function encodeSource(source: string): Promise<string> {
     const clamped = clampSource(source)
     if (clamped === null) throw new Error('Diagram too large to share')
     const bytes = new TextEncoder().encode(clamped)
+    const bare = toBase64Url(bytes)
     try {
-        return COMPRESSED_PREFIX + toBase64Url(await deflateRaw(bytes))
+        const compressed =
+            COMPRESSED_PREFIX + toBase64Url(await deflateRaw(bytes))
+        return compressed.length <= bare.length ? compressed : bare
     } catch {
-        return toBase64Url(bytes)
+        return bare
     }
 }
 

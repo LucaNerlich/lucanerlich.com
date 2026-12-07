@@ -1,6 +1,6 @@
 ---
 title: Mermaid playground
-description: Live Mermaid editor with form builders, snippets, Pele preview, and PNG download.
+description: Live Mermaid editor with CodeMirror, builders, gallery, drafts, Pele preview, and SVG/PNG export.
 slug: /apps/mermaid-playground
 hidden: true
 ---

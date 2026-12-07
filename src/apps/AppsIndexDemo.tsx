@@ -27,7 +27,7 @@ const APPS: AppEntry[] = [
         slug: 'mermaid-playground',
         title: 'Mermaid playground',
         description:
-            'Live Mermaid editor with form builders, reusable snippets, Pele preview, and Download as PNG.',
+            'CodeMirror Mermaid editor with builders, gallery, named drafts, Pele preview, and SVG/PNG export.',
         icon: '📐',
     },
 ]

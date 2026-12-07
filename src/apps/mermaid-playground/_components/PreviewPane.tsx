@@ -1,38 +1,101 @@
 import {useEffect, useEffectEvent, useRef, useState} from 'react'
 import type {ReactNode} from 'react'
 import type {Mounted} from 'pele'
-import {downloadMermaidPng} from '../../../lib/mermaid-download'
+import {
+    downloadMermaidPng,
+    downloadMermaidSvg,
+} from '../../../lib/mermaid-download'
+import {parseErrorInfo, type ParseErrorInfo} from '../_lib/parseError'
 import styles from '../mermaid-playground.module.css'
+
+export type DiagramThemeMode = 'auto' | 'light' | 'dark'
 
 type PreviewPaneProps = {
     source: string
+    diagramTheme?: DiagramThemeMode
     onDownloadError?: (message: string) => void
+    onParseError?: (info: ParseErrorInfo | null) => void
+}
+
+const LIGHT_THEME: Record<string, string> = {
+    '--pele-bg': '#f7f7f5',
+    '--pele-fg': '#1c1c1a',
+    '--pele-muted': '#5c5c57',
+    '--pele-line': '#5c5c57',
+    '--pele-surface': '#ebebe6',
+    '--pele-surface-alt': '#ffffff',
+    '--pele-border': '#c8c8c0',
+    '--pele-accent': '#2f6fed',
+}
+
+const DARK_THEME: Record<string, string> = {
+    '--pele-bg': '#161615',
+    '--pele-fg': '#f2f2ee',
+    '--pele-muted': '#a3a39a',
+    '--pele-line': '#a3a39a',
+    '--pele-surface': '#242422',
+    '--pele-surface-alt': '#1c1c1a',
+    '--pele-border': '#3a3a36',
+    '--pele-accent': '#6b9bff',
+}
+
+function applyThemeVars(
+    figure: HTMLElement,
+    mode: DiagramThemeMode,
+): void {
+    const clear = () => {
+        for (const key of Object.keys(LIGHT_THEME)) {
+            figure.style.removeProperty(key)
+        }
+    }
+    if (mode === 'auto') {
+        clear()
+        return
+    }
+    const vars = mode === 'light' ? LIGHT_THEME : DARK_THEME
+    for (const [key, value] of Object.entries(vars)) {
+        figure.style.setProperty(key, value)
+    }
 }
 
 export default function PreviewPane({
     source,
+    diagramTheme = 'auto',
     onDownloadError,
+    onParseError,
 }: PreviewPaneProps): ReactNode {
     const figureRef = useRef<HTMLElement>(null)
     const mountedRef = useRef<Mounted | null>(null)
     const [ready, setReady] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const [downloading, setDownloading] = useState(false)
+    const [zoomLabel, setZoomLabel] = useState('—')
+
+    const reportError = useEffectEvent((info: ParseErrorInfo | null) => {
+        onParseError?.(info)
+        setError(info?.message ?? null)
+    })
+
+    const refreshZoomLabel = useEffectEvent(() => {
+        const zoom = mountedRef.current?.zoom
+        if (!zoom) {
+            setZoomLabel('—')
+            return
+        }
+        setZoomLabel(`${Math.round(zoom.scale * 100)}%`)
+    })
 
     const applySource = useEffectEvent((text: string) => {
         const mounted = mountedRef.current
         if (!mounted) return
         mounted.update(text)
         const nextError = mounted.error
-        if (nextError && typeof nextError === 'object' && 'message' in nextError) {
-            setError(String((nextError as {message: unknown}).message))
-            return
-        }
         if (nextError) {
-            setError(String(nextError))
+            reportError(parseErrorInfo(nextError))
             return
         }
-        setError(null)
+        reportError(null)
+        refreshZoomLabel()
     })
 
     useEffect(() => {
@@ -44,18 +107,16 @@ export default function PreviewPane({
         void import('pele').then(({mount}) => {
             if (cancelled || !figureRef.current) return
             const mounted = mount(figureRef.current, source, {
-                zoom: true,
+                zoom: {controls: false, maxScale: 8},
                 onError: (err) => {
-                    const message =
-                        err && typeof err === 'object' && 'message' in err
-                            ? String((err as {message: unknown}).message)
-                            : String(err)
-                    setError(message)
+                    reportError(parseErrorInfo(err))
                 },
             })
             mountedRef.current = mounted
             setReady(true)
-            if (!mounted.error) setError(null)
+            if (!mounted.error) reportError(null)
+            else reportError(parseErrorInfo(mounted.error))
+            refreshZoomLabel()
         })
 
         return () => {
@@ -72,7 +133,22 @@ export default function PreviewPane({
         return () => window.clearTimeout(timer)
     }, [source, ready])
 
-    const handleDownload = async () => {
+    useEffect(() => {
+        const figure = figureRef.current
+        if (!figure || !ready) return
+        applyThemeVars(figure, diagramTheme)
+        mountedRef.current?.refresh()
+        refreshZoomLabel()
+    }, [diagramTheme, ready])
+
+    const withZoom = (fn: (zoom: NonNullable<Mounted['zoom']>) => void) => {
+        const zoom = mountedRef.current?.zoom
+        if (!zoom) return
+        fn(zoom)
+        refreshZoomLabel()
+    }
+
+    const handlePng = async () => {
         const figure = figureRef.current
         if (!figure) return
         setDownloading(true)
@@ -87,18 +163,83 @@ export default function PreviewPane({
         }
     }
 
+    const handleSvg = () => {
+        const figure = figureRef.current
+        if (!figure) return
+        try {
+            downloadMermaidSvg(figure, 0)
+        } catch (err) {
+            const message =
+                err instanceof Error ? err.message : 'SVG download failed'
+            onDownloadError?.(message)
+        }
+    }
+
     return (
         <section className={styles.preview} aria-label="Live Mermaid preview">
             <div className={styles.previewToolbar}>
                 <h2 className={styles.panelTitle}>Preview</h2>
-                <button
-                    type="button"
-                    className={styles.primaryButton}
-                    onClick={() => void handleDownload()}
-                    disabled={!ready || Boolean(error) || downloading}
-                >
-                    {downloading ? 'Downloading…' : 'Download PNG'}
-                </button>
+                <div className={styles.previewControls}>
+                    <div className={styles.zoomGroup} role="group" aria-label="Zoom">
+                        <button
+                            type="button"
+                            className={styles.ghostButton}
+                            disabled={!ready || Boolean(error)}
+                            onClick={() =>
+                                withZoom((zoom) => zoom.reset())
+                            }
+                            title="Fit to view"
+                        >
+                            Fit
+                        </button>
+                        <button
+                            type="button"
+                            className={styles.ghostButton}
+                            disabled={!ready || Boolean(error)}
+                            onClick={() => withZoom((zoom) => zoom.zoomTo(1))}
+                            title="1:1 zoom"
+                        >
+                            1:1
+                        </button>
+                        <button
+                            type="button"
+                            className={styles.ghostButton}
+                            disabled={!ready || Boolean(error)}
+                            onClick={() => withZoom((zoom) => zoom.zoomBy(1.2))}
+                            title="Zoom in"
+                        >
+                            +
+                        </button>
+                        <button
+                            type="button"
+                            className={styles.ghostButton}
+                            disabled={!ready || Boolean(error)}
+                            onClick={() => withZoom((zoom) => zoom.zoomBy(1 / 1.2))}
+                            title="Zoom out"
+                        >
+                            −
+                        </button>
+                        <span className={styles.zoomLabel} aria-live="polite">
+                            {zoomLabel}
+                        </span>
+                    </div>
+                    <button
+                        type="button"
+                        className={styles.secondaryButton}
+                        onClick={handleSvg}
+                        disabled={!ready || Boolean(error)}
+                    >
+                        SVG
+                    </button>
+                    <button
+                        type="button"
+                        className={styles.primaryButton}
+                        onClick={() => void handlePng()}
+                        disabled={!ready || Boolean(error) || downloading}
+                    >
+                        {downloading ? 'Downloading…' : 'PNG'}
+                    </button>
+                </div>
             </div>
             {error ? (
                 <p className={styles.previewError} role="alert">
@@ -108,6 +249,7 @@ export default function PreviewPane({
             <figure
                 ref={figureRef}
                 className={`mermaid-diagram ${styles.previewFigure}`}
+                data-diagram-theme={diagramTheme}
             />
         </section>
     )
