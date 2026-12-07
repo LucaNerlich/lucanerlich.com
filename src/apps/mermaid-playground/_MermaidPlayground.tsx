@@ -455,7 +455,20 @@ export default function MermaidPlayground(): ReactNode {
                     <PreviewPane
                         source={source}
                         diagramTheme={diagramTheme}
-                        onDownloadError={(message) => setBanner(message)}
+                        onDownloadError={(message) => {
+                            setBanner(message)
+                            setShareMeta(null)
+                        }}
+                        onCopyStatus={(message) => {
+                            if (!message) return
+                            setBanner(null)
+                            setShareMeta(message)
+                            window.setTimeout(() => {
+                                setShareMeta((current) =>
+                                    current === message ? null : current,
+                                )
+                            }, 1800)
+                        }}
                         onParseError={setParseError}
                     />
                 </div>

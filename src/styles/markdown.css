@@ -321,17 +321,25 @@ html[data-theme="dark"] .doc-content .callout[data-callout="example"] {
 }
 
 /*
- * PNG download sits in normal flow under the SVG (right-aligned), not absolute
- * over the graphic -- absolute placement covered nodes on narrow viewports.
- * Pele zoom controls stay top-right on the SVG and are unaffected.
+ * Export controls sit in normal flow under the SVG (right-aligned), not
+ * absolute over the graphic -- absolute placement covered nodes on narrow
+ * viewports. Pele zoom controls stay top-right on the SVG and are unaffected.
  */
+.mermaid-download-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 12px 0 0;
+}
+
 .mermaid-download {
   appearance: none;
   display: flex;
   align-items: center;
   gap: 6px;
   width: fit-content;
-  margin: 12px 0 0 auto;
+  margin: 0;
   min-height: 36px;
   min-width: 36px;
   padding: 6px 10px;

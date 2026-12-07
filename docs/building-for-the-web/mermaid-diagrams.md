@@ -12,7 +12,7 @@ You describe the picture next to the prose. There is no exported image to keep i
 The examples below are the working set for **this site**. They use the syntax that Pele, the renderer
 here, accepts in the Mermaid 12.1 language. Copy the `markdown` block under each diagram. The
 [live editor](https://mermaid.live/) is useful for drafting, but it draws with Mermaid, not Pele, so
-spacing and layout differ. For a live Pele draft with builders and PNG export, use the
+spacing and layout differ. For a live Pele draft with builders and multi-format export, use the
 [Mermaid playground](/apps/mermaid-playground/). Rendering, theming, download, and playground
 details are in [How this site renders Mermaid](#how-this-site-renders-mermaid). To ship the same
 renderer in an application, see [Using Pele in your app](#using-pele-in-your-app). For paste-ready
@@ -2408,7 +2408,7 @@ This docs site is one of those apps, with two Pele paths:
 1. **Doc pages** -- build-time `render()` in `plugins/docs.ts` (`remarkMermaid`). Each fence becomes
    a `<figure class="mermaid-diagram">` of inline SVG in the published HTML.
 2. **[Mermaid playground](/apps/mermaid-playground/)** -- client `mount()` (lazy-loaded Pele chunk)
-   with `zoom: true`, plus the same PNG helper as the docs.
+   with `zoom: true`, plus the same export helpers as the docs (and `.mmd` source download).
 
 Details, CSS, and download wiring are in
 [How this site renders Mermaid](#how-this-site-renders-mermaid).
@@ -2429,11 +2429,11 @@ pipeline (`pnpm build` / Vite docs plugin). The page ships plain SVG:
 - The color mode switches with CSS variables. A diagram does not redraw.
 - A fence that does not parse is logged as a warning; the page shows a `.mermaid-error` block with the
   source instead of SVG. The rest of the build continues.
-- After hydration, `src/lib/mermaid-download.ts` (`enhanceMermaidDiagrams` from `src/App.tsx`) adds a
-  **Download as PNG** control under each figure. The PNG uses the **current** light or dark `--pele-*`
-  colors (resolved when you click), with a solid `--pele-bg` background so the file stays readable
-  outside the site. The button sits in normal flow after the SVG (right-aligned), not overlaid on the
-  graphic.
+- After hydration, `src/lib/mermaid-download.ts` (`enhanceMermaidDiagrams` from `src/App.tsx`) adds
+  **PNG / SVG download** and **copy SVG / copy PNG** controls under each figure. PNG uses the
+  **current** light or dark `--pele-*` colors (resolved when you click), with a solid `--pele-bg`
+  background so the file stays readable outside the site. Controls sit in normal flow after the SVG
+  (right-aligned), not overlaid on the graphic. The playground also offers `.mmd` source download.
 - Published doc diagrams do **not** enable Pele pan/zoom. Wide figures use `responsive: true` (SVG
   `max-width: 100%`) and horizontal scroll on `.mermaid-diagram`. Pan/zoom runs in the
   [Mermaid playground](/apps/mermaid-playground/) via `mount(..., { zoom: true })`.
@@ -2452,7 +2452,7 @@ docs/**/*.md
   → remarkCallouts
   → remarkMermaid (pele render → <figure class="mermaid-diagram">…)
   → rehype + prerender HTML
-  → browser: enhanceMermaidDiagrams (PNG button)
+  → browser: enhanceMermaidDiagrams (PNG/SVG download + clipboard)
 ```
 
 `remarkMermaid` lives in `plugins/docs.ts`. The pre-cutover Docusaurus Mermaid
@@ -2469,7 +2469,7 @@ plugin was removed after cutover; Pele rendering is inlined in the docs plugin.
 | `%%{init}%%` | Parsed, but `theme` and `themeVariables` do not apply |
 | `click node "https://..."` | Rendered as a link; JavaScript callbacks are ignored |
 | Sizing | `responsive: true` + CSS `max-width: 100%`; figure may scroll horizontally |
-| PNG download | Current theme colors + `--pele-bg` fill (`src/lib/mermaid-download.ts`) |
+| Diagram export | PNG/SVG download + clipboard copy; playground also `.mmd` (`src/lib/mermaid-download.ts`) |
 | Zoom on docs | Off after the docs-renderer cutover |
 | Zoom in playground | On (`mount` with `zoom: true`) |
 
@@ -2493,8 +2493,8 @@ colors, and put the meaning in the label when color would otherwise be the only 
 
 | Platform | Support |
 |----------|---------|
-| This site (docs-renderer) | Pele draws `mermaid` fences at build time; PNG after hydration |
-| This site (playground) | Live Pele `mount` + zoom + PNG at `/apps/mermaid-playground/` |
+| This site (docs-renderer) | Pele draws `mermaid` fences at build time; multi-format export after hydration |
+| This site (playground) | Live Pele `mount` + zoom + SVG/PNG/.mmd/clipboard at `/apps/mermaid-playground/` |
 | GitHub Markdown | Native Mermaid rendering; supported syntax can differ from this site |
 | GitLab Markdown | Native rendering on supported GitLab versions; verify the instance configuration |
 | Notion | No equivalent built-in Mermaid code-block renderer; use an integration or an exported image |
@@ -2519,8 +2519,8 @@ arrows; pinch / modified wheel; drag; zoom buttons).
 - Check Pele layout on [pele.run/playground](https://pele.run/playground) or this site's
   [Mermaid playground](/apps/mermaid-playground/), then paste into a `mermaid` fence and read the page
   in both color modes.
-- Export to SVG or PNG only when the destination has no Mermaid renderer; on this site, use the PNG
-  control under a diagram or in the playground.
+- Export to SVG, PNG, or `.mmd` when the destination has no Mermaid renderer; on this site, use the
+  export controls under a diagram or in the playground.
 
 ## External Resources
 

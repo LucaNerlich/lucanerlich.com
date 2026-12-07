@@ -16,15 +16,21 @@ globals.getComputedStyle = window.getComputedStyle.bind(window)
 globals.Image = window.Image
 globals.Blob = window.Blob
 globals.URL = window.URL
+Object.defineProperty(globalThis, 'navigator', {
+    value: window.navigator,
+    configurable: true,
+})
 
 const {
     enhanceMermaidDiagrams,
     bakeThemeIntoSvg,
     downloadMermaidSvg,
+    downloadMermaidSource,
+    mermaidSvgMarkup,
 } = await import('./mermaid-download.ts')
 
 describe('enhanceMermaidDiagrams', () => {
-    it('appends a download control after the SVG and stays idempotent', () => {
+    it('appends an export bar after the SVG and stays idempotent', () => {
         const root = document.createElement('div')
         root.innerHTML = `
             <figure class="mermaid-diagram" style="--pele-bg:#fff;--pele-fg:#111">
@@ -37,16 +43,28 @@ describe('enhanceMermaidDiagrams', () => {
         const figure = root.querySelector('figure.mermaid-diagram')
         assert.ok(figure)
         assert.equal(figure.firstElementChild?.localName, 'svg')
-        const button = figure.querySelector('button.mermaid-download')
-        assert.ok(button)
-        assert.equal(button.getAttribute('aria-label'), 'Download diagram as PNG')
-        assert.equal(figure.lastElementChild, button)
+        const bar = figure.querySelector('.mermaid-download-bar')
+        assert.ok(bar)
+        assert.equal(bar.getAttribute('role'), 'group')
+        const buttons = [...bar.querySelectorAll('button.mermaid-download')]
+        assert.equal(buttons.length, 4)
+        assert.deepEqual(
+            buttons.map((button) => button.getAttribute('aria-label')),
+            [
+                'Download diagram as PNG',
+                'Download diagram as SVG',
+                'Copy diagram SVG to clipboard',
+                'Copy diagram PNG to clipboard',
+            ],
+        )
+        assert.equal(figure.lastElementChild, bar)
 
         enhanceMermaidDiagrams(root)
-        assert.equal(figure.querySelectorAll('button.mermaid-download').length, 1)
+        assert.equal(figure.querySelectorAll('.mermaid-download-bar').length, 1)
+        assert.equal(figure.querySelectorAll('button.mermaid-download').length, 4)
 
         dispose()
-        assert.equal(figure.querySelectorAll('button.mermaid-download').length, 0)
+        assert.equal(figure.querySelectorAll('.mermaid-download-bar').length, 0)
         root.remove()
     })
 
@@ -90,5 +108,54 @@ describe('downloadMermaidSvg', () => {
     it('throws when the figure has no SVG', () => {
         const figure = document.createElement('figure')
         assert.throws(() => downloadMermaidSvg(figure), /No Mermaid SVG/)
+    })
+})
+
+describe('downloadMermaidSource', () => {
+    it('downloads a trailing-newline .mmd blob', () => {
+        const clicks: Array<{href: string; download: string}> = []
+        const originalCreate = document.createElement.bind(document)
+        document.createElement = ((tag: string) => {
+            const el = originalCreate(tag)
+            if (tag === 'a') {
+                el.click = () => {
+                    clicks.push({
+                        href: el.getAttribute('href') ?? '',
+                        download: el.getAttribute('download') ?? '',
+                    })
+                }
+            }
+            return el
+        }) as typeof document.createElement
+
+        try {
+            downloadMermaidSource('flowchart LR\n  A --> B', 2)
+            assert.equal(clicks.length, 1)
+            assert.equal(clicks[0]?.download, 'mermaid-diagram-3.mmd')
+            assert.ok(clicks[0]?.href.startsWith('blob:'))
+        } finally {
+            document.createElement = originalCreate
+        }
+    })
+})
+
+describe('mermaidSvgMarkup', () => {
+    it('returns serialized themed SVG markup', () => {
+        const figure = document.createElement('figure')
+        figure.className = 'mermaid-diagram'
+        figure.style.setProperty('--pele-bg', '#fff')
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+        svg.setAttribute('class', 'pele')
+        svg.setAttribute('width', '40')
+        svg.setAttribute('height', '20')
+        svg.setAttribute('viewBox', '0 0 40 20')
+        figure.append(svg)
+        document.body.append(figure)
+
+        const markup = mermaidSvgMarkup(figure)
+        assert.match(markup, /<svg[\s\S]*\/?>/)
+        assert.match(markup, /--pele-bg:\s*#fff/)
+
+        figure.remove()
     })
 })
