@@ -108,41 +108,47 @@ architecture-beta
 
 ### Extensibility: plugins, skills, MCP
 
-Customizations in Coworker Chat group **Skills**, **Integrations** (MCP servers), **Marketplaces**,
-**Plugins**, and **Memory**.
+Customizations in Coworker Chat are peer surfaces (not a chain): **Skills**, **Integrations**
+(MCP servers), **Marketplaces**, **Plugins**, and **Memory**.
 
 | Concept | What it is |
 |---------|------------|
-| **Skill** | Reusable task instructions Coworker loads when relevant, or you invoke with `/` |
-| **MCP server** | Governed connection to Adobe or third-party tools (SSE or HTTP; optional auth headers) |
-| **Plugin** | Installable package that bundles skills + MCP servers for a business function |
+| **Skill** | Reusable task playbook Coworker loads when relevant, or you invoke with `/` |
+| **Integration** | MCP server connection to Adobe or third-party tools (SSE or HTTP; optional auth) |
+| **Plugin** | Installable package that *bundles* skills + MCP servers for a business function |
 | **Marketplace** | Catalog where plugins are discovered per org enablement |
 
-Installing a plugin does **not** bypass product permissions: Coworker still only performs actions the
-signed-in user is already authorized to take in the underlying apps.
+Per Experience League, Integrations (MCP) are the governed connectors into Adobe solutions such as
+Journey Optimizer, Real-Time CDP, Workfront, Target, Campaign v8, and AEM. Skills are the playbooks
+that use those tools; a Plugin is only a packaging unit for install/remove -- Skills and Integrations
+also appear as their own Customizations tabs without going through a Plugin. Installing a plugin does
+**not** bypass product permissions: Coworker still only performs actions the signed-in user is already
+authorized to take.
 
 ```mermaid
 architecture-beta
     group customize(cloud)[Customizations]
-    group targets(cloud)[Connected targets]
+    group solutions(cloud)[Via Integrations MCP]
 
     service chat(internet)[Coworker Chat]
     service skill(disk)[Skills] in customize
-    service mcp(server)[MCP servers] in customize
+    service integ(server)[Integrations] in customize
     service plugin(server)[Plugin] in customize
-    service ajo(server)[Journey Optimizer] in targets
-    service rtdcp(database)[Real-Time CDP] in targets
-    service workfront(server)[Workfront] in targets
-    service target(server)[Adobe Target] in targets
+    service ajo(server)[Journey Optimizer] in solutions
+    service rtdcp(database)[Real-Time CDP] in solutions
+    service workfront(server)[Workfront] in solutions
 
-    chat:R -- L:skill
-    chat:R -- L:mcp
-    chat:R -- L:plugin
-    mcp:B -- T:ajo
-    mcp:B -- T:rtdcp
-    mcp:B -- T:workfront
-    mcp:B -- T:target
+    chat:B -- T:skill
+    chat:B -- T:integ
+    chat:B -- T:plugin
+    integ:B -- T:ajo
+    integ:B -- T:rtdcp
+    integ:B -- T:workfront
 ```
+
+The diagram keeps three example solutions under Integrations so Pele can fan them as parallel
+siblings. Target, AEM, Campaign v8, and others use the same Integrations path -- they are not a
+product-to-product chain.
 
 ## Governance and human checkpoints
 
@@ -266,18 +272,18 @@ architecture-beta
 
     service marketer(internet)[Marketer brief]
     service chat(server)[Coworker Chat] in coworker
-    service create(server)[Journey Create] in coworker
     service analyze(server)[Journey Analyze] in coworker
+    service create(server)[Journey Create] in coworker
     service audiences(database)[Audience skills] in cdp
-    service draft(disk)[Draft journey] in ajo
     service live(server)[Live journeys] in ajo
+    service draft(disk)[Draft journey] in ajo
 
     marketer:R -- L:chat
-    chat:B -- T:create
     chat:B -- T:analyze
+    chat:B -- T:create
     create:R -- L:audiences
+    analyze:B -- T:live
     create:B -- T:draft
-    analyze:R -- L:live
     audiences:B -- T:draft
 ```
 
