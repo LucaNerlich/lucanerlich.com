@@ -2430,10 +2430,11 @@ pipeline (`pnpm build` / Vite docs plugin). The page ships plain SVG:
 - A fence that does not parse is logged as a warning; the page shows a `.mermaid-error` block with the
   source instead of SVG. The rest of the build continues.
 - After hydration, `src/lib/mermaid-download.ts` (`enhanceMermaidDiagrams` from `src/App.tsx`) adds
-  **PNG / SVG download** and **copy SVG / copy PNG** controls under each figure. PNG uses the
-  **current** light or dark `--pele-*` colors (resolved when you click), with a solid `--pele-bg`
-  background so the file stays readable outside the site. Controls sit in normal flow after the SVG
-  (right-aligned), not overlaid on the graphic. The playground also offers `.mmd` source download.
+  one export bar with **Download** (PNG / SVG / `.mmd` when source is embedded) and **Copy**
+  (Mermaid / SVG / PNG) menus under each figure. PNG uses the **current** light or dark `--pele-*`
+  colors (resolved when you click), with a solid `--pele-bg` background so the file stays readable
+  outside the site. Controls sit in normal flow after the SVG (right-aligned), not overlaid on the
+  graphic. The playground uses the same Download / Copy menus.
 - Published doc diagrams do **not** enable Pele pan/zoom. Wide figures use `responsive: true` (SVG
   `max-width: 100%`) and horizontal scroll on `.mermaid-diagram`. Pan/zoom runs in the
   [Mermaid playground](/apps/mermaid-playground/) via `mount(..., { zoom: true })`.
@@ -2452,7 +2453,7 @@ docs/**/*.md
   → remarkCallouts
   → remarkMermaid (pele render → <figure class="mermaid-diagram">…)
   → rehype + prerender HTML
-  → browser: enhanceMermaidDiagrams (PNG/SVG download + clipboard)
+  → browser: enhanceMermaidDiagrams (Download + Copy menus)
 ```
 
 `remarkMermaid` lives in `plugins/docs.ts`. The pre-cutover Docusaurus Mermaid
@@ -2469,7 +2470,7 @@ plugin was removed after cutover; Pele rendering is inlined in the docs plugin.
 | `%%{init}%%` | Parsed, but `theme` and `themeVariables` do not apply |
 | `click node "https://..."` | Rendered as a link; JavaScript callbacks are ignored |
 | Sizing | `responsive: true` + CSS `max-width: 100%`; figure may scroll horizontally |
-| Diagram export | PNG/SVG download + clipboard copy; playground also `.mmd` (`src/lib/mermaid-download.ts`) |
+| Diagram export | Download + Copy menus (PNG / SVG / `.mmd` / Mermaid clipboard) via `src/lib/mermaid-download.ts` |
 | Zoom on docs | Off after the docs-renderer cutover |
 | Zoom in playground | On (`mount` with `zoom: true`) |
 

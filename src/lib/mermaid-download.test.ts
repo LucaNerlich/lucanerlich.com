@@ -32,7 +32,7 @@ const {
 } = await import('./mermaid-download.ts')
 
 describe('enhanceMermaidDiagrams', () => {
-    it('appends a unified export bar after the SVG and stays idempotent', () => {
+    it('appends Download + Copy menus after the SVG and stays idempotent', () => {
         const root = document.createElement('div')
         root.innerHTML = `
             <figure class="mermaid-diagram" style="--pele-bg:#fff;--pele-fg:#111">
@@ -48,13 +48,29 @@ describe('enhanceMermaidDiagrams', () => {
         const bar = figure.querySelector('.mermaid-download-bar')
         assert.ok(bar)
         assert.equal(bar.getAttribute('role'), 'group')
-        const buttons = [...bar.querySelectorAll('button.mermaid-download')]
-        assert.equal(buttons.length, 4)
+        const triggers = [...bar.querySelectorAll('button.mermaid-download')]
+        assert.equal(triggers.length, 2)
         assert.deepEqual(
-            buttons.map((button) => button.getAttribute('aria-label')),
+            triggers.map((button) => button.getAttribute('aria-label')),
+            ['Download diagram', 'Copy diagram'],
+        )
+        assert.deepEqual(
+            [...bar.querySelectorAll('.mermaid-export-menu')].map(
+                (menu) => menu.getAttribute('data-menu'),
+            ),
+            ['download', 'copy'],
+        )
+        assert.deepEqual(
+            [...bar.querySelectorAll('[data-menu="download"] .mermaid-export-item')].map(
+                (item) => item.getAttribute('aria-label'),
+            ),
+            ['Download diagram as PNG', 'Download diagram as SVG'],
+        )
+        assert.deepEqual(
+            [...bar.querySelectorAll('[data-menu="copy"] .mermaid-export-item')].map(
+                (item) => item.getAttribute('aria-label'),
+            ),
             [
-                'Download diagram as PNG',
-                'Download diagram as SVG',
                 'Copy diagram SVG to clipboard',
                 'Copy diagram PNG to clipboard',
             ],
@@ -63,14 +79,14 @@ describe('enhanceMermaidDiagrams', () => {
 
         enhanceMermaidDiagrams(root)
         assert.equal(figure.querySelectorAll('.mermaid-download-bar').length, 1)
-        assert.equal(figure.querySelectorAll('button.mermaid-download').length, 4)
+        assert.equal(figure.querySelectorAll('button.mermaid-download').length, 2)
 
         dispose()
         assert.equal(figure.querySelectorAll('.mermaid-download-bar').length, 0)
         root.remove()
     })
 
-    it('adds .mmd + Copy Mermaid when figure carries source JSON', () => {
+    it('adds .mmd + Mermaid copy items when figure carries source JSON', () => {
         const root = document.createElement('div')
         root.innerHTML = `
             <figure class="mermaid-diagram">
@@ -85,14 +101,22 @@ describe('enhanceMermaidDiagrams', () => {
         assert.ok(figure)
         assert.equal(figure.firstElementChild?.localName, 'svg')
         assert.equal(readMermaidSource(figure), 'flowchart LR\n  A --> B')
-        const buttons = [...figure.querySelectorAll('button.mermaid-download')]
-        assert.equal(buttons.length, 6)
+        assert.equal(figure.querySelectorAll('button.mermaid-download').length, 2)
         assert.deepEqual(
-            buttons.map((button) => button.getAttribute('aria-label')),
+            [...figure.querySelectorAll('[data-menu="download"] .mermaid-export-item')].map(
+                (item) => item.getAttribute('aria-label'),
+            ),
             [
                 'Download diagram as PNG',
                 'Download diagram as SVG',
                 'Download Mermaid source',
+            ],
+        )
+        assert.deepEqual(
+            [...figure.querySelectorAll('[data-menu="copy"] .mermaid-export-item')].map(
+                (item) => item.getAttribute('aria-label'),
+            ),
+            [
                 'Copy Mermaid source to clipboard',
                 'Copy diagram SVG to clipboard',
                 'Copy diagram PNG to clipboard',

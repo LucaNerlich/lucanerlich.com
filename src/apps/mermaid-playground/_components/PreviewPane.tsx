@@ -23,6 +23,17 @@ type PreviewPaneProps = {
     onParseError?: (info: ParseErrorInfo | null) => void
 }
 
+type ExportMenuId = 'download' | 'copy'
+
+type ExportMenuItem = {
+    id: string
+    label: string
+    title: string
+    disabled?: boolean
+    run: () => void | Promise<void>
+    successMessage?: string
+}
+
 const LIGHT_THEME: Record<string, string> = {
     '--pele-bg': '#f7f7f5',
     '--pele-fg': '#1c1c1a',
@@ -76,6 +87,8 @@ export default function PreviewPane({
     const [ready, setReady] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const [busy, setBusy] = useState<string | null>(null)
+    const [openMenu, setOpenMenu] = useState<ExportMenuId | null>(null)
+    const exportGroupRef = useRef<HTMLDivElement>(null)
     const [zoomLabel, setZoomLabel] = useState('—')
 
     const reportError = useEffectEvent((info: ParseErrorInfo | null) => {
@@ -150,6 +163,26 @@ export default function PreviewPane({
         refreshZoomLabel()
     }, [diagramTheme, ready])
 
+    useEffect(() => {
+        if (!openMenu) return
+        const onPointerDown = (event: PointerEvent) => {
+            const root = exportGroupRef.current
+            if (!root || !(event.target instanceof Node) || root.contains(event.target)) {
+                return
+            }
+            setOpenMenu(null)
+        }
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') setOpenMenu(null)
+        }
+        document.addEventListener('pointerdown', onPointerDown)
+        document.addEventListener('keydown', onKeyDown)
+        return () => {
+            document.removeEventListener('pointerdown', onPointerDown)
+            document.removeEventListener('keydown', onKeyDown)
+        }
+    }, [openMenu])
+
     const withZoom = (fn: (zoom: NonNullable<Mounted['zoom']>) => void) => {
         const zoom = mountedRef.current?.zoom
         if (!zoom) return
@@ -158,14 +191,14 @@ export default function PreviewPane({
     }
 
     const exportDisabled = !ready || Boolean(error) || Boolean(busy)
+    const sourceReady = Boolean(source.trim()) && !busy
 
     const runExport = async (
         label: string,
         action: () => void | Promise<void>,
         successMessage?: string,
     ) => {
-        const figure = figureRef.current
-        if (!figure && label !== 'mmd' && label !== 'copy-mermaid') return
+        setOpenMenu(null)
         setBusy(label)
         onCopyStatus?.(null)
         try {
@@ -178,6 +211,127 @@ export default function PreviewPane({
         } finally {
             setBusy(null)
         }
+    }
+
+    const requireFigure = (): HTMLElement => {
+        const figure = figureRef.current
+        if (!figure) throw new Error('No diagram')
+        return figure
+    }
+
+    const downloadItems: ExportMenuItem[] = [
+        {
+            id: 'png',
+            label: 'PNG',
+            title: 'Download PNG',
+            disabled: exportDisabled,
+            run: async () => {
+                await downloadMermaidPng(requireFigure(), 0)
+            },
+        },
+        {
+            id: 'svg',
+            label: 'SVG',
+            title: 'Download SVG',
+            disabled: exportDisabled,
+            run: () => {
+                downloadMermaidSvg(requireFigure(), 0)
+            },
+        },
+        {
+            id: 'mmd',
+            label: '.mmd',
+            title: 'Download Mermaid source (.mmd)',
+            disabled: !sourceReady,
+            run: () => {
+                downloadMermaidSource(source, 0)
+            },
+        },
+    ]
+
+    const copyItems: ExportMenuItem[] = [
+        {
+            id: 'copy-mermaid',
+            label: 'Mermaid',
+            title: 'Copy Mermaid source to clipboard',
+            disabled: !sourceReady,
+            run: async () => {
+                await copyMermaidSource(source)
+            },
+            successMessage: 'Mermaid copied',
+        },
+        {
+            id: 'copy-svg',
+            label: 'SVG',
+            title: 'Copy SVG to clipboard',
+            disabled: exportDisabled,
+            run: async () => {
+                await copyMermaidSvg(requireFigure())
+            },
+            successMessage: 'SVG copied',
+        },
+        {
+            id: 'copy-png',
+            label: 'PNG',
+            title: 'Copy PNG to clipboard',
+            disabled: exportDisabled,
+            run: async () => {
+                await copyMermaidPng(requireFigure())
+            },
+            successMessage: 'PNG copied',
+        },
+    ]
+
+    const renderExportMenu = (
+        id: ExportMenuId,
+        label: string,
+        items: ExportMenuItem[],
+    ): ReactNode => {
+        const isOpen = openMenu === id
+        return (
+            <div
+                className={`${styles.exportMenu}${isOpen ? ` ${styles.exportMenuOpen}` : ''}`}
+            >
+                <button
+                    type="button"
+                    className={styles.exportButton}
+                    aria-haspopup="menu"
+                    aria-expanded={isOpen}
+                    aria-label={label}
+                    title={label}
+                    disabled={Boolean(busy)}
+                    onClick={() => setOpenMenu(isOpen ? null : id)}
+                >
+                    <span>{busy && openMenu === id ? '…' : label}</span>
+                    <span className={styles.exportChevron} aria-hidden="true">
+                        ▾
+                    </span>
+                </button>
+                {isOpen ? (
+                    <div className={styles.exportPanel} role="menu" aria-label={label}>
+                        {items.map((item) => (
+                            <button
+                                key={item.id}
+                                type="button"
+                                role="menuitem"
+                                className={styles.exportMenuItem}
+                                title={item.title}
+                                disabled={item.disabled || Boolean(busy)}
+                                onClick={() =>
+                                    void runExport(
+                                        item.id,
+                                        item.run,
+                                        item.successMessage,
+                                    )
+                                }
+                            >
+                                {busy === item.id ? '…' : item.label}
+                            </button>
+                        ))}
+                    </div>
+                ) : null}
+            </div>
+        )
     }
 
     return (
@@ -229,108 +383,13 @@ export default function PreviewPane({
                         </span>
                     </div>
                     <div
+                        ref={exportGroupRef}
                         className={styles.exportGroup}
                         role="group"
                         aria-label="Export"
                     >
-                        <button
-                            type="button"
-                            className={styles.exportButton}
-                            onClick={() =>
-                                void runExport('png', async () => {
-                                    const figure = figureRef.current
-                                    if (!figure) throw new Error('No diagram')
-                                    await downloadMermaidPng(figure, 0)
-                                })
-                            }
-                            disabled={exportDisabled}
-                            title="Download PNG"
-                        >
-                            {busy === 'png' ? '…' : 'PNG'}
-                        </button>
-                        <button
-                            type="button"
-                            className={styles.exportButton}
-                            onClick={() =>
-                                void runExport('svg', () => {
-                                    const figure = figureRef.current
-                                    if (!figure) throw new Error('No diagram')
-                                    downloadMermaidSvg(figure, 0)
-                                })
-                            }
-                            disabled={exportDisabled}
-                            title="Download SVG"
-                        >
-                            {busy === 'svg' ? '…' : 'SVG'}
-                        </button>
-                        <button
-                            type="button"
-                            className={styles.exportButton}
-                            onClick={() =>
-                                void runExport('mmd', () =>
-                                    downloadMermaidSource(source, 0),
-                                )
-                            }
-                            disabled={!source.trim() || Boolean(busy)}
-                            title="Download Mermaid source (.mmd)"
-                        >
-                            {busy === 'mmd' ? '…' : '.mmd'}
-                        </button>
-                        <button
-                            type="button"
-                            className={styles.exportButton}
-                            onClick={() =>
-                                void runExport(
-                                    'copy-mermaid',
-                                    async () => {
-                                        await copyMermaidSource(source)
-                                    },
-                                    'Mermaid copied',
-                                )
-                            }
-                            disabled={!source.trim() || Boolean(busy)}
-                            title="Copy Mermaid source to clipboard"
-                        >
-                            {busy === 'copy-mermaid' ? '…' : 'Copy Mermaid'}
-                        </button>
-                        <button
-                            type="button"
-                            className={styles.exportButton}
-                            onClick={() =>
-                                void runExport(
-                                    'copy-svg',
-                                    async () => {
-                                        const figure = figureRef.current
-                                        if (!figure) throw new Error('No diagram')
-                                        await copyMermaidSvg(figure)
-                                    },
-                                    'SVG copied',
-                                )
-                            }
-                            disabled={exportDisabled}
-                            title="Copy SVG to clipboard"
-                        >
-                            {busy === 'copy-svg' ? '…' : 'Copy SVG'}
-                        </button>
-                        <button
-                            type="button"
-                            className={styles.exportButton}
-                            onClick={() =>
-                                void runExport(
-                                    'copy-png',
-                                    async () => {
-                                        const figure = figureRef.current
-                                        if (!figure) throw new Error('No diagram')
-                                        await copyMermaidPng(figure)
-                                    },
-                                    'PNG copied',
-                                )
-                            }
-                            disabled={exportDisabled}
-                            title="Copy PNG to clipboard"
-                        >
-                            {busy === 'copy-png' ? '…' : 'Copy PNG'}
-                        </button>
+                        {renderExportMenu('download', 'Download', downloadItems)}
+                        {renderExportMenu('copy', 'Copy', copyItems)}
                     </div>
                 </div>
             </div>

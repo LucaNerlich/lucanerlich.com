@@ -324,7 +324,7 @@ html[data-theme="dark"] .doc-content .callout[data-callout="example"] {
  * Export controls sit in normal flow under the SVG (right-aligned), not
  * absolute over the graphic -- absolute placement covered nodes on narrow
  * viewports. Pele zoom controls stay top-right on the SVG and are unaffected.
- * One coherent segmented control group (downloads + Copy Mermaid + copies).
+ * One bar with two menus: Download (PNG / SVG / .mmd) and Copy (Mermaid / SVG / PNG).
  */
 .mermaid-download-bar {
   display: flex;
@@ -344,6 +344,10 @@ html[data-theme="dark"] .doc-content .callout[data-callout="example"] {
 
 .mermaid-diagram > script.mermaid-source {
   display: none;
+}
+
+.mermaid-export-menu {
+  position: relative;
 }
 
 .mermaid-download {
@@ -367,7 +371,8 @@ html[data-theme="dark"] .doc-content .callout[data-callout="example"] {
   cursor: pointer;
 }
 
-.mermaid-download:hover {
+.mermaid-download:hover,
+.mermaid-export-menu.is-open > .mermaid-download {
   background: color-mix(in srgb, var(--text) 8%, transparent);
   color: var(--text-strong);
 }
@@ -388,10 +393,71 @@ html[data-theme="dark"] .doc-content .callout[data-callout="example"] {
   max-width: none;
 }
 
+.mermaid-export-chevron {
+  opacity: 0.75;
+  transition: transform 120ms ease;
+}
+
+.mermaid-export-menu.is-open .mermaid-export-chevron {
+  transform: rotate(180deg);
+}
+
+.mermaid-export-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 9.5rem;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.mermaid-export-panel[hidden] {
+  display: none;
+}
+
+.mermaid-export-item {
+  appearance: none;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mermaid-export-item:hover {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text-strong);
+}
+
+.mermaid-export-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 @media (max-width: 640px) {
   .mermaid-download {
     min-height: 40px;
     padding: 8px 12px;
+  }
+
+  .mermaid-export-item {
+    min-height: 40px;
+    padding: 10px 12px;
   }
 }
 

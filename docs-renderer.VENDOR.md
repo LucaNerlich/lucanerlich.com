@@ -30,15 +30,15 @@ landing the same UX in [docs-renderer](https://github.com/LucaNerlich/docs-rende
 when syncing the vendor again.
 
 **Upstream:** Mermaid multi-format export (`src/lib/mermaid-download.ts`, wired from
-`Article` in `src/App.tsx`, styles on `.mermaid-download-bar` / `.mermaid-download` in
-`src/styles/markdown.css`). Each Pele `.mermaid-diagram` figure gets one unified
-export bar: PNG/SVG download, `.mmd` + **Copy Mermaid** when build-time source is
-embedded (`script.mermaid-source`), plus copy-SVG/copy-PNG. Playground uses the same
-helpers in a matching segmented export group. Export uses the **current** theme’s
-`--pele-*` colors plus a solid `--pele-bg` fill for PNG. Controls append after the
-SVG (normal flow) so Pele `enableZoom`’s `firstElementChild` lookup stays intact.
-Ported to docs-renderer (`cursor/copy-mermaid-unified-export-9000`; prior
-`cursor/mermaid-multi-export-77fa` / #25).
+`Article` in `src/App.tsx`, styles on `.mermaid-download-bar` / `.mermaid-export-*` in
+`src/styles/markdown.css`). Each Pele `.mermaid-diagram` figure gets one export bar
+with **Download** (PNG / SVG / `.mmd` when `script.mermaid-source` is embedded) and
+**Copy** (Mermaid / SVG / PNG) menus. Playground uses the same helpers with matching
+menus. Export uses the **current** theme’s `--pele-*` colors plus a solid `--pele-bg`
+fill for PNG. Controls append after the SVG (normal flow) so Pele `enableZoom`’s
+`firstElementChild` lookup stays intact. Ported to docs-renderer
+(`cursor/mermaid-export-menus-a947`; prior unified bar
+`cursor/copy-mermaid-unified-export-9000` / #26).
 
 **Upstream:** search index quality (`plugins/search-chunk.ts`,
 `SearchPalette` match snippets, Topbar prefetch + platform ⌘/Ctrl hint,
