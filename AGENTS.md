@@ -85,7 +85,8 @@ Styles: Microsoft, write-good, Vale built-ins. Applied to `*.md`.
 
 ### Markdown Content
 
-- **Frontmatter fields:** `title`, `description`, `slug`, `order`, `draft`, `hidden`
+- **Frontmatter fields:** `title`, `description`, `slug`, `order`, `draft`,
+  `hidden`, `search`
 - **File extension:** `.md` only (no MDX)
 - **Interactive demos:** sole-paragraph `{{demo:Name}}` — register names in
   `src/demos/names.ts` + `src/demos/registry.ts`
@@ -99,6 +100,10 @@ Styles: Microsoft, write-good, Vale built-ins. Applied to `*.md`.
 - **Sidebar ordering:** `order` in frontmatter / `config.yaml`.
 - **Trailing slashes:** All public routes use trailing slashes. `slug` frontmatter
   is normalized by the engine.
+- **`hidden` vs search:** `hidden: true` removes a page from the sidebar only;
+  it still enters `search-index.json` (so apps, changelog, legal pages stay
+  findable). Drafts are skipped entirely. Set `search: false` when a page must
+  be silent in both nav and Fuse search.
 
 ## Project Structure
 
@@ -124,7 +129,12 @@ docs-renderer.VENDOR.md  # Engine provenance
   that hydrate `AppsIndex` / `SplitterApp` demo islands (LN-16 may move these to
   dedicated TypeScript pages outside `docs/`).
 - **Umami:** `src/umami.ts` (prod host only; GPC/DNT; exclude query/hash).
-- **Algolia removed** at cutover — Fuse.js search only.
+- **Algolia removed** at cutover — Fuse.js search only. The index is built at
+  Vite build time (`plugins/docs.ts` + `plugins/search-chunk.ts`): h2/h3
+  section chunks hard-capped at `SEARCH_TEXT_MAX` (600), empty
+  `section`/`breadcrumb` omitted. The palette lazy-loads
+  `/search-index.json` (prefetch on search-trigger hover/focus) and highlights
+  snippets from Fuse `includeMatches`.
 
 ## Common Tasks for Agents
 

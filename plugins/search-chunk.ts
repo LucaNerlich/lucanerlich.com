@@ -1,0 +1,174 @@
+import GithubSlugger from 'github-slugger'
+import { toString as mdastToString } from 'mdast-util-to-string'
+import remarkParse from 'remark-parse'
+import { unified } from 'unified'
+import type { Heading, Root } from 'mdast'
+import type { SearchItem } from '../src/lib/content.ts'
+
+/** Cap per-section search body; Fuse only needs a short window for snippets. */
+export const SEARCH_TEXT_MAX = 600
+
+/** Flush a new search chunk when heading depth is at or below this (h2 + h3). */
+export const SEARCH_CHUNK_HEADING_DEPTH = 3
+
+export interface SearchChunk {
+    section: string
+    slug?: string
+    text: string
+}
+
+/**
+ * Cap a section body at SEARCH_TEXT_MAX. h3 chunking is the primary coverage
+ * fix (shorter natural windows); this hard ceiling keeps search-index.json
+ * from ballooning again. Returns a one-element array for a uniform caller API.
+ */
+export function windowSearchText(text: string, max = SEARCH_TEXT_MAX): string[] {
+    const flat = cleanText(text)
+    if (!flat) return ['']
+    return [flat.length <= max ? flat : flat.slice(0, max)]
+}
+
+/** Push a capped section body into `chunks`. */
+export function pushWindowedChunks(
+    chunks: SearchChunk[],
+    section: string,
+    slug: string | undefined,
+    rawText: string,
+): void {
+    const text = cleanText(rawText)
+    if (!text && !section) return
+    for (const window of windowSearchText(text)) {
+        if (window || section) {
+            chunks.push({ section, slug, text: window })
+        }
+    }
+}
+
+/**
+ * Walk a Markdown AST and emit search chunks, flushing on headings at or
+ * below SEARCH_CHUNK_HEADING_DEPTH (default h2 + h3).
+ */
+export function collectSearchChunks(
+    tree: Root,
+    options: {
+        description: string
+        headingIds?: WeakMap<Heading, string>
+        maxDepth?: number
+    },
+): SearchChunk[] {
+    const maxDepth = options.maxDepth ?? SEARCH_CHUNK_HEADING_DEPTH
+    const headingIds = options.headingIds
+    const chunks: SearchChunk[] = []
+
+    let current: { section: string; slug?: string; parts: string[] } = {
+        section: '',
+        parts: [],
+    }
+
+    const flush = () => {
+        pushWindowedChunks(chunks, current.section, current.slug, current.parts.join(' '))
+    }
+
+    for (const child of tree.children) {
+        if (child.type === 'heading' && child.depth <= maxDepth) {
+            flush()
+            current = {
+                section: cleanText(mdastToString(child)),
+                slug: headingIds?.get(child),
+                parts: [],
+            }
+        } else {
+            const text = cleanText(mdastToString(child))
+            if (text) current.parts.push(text)
+        }
+    }
+    flush()
+
+    if (chunks.length === 0) {
+        chunks.push({ section: '', text: options.description })
+    } else if (!chunks[0].text) {
+        chunks[0].text = options.description
+    }
+
+    return chunks
+}
+
+/**
+ * Lightweight Markdown → search chunks (no HTML render). Used by unit tests
+ * and mirrors the chunking path in `remarkExtract`.
+ */
+export function extractSearchChunks(
+    source: string,
+    description = '',
+    maxDepth = SEARCH_CHUNK_HEADING_DEPTH,
+): SearchChunk[] {
+    const tree = unified().use(remarkParse).parse(source) as Root
+    const first = tree.children[0]
+    if (first?.type === 'heading' && first.depth === 1) {
+        tree.children.shift()
+    }
+
+    const slugger = new GithubSlugger()
+    const headingIds = new WeakMap<Heading, string>()
+    for (const child of tree.children) {
+        if (child.type !== 'heading') continue
+        const text = cleanText(mdastToString(child))
+        if (!text) continue
+        headingIds.set(child, slugger.slug(text))
+    }
+
+    return collectSearchChunks(tree, { description, headingIds, maxDepth })
+}
+
+/** Drop empty optional fields so search-index.json stays lean. */
+export function compactSearchItem(item: SearchItem): SearchItem {
+    const next: SearchItem = {
+        id: item.id,
+        route: item.route,
+        title: item.title,
+        text: item.text.slice(0, SEARCH_TEXT_MAX),
+    }
+    if (item.section) next.section = item.section
+    if (item.breadcrumb) next.breadcrumb = item.breadcrumb
+    return next
+}
+
+export interface SearchPageInput {
+    searchable: boolean
+    route: string
+    title: string
+    breadcrumbTitles: string[]
+    chunks: SearchChunk[]
+}
+
+/**
+ * Assemble Fuse index items for rendered pages.
+ * Draft pages are excluded before this step; `hidden` still searches unless
+ * `searchable` is false (`search: false` frontmatter).
+ */
+export function buildSearchItems(pages: readonly SearchPageInput[]): SearchItem[] {
+    const items: SearchItem[] = []
+    for (const page of pages) {
+        if (!page.searchable) continue
+        const breadcrumb = page.breadcrumbTitles.join(' / ')
+        page.chunks.forEach((chunk, index) => {
+            const section =
+                chunk.section && chunk.section !== page.title ? chunk.section : ''
+            items.push(
+                compactSearchItem({
+                    id: `${page.route}#${chunk.slug ?? 'overview'}-${index}`,
+                    route: chunk.slug ? `${page.route}#${chunk.slug}` : page.route,
+                    title: page.title,
+                    ...(section ? { section } : {}),
+                    text: chunk.text,
+                    ...(breadcrumb ? { breadcrumb } : {}),
+                }),
+            )
+        })
+    }
+    return items
+}
+
+function cleanText(value: string): string {
+    return value.replace(/\s+/g, ' ').trim()
+}

@@ -4,10 +4,11 @@ import { SearchField } from '@react-spectrum/s2/SearchField'
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' }
 import Fuse from 'fuse.js'
 import { useEffect, useMemo, useState } from 'react'
-import type { FuseResult } from 'fuse.js'
-import type { KeyboardEvent } from 'react'
-import type { NavNode, SearchIndex, SearchItem } from '../lib/content'
+import type { FuseResult, FuseResultMatch } from 'fuse.js'
+import type { KeyboardEvent, ReactNode } from 'react'
+import type { NavNode, SearchItem } from '../lib/content'
 import { flattenNav } from '../lib/nav'
+import { loadSearchIndex } from '../lib/search-index'
 import { SearchIcon } from './Icons'
 
 interface SearchPaletteProps {
@@ -18,12 +19,12 @@ interface SearchPaletteProps {
   navigate: (to: string) => void
 }
 
-let cachedItems: SearchItem[] | null = null
+const SNIPPET_LENGTH = 170
 
 export default function SearchPalette({ open, nav, hasToc = false, onClose, navigate }: SearchPaletteProps) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
-  const [items, setItems] = useState<SearchItem[] | null>(cachedItems)
+  const [items, setItems] = useState<SearchItem[] | null>(null)
   const [failed, setFailed] = useState(false)
   const suggestions = useMemo(() => flattenNav(nav).slice(0, 8), [nav])
 
@@ -31,14 +32,9 @@ export default function SearchPalette({ open, nav, hasToc = false, onClose, navi
     if (!open || items) return
 
     let cancelled = false
-    fetch(`${import.meta.env.BASE_URL}search-index.json`)
-      .then((response) => {
-        if (!response.ok) throw new Error(`Search index request failed (${response.status})`)
-        return response.json() as Promise<SearchIndex>
-      })
-      .then((index) => {
-        cachedItems = index.items
-        if (!cancelled) setItems(index.items)
+    loadSearchIndex()
+      .then((next) => {
+        if (!cancelled) setItems(next)
       })
       .catch(() => {
         if (!cancelled) setFailed(true)
@@ -183,7 +179,7 @@ export default function SearchPalette({ open, nav, hasToc = false, onClose, navi
                           )}
                         </span>
                         <span className="search-result-snippet">
-                          {snippet(item.text, trimmed)}
+                          {snippetFromMatches(result)}
                         </span>
                         {item.breadcrumb && (
                           <span className="search-result-breadcrumb">{item.breadcrumb}</span>
@@ -231,19 +227,63 @@ export default function SearchPalette({ open, nav, hasToc = false, onClose, navi
   )
 }
 
-function snippet(text: string, query: string): string {
-  const flat = text.replace(/\s+/g, ' ').trim()
+/** Build a highlighted snippet from Fuse `includeMatches` indices on `text`. */
+export function snippetFromMatches(result: FuseResult<SearchItem>): ReactNode {
+  const flat = (result.item.text ?? '').replace(/\s+/g, ' ').trim()
   if (!flat) return ''
 
-  const term = query.toLowerCase().split(/\s+/).find(Boolean)
-  const index = term ? flat.toLowerCase().indexOf(term) : -1
-  const length = 170
-
-  if (index <= 0) {
-    return flat.length > length ? `${flat.slice(0, length)}…` : flat
+  const textMatch = result.matches?.find((match) => match.key === 'text')
+  const indices = textMatch?.indices
+  if (!indices?.length) {
+    return flat.length > SNIPPET_LENGTH ? `${flat.slice(0, SNIPPET_LENGTH)}…` : flat
   }
 
-  const start = Math.max(0, index - 48)
-  const end = Math.min(flat.length, start + length)
-  return `${start > 0 ? '…' : ''}${flat.slice(start, end)}${end < flat.length ? '…' : ''}`
+  const window = snippetWindow(flat.length, indices[0], SNIPPET_LENGTH)
+  return renderHighlightedSlice(flat, window.start, window.end, indices)
+}
+
+function snippetWindow(
+  length: number,
+  firstMatch: readonly [number, number],
+  size: number,
+): { start: number; end: number } {
+  const [matchStart, matchEnd] = firstMatch
+  const matchLen = matchEnd - matchStart + 1
+  let start = Math.max(0, matchStart - Math.floor((size - matchLen) / 2))
+  let end = Math.min(length, start + size)
+  if (end - start < size) start = Math.max(0, end - size)
+  return { start, end }
+}
+
+function renderHighlightedSlice(
+  text: string,
+  start: number,
+  end: number,
+  indices: NonNullable<FuseResultMatch['indices']>,
+): ReactNode {
+  const slice = text.slice(start, end)
+  const parts: ReactNode[] = []
+  let cursor = 0
+
+  for (const [absStart, absEnd] of indices) {
+    if (absEnd < start || absStart >= end) continue
+    const relStart = Math.max(0, absStart - start)
+    const relEnd = Math.min(slice.length - 1, absEnd - start)
+    if (relStart > cursor) {
+      parts.push(slice.slice(cursor, relStart))
+    }
+    parts.push(
+      <mark key={`${relStart}-${relEnd}`}>{slice.slice(relStart, relEnd + 1)}</mark>,
+    )
+    cursor = relEnd + 1
+  }
+  if (cursor < slice.length) parts.push(slice.slice(cursor))
+
+  return (
+    <>
+      {start > 0 ? '…' : ''}
+      {parts}
+      {end < text.length ? '…' : ''}
+    </>
+  )
 }

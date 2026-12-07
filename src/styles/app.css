@@ -689,6 +689,14 @@
   -webkit-line-clamp: 2;
 }
 
+.search-result-snippet mark {
+  padding: 0;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--text-strong);
+  font-weight: 650;
+}
+
 .search-result-breadcrumb {
   color: var(--text-faint);
   font-size: 11px;

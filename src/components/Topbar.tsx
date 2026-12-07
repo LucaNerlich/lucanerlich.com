@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import { prefetchSearchIndex } from '../lib/search-index'
 import { BookIcon, MenuIcon, MoonIcon, SearchIcon, SunIcon } from './Icons'
 
 interface TopbarProps {
@@ -8,6 +10,14 @@ interface TopbarProps {
   onToggleScheme: () => void
 }
 
+function isApplePlatform(): boolean {
+  if (typeof navigator === 'undefined') return false
+  const platform = navigator.platform || ''
+  if (/Mac|iPhone|iPad|iPod/i.test(platform)) return true
+  // Chromium may report empty platform; fall back to userAgent.
+  return /Mac OS X|iPhone|iPad|iPod/i.test(navigator.userAgent || '')
+}
+
 export default function Topbar({
   siteTitle,
   scheme,
@@ -15,6 +25,13 @@ export default function Topbar({
   onOpenSearch,
   onToggleScheme,
 }: TopbarProps) {
+  // Neutral until mount so SSR HTML matches the first client paint.
+  const [modKey, setModKey] = useState('Ctrl')
+
+  useEffect(() => {
+    setModKey(isApplePlatform() ? '⌘' : 'Ctrl')
+  }, [])
+
   return (
     <header className="topbar">
       <div className="topbar-left">
@@ -40,11 +57,13 @@ export default function Topbar({
         type="button"
         className="search-trigger"
         onClick={onOpenSearch}
+        onMouseEnter={prefetchSearchIndex}
+        onFocus={prefetchSearchIndex}
         aria-label="Search documentation"
       >
         <SearchIcon className="search-trigger-icon" />
         <span className="search-trigger-label">Search documentation</span>
-        <kbd className="search-trigger-kbd">⌘ K</kbd>
+        <kbd className="search-trigger-kbd">{modKey} K</kbd>
       </button>
 
       <div className="topbar-right">

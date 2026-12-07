@@ -38,6 +38,13 @@ so it does not cover diagram nodes and Pele `enableZoom`’s `firstElementChild`
 lookup / top-right zoom controls stay intact. Prefer the same helper in
 docs-renderer when syncing.
 
+**Upstream:** search index quality (`plugins/search-chunk.ts`,
+`SearchPalette` match snippets, Topbar prefetch + platform ⌘/Ctrl hint,
+`search: false` frontmatter) ported to docs-renderer
+([#24](https://github.com/LucaNerlich/docs-renderer/pull/24) —
+branch `cursor/search-index-improvements-e43c`, matching site
+[#1047](https://github.com/LucaNerlich/lucanerlich.com/pull/1047)).
+
 Kept in sync manually for now (copy of `plugins/`, `scripts/prerender.mjs` + chrome SSI,
 app shell under `src/`, `vite.config.ts`).
 

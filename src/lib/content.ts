@@ -58,9 +58,11 @@ export interface SearchItem {
   id: string
   route: string
   title: string
-  section: string
+  /** Omitted from JSON when empty or identical to `title`. */
+  section?: string
   text: string
-  breadcrumb: string
+  /** Omitted from JSON when empty. */
+  breadcrumb?: string
 }
 
 export interface SearchIndex {
