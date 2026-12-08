@@ -16,7 +16,7 @@ import { unified } from 'unified'
 import { visit } from 'unist-util-visit'
 import { parse as parseYaml } from 'yaml'
 import type { Element, Root as HastRoot } from 'hast'
-import type { Code, Heading, Html, Root } from 'mdast'
+import type { Code, Heading, Html, Nodes, Root } from 'mdast'
 import type { Logger, Plugin } from 'vite'
 import type {
   Breadcrumb,
@@ -29,8 +29,30 @@ import type {
   TocHeading,
 } from '../src/lib/content.ts'
 import { redirects as siteRedirects } from '../redirects.ts'
-import { remarkCallouts } from './callouts.ts'
 import { knownDemoNames, remarkDemoShortcodes } from './demo-shortcode.ts'
+import {
+  ATTACHMENTS_FOLDER,
+  DOCS_ASSET_DIR,
+  createDocsAssets,
+  createImageIndex,
+  imageContentType,
+  isImageFile,
+  rehypeDocImages,
+  type LightboxVariantSource,
+} from './doc-images.ts'
+import {
+  createPageIndex,
+  obsidianPlainText,
+  remarkObsidian,
+  type HeadingAnchor,
+  type ObsidianContext,
+} from './obsidian.ts'
+import {
+  OPTIMIZE_IMAGES_PLUGIN_NAME,
+  renderLightboxVariant,
+  type ImageOptimizeSettings,
+  type OptimizeImagesApi,
+} from './optimize-images.ts'
 import {
   renderNginxRedirects,
   validateRedirects,
@@ -100,6 +122,7 @@ interface RawPage {
   /** Defaults to true; false omits the page from the Fuse search index. */
   searchable: boolean
   body: string
+  anchors: HeadingAnchor[]
 }
 
 interface RenderedPage {
@@ -118,6 +141,10 @@ interface BuiltDocs {
   search: SearchItem[]
   redirects: FlatRedirect[]
   theme?: ThemeConfig
+  /** Referenced docs images: output file name (`assets/docs/…`) → absolute source path. */
+  assets: ReadonlyMap<string, string>
+  /** Lightbox variants to encode: output file name → source and target size. */
+  lightboxVariants: ReadonlyMap<string, LightboxVariantSource>
 }
 
 type InternalFolder = {
@@ -138,10 +165,13 @@ export function docsPlugin(options: DocsPluginOptions = {}): Plugin {
   let isSsr = false
   /** Keep page.html in virtual:docs for SSR and Vite serve; strip for prod client builds. */
   let includePageHtml = false
+  let base = '/'
+  /** Only set in builds with the image optimizer, which caps inline images. */
+  let imageSettings: ImageOptimizeSettings | null = null
   let modelPromise: Promise<BuiltDocs> | null = null
 
   const getModel = () => {
-    modelPromise ??= buildDocs(docsRoot, options, logger)
+    modelPromise ??= buildDocs(docsRoot, options, logger, base, imageSettings)
     return modelPromise
   }
 
@@ -154,6 +184,11 @@ export function docsPlugin(options: DocsPluginOptions = {}): Plugin {
       logger = config.logger
       isSsr = Boolean(config.build.ssr)
       includePageHtml = isSsr || config.command === 'serve'
+      base = config.base
+      const optimizer = config.plugins.find(
+        (plugin) => plugin.name === OPTIMIZE_IMAGES_PLUGIN_NAME,
+      ) as Plugin<OptimizeImagesApi> | undefined
+      imageSettings = config.command === 'build' ? (optimizer?.api?.settings() ?? null) : null
     },
 
     resolveId(id) {
@@ -210,11 +245,37 @@ export function docsPlugin(options: DocsPluginOptions = {}): Plugin {
           })
           .catch(next)
       })
+
+      const assetPrefix = `${server.config.base}${DOCS_ASSET_DIR}/`.replace(/\/{2,}/g, '/')
+
+      // Only images referenced by rendered pages are in model.assets, so this
+      // never exposes other files under (or outside) docs/.
+      server.middlewares.use((req, res, next) => {
+        const pathname = req.url?.split('?')[0]
+        if (!pathname?.startsWith(assetPrefix)) {
+          next()
+          return
+        }
+
+        getModel()
+          .then(async (model) => {
+            const file = model.assets.get(`${DOCS_ASSET_DIR}/${pathname.slice(assetPrefix.length)}`)
+            if (!file) {
+              next()
+              return
+            }
+            const body = await fs.readFile(file)
+            res.setHeader('Content-Type', imageContentType(file))
+            res.setHeader('Cache-Control', 'no-cache')
+            res.end(body)
+          })
+          .catch(next)
+      })
     },
 
     generateBundle() {
       if (isSsr) return
-      const emit = (model: BuiltDocs) => {
+      const emit = async (model: BuiltDocs) => {
         this.emitFile({
           type: 'asset',
           fileName: 'search-index.json',
@@ -225,6 +286,13 @@ export function docsPlugin(options: DocsPluginOptions = {}): Plugin {
           fileName: 'nginx-redirects.conf',
           source: renderNginxRedirects(model.redirects),
         })
+        for (const [fileName, file] of model.assets) {
+          this.emitFile({ type: 'asset', fileName, source: await fs.readFile(file) })
+        }
+        for (const [fileName, { file, width, height, quality }] of model.lightboxVariants) {
+          const source = await renderLightboxVariant(file, { width, height }, quality, logger)
+          this.emitFile({ type: 'asset', fileName, source })
+        }
       }
       return getModel().then(emit)
     },
@@ -259,13 +327,15 @@ async function buildDocs(
   docsRoot: string,
   options: DocsPluginOptions,
   logger: DocsLogger,
+  base: string,
+  imageSettings: ImageOptimizeSettings | null,
 ): Promise<BuiltDocs> {
   const stat = await fs.stat(docsRoot).catch(() => null)
   if (!stat?.isDirectory()) {
     throw new Error(`[docs] Documentation directory not found: ${docsRoot}`)
   }
 
-  const { folders, files } = await scanDocs(docsRoot, logger)
+  const { folders, files, images, draftFolders } = await scanDocs(docsRoot, logger)
   const rootConfig = folders.get('') ?? {}
   const site: SiteConfig = {
     title: rootConfig.title ?? options.siteTitle ?? 'Documentation',
@@ -301,6 +371,18 @@ async function buildDocs(
     if (page.isIndex) routeMap.set(page.folderSegments.join('/'), page.route)
   }
 
+  const imageIndex = createImageIndex(images, draftFolders)
+  const assets = createDocsAssets(docsRoot, base, imageSettings)
+  const pageIndex = createPageIndex(
+    rawPages.map((page) => ({
+      rel: page.rel,
+      route: page.draft ? undefined : page.route,
+      isIndex: page.isIndex,
+      anchors: page.anchors,
+    })),
+    draftFolders,
+  )
+
   const rendered: RenderedPage[] = []
   for (const page of rawPages) {
     if (page.draft) continue
@@ -309,8 +391,12 @@ async function buildDocs(
       sourceRel: page.rel,
       routeMap,
       draftKeys,
+      draftFolders,
       description: page.description,
       logger,
+      images: imageIndex,
+      assets,
+      pages: pageIndex,
     })
 
     rendered.push({
@@ -356,46 +442,78 @@ async function buildDocs(
     canonicalRoutes,
   })
 
-  return { site, nav, pageMap, search, redirects, theme }
+  return {
+    site,
+    nav,
+    pageMap,
+    search,
+    redirects,
+    theme,
+    assets: assets.files,
+    lightboxVariants: assets.variants,
+  }
 }
 
 interface ScanResult {
   folders: Map<string, FolderConfig>
   files: string[]
+  /** Docs-relative paths of images outside draft folders. */
+  images: string[]
+  draftFolders: Set<string>
 }
 
 async function scanDocs(rootDir: string, logger: DocsLogger): Promise<ScanResult> {
   const folders = new Map<string, FolderConfig>()
   const files: string[] = []
+  const images: string[] = []
+  const draftFolders = new Set<string>()
 
   async function walk(dir: string) {
     const relDir = toPosix(path.relative(rootDir, dir))
-    folders.set(relDir, await readFolderConfig(dir, relDir, logger))
+    const config = await readFolderConfig(dir, relDir, logger)
+    folders.set(relDir, config)
+    if (config.draft === true) {
+      draftFolders.add(relDir)
+      return
+    }
 
     const entries = await fs.readdir(dir, { withFileTypes: true })
     for (const entry of entries) {
       if (entry.name.startsWith('.') || entry.name === 'node_modules') continue
       const abs = path.join(dir, entry.name)
       if (entry.isDirectory()) {
-        await walk(abs)
-        continue
+        // Obsidian attachment folders hold embed targets only: never pages or nav.
+        if (entry.name === ATTACHMENTS_FOLDER) await collectImages(abs)
+        else await walk(abs)
+      } else if (/\.md$/i.test(entry.name)) {
+        if (entry.isFile()) {
+          files.push(abs)
+        } else if (entry.isSymbolicLink()) {
+          // Follow symlinked Markdown files (e.g. docs/changelog.md -> ../CHANGELOG.md)
+          // so one file can back a docs page without a second copy.
+          const stat = await fs.stat(abs).catch(() => null)
+          if (stat?.isFile()) files.push(abs)
+        }
+      } else if (entry.isFile() && isImageFile(entry.name)) {
+        images.push(toPosix(path.relative(rootDir, abs)))
       }
-      if (!/\.md$/i.test(entry.name)) continue
-      if (entry.isFile()) {
-        files.push(abs)
-        continue
-      }
-      // Follow symlinked Markdown files (e.g. docs/changelog.md -> ../CHANGELOG.md)
-      // so one file can back a docs page without a second copy.
-      if (entry.isSymbolicLink()) {
-        const stat = await fs.stat(abs).catch(() => null)
-        if (stat?.isFile()) files.push(abs)
+    }
+  }
+
+  async function collectImages(dir: string) {
+    const entries = await fs.readdir(dir, { withFileTypes: true })
+    for (const entry of entries) {
+      if (entry.name.startsWith('.')) continue
+      const abs = path.join(dir, entry.name)
+      if (entry.isDirectory()) await collectImages(abs)
+      else if (entry.isFile() && isImageFile(entry.name)) {
+        images.push(toPosix(path.relative(rootDir, abs)))
       }
     }
   }
 
   await walk(rootDir)
-  return { folders, files }
+  return { folders, files, images, draftFolders }
 }
 
 async function readFolderConfig(
@@ -480,6 +598,7 @@ async function readPage(
   const tree = markdownParser.parse(parsed.content)
   const leadingHeading = leadingH1(tree)
   const firstParagraph = firstParagraphText(tree)
+  const anchors = headingAnchors(tree)
 
   const relNoExt = stripMarkdownExtension(rel)
   const parts = relNoExt === '' ? [] : relNoExt.split('/')
@@ -519,6 +638,7 @@ async function readPage(
     hidden,
     searchable,
     body: parsed.content,
+    anchors,
   }
 }
 
@@ -531,12 +651,11 @@ interface ExtractState {
   description: string
 }
 
-interface RenderContext {
-  sourceRel: string
+interface RenderContext extends ObsidianContext {
   routeMap: Map<string, string>
   draftKeys: Set<string>
+  draftFolders: Set<string>
   description: string
-  logger: DocsLogger
 }
 
 interface RenderResult {
@@ -556,7 +675,7 @@ async function renderMarkdown(source: string, context: RenderContext): Promise<R
   const file = await unified()
     .use(remarkParse)
     .use(remarkGfm)
-    .use(remarkCallouts)
+    .use(remarkObsidian, context)
     .use(remarkMermaid, { sourceRel: context.sourceRel, logger: context.logger })
     .use(remarkDemoShortcodes, {
       sourceRel: context.sourceRel,
@@ -567,6 +686,7 @@ async function renderMarkdown(source: string, context: RenderContext): Promise<R
     .use(rehypeRaw)
     .use(rehypeSlug)
     .use(rehypeDocLinks, context)
+    .use(rehypeDocImages, context)
     .use(rehypeHighlight, { detect: false, ignoreMissing: true })
     .use(rehypeStringify, { allowDangerousHtml: true })
     .process(source)
@@ -631,6 +751,7 @@ function remarkExtract(state: ExtractState) {
         description: state.description,
         headingIds: state.headingIds,
         maxDepth: SEARCH_CHUNK_HEADING_DEPTH,
+        textOf: blockText,
       }),
     )
   }
@@ -681,7 +802,12 @@ function rehypeDocLinks(context: RenderContext) {
         return
       }
 
-      if (context.draftKeys.has(key)) {
+      if (
+        context.draftKeys.has(key) ||
+        [...context.draftFolders].some((folder) =>
+          folder === '' || key === folder || key.startsWith(`${folder}/`),
+        )
+      ) {
         context.logger.warn(
           `[docs] ${context.sourceRel}: link points to a draft page (${pathname})`,
         )
@@ -716,7 +842,7 @@ function breadcrumbFor(
   return items
 }
 
-function buildNavigation(
+export function buildNavigation(
   pages: RenderedPage[],
   folders: Map<string, FolderConfig>,
   site: SiteConfig,
@@ -797,6 +923,19 @@ function buildNavigation(
       const indexPage = child.children.find(isIndexPage)
       const nested = toNav(child)
       if (nested.length === 0 && !indexPage) return []
+      // A folder whose only child is its index page becomes a plain page link
+      // titled after the folder config, not a childless folder row.
+      if (indexPage && child.children.length === 1) {
+        return [
+          {
+            type: 'page',
+            id: `page:${indexPage.page.route}`,
+            title: folders.get(child.segments.join('/'))?.title ?? indexPage.page.title,
+            route: indexPage.page.route,
+            ...(child.color ? { color: child.color } : {}),
+          },
+        ]
+      }
       const folder: NavFolder = {
         type: 'folder',
         id: `folder:${child.segments.join('/')}`,
@@ -842,7 +981,7 @@ function folderChain(rel: string): string[] {
 function leadingH1(tree: Root): string | null {
   const first = tree.children[0]
   if (first?.type === 'heading' && first.depth === 1) {
-    const text = cleanText(mdastToString(first))
+    const text = cleanText(obsidianPlainText(mdastToString(first)))
     return text || null
   }
   return null
@@ -851,14 +990,42 @@ function leadingH1(tree: Root): string | null {
 function firstParagraphText(tree: Root): string {
   for (const child of tree.children) {
     if (child.type === 'paragraph') {
-      return cleanText(mdastToString(child)).slice(0, 220)
+      return cleanText(obsidianPlainText(mdastToString(child))).slice(0, 220)
     }
   }
   return ''
 }
 
+/** Heading ids as rehype-slug assigns them (leading H1 is removed and has none). */
+function headingAnchors(tree: Root): HeadingAnchor[] {
+  const anchors: HeadingAnchor[] = []
+  const slugger = new GithubSlugger()
+  const leading = tree.children[0]
+  visit(tree, 'heading', (node: Heading) => {
+    if (node === leading && node.depth === 1) return
+    const text = cleanText(obsidianPlainText(mdastToString(node)))
+    if (text) anchors.push({ text, id: slugger.slug(text) })
+  })
+  const title = leadingH1(tree)
+  if (title) anchors.push({ text: title, id: '' })
+  return anchors
+}
+
 function stripMarkdownExtension(value: string): string {
   return value.replace(/\.md$/i, '')
+}
+
+/** Like mdast-util-to-string, but separates block children (callout title/body, list items). */
+function blockText(node: Nodes): string {
+  if (
+    'children' in node &&
+    node.type !== 'paragraph' &&
+    node.type !== 'heading' &&
+    node.type !== 'tableCell'
+  ) {
+    return node.children.map((child) => blockText(child as Nodes)).join(' ')
+  }
+  return mdastToString(node)
 }
 
 function humanize(value: string): string {

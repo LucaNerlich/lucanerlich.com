@@ -157,6 +157,7 @@
   padding: 44px 52px 96px;
 }
 
+
 /* Apps: fill the main column under chrome (no article max-width). */
 .docs-layout.is-apps .docs-main {
   justify-content: stretch;
@@ -282,11 +283,12 @@
 
 .nav-link {
   padding-left: 29px;
+  color: var(--nav-folder-color, var(--text));
 }
 
 .nav-link:hover {
   background: var(--bg-muted);
-  color: var(--text-strong);
+  color: var(--nav-folder-color, var(--text-strong));
 }
 
 .nav-folder:hover,
@@ -339,7 +341,7 @@
 
 .nav-link.is-active {
   background: var(--accent-bg);
-  color: var(--accent-strong);
+  color: var(--nav-folder-color, var(--accent-strong));
   font-weight: 600;
 }
 
@@ -1135,4 +1137,27 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* Lightbox load failure (ContentLightbox); stays out of the lazy lightbox CSS. */
+
+.lightbox-status {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 100;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  transform: translateX(-50%);
+}
+
+.lightbox-status-message {
+  margin: 0;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-strong);
+  font-size: 14px;
 }

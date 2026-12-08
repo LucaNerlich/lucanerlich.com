@@ -3,21 +3,124 @@ import path from 'node:path'
 import sharp from 'sharp'
 import type { Plugin } from 'vite'
 
-const RASTER_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif'])
+export const RASTER_EXTENSIONS: ReadonlySet<string> = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif'])
+
+/** Lightbox variants are already sized and encoded; the inline optimizer must skip them. */
+export const LIGHTBOX_VARIANT_SUFFIX = '.lightbox.webp'
+
+/** WebP's hard per-side limit. */
+const WEBP_MAX_DIMENSION = 16383
+
+/** Re-encode a lightbox variant at lower quality when it exceeds this size. */
+const LIGHTBOX_BYTE_BUDGET = 4 * 1024 * 1024
+const LIGHTBOX_FALLBACK_QUALITIES = [65, 50]
 
 export interface ImageOptimizeOptions {
   /** Set false or DOCS_OPTIMIZE_IMAGES=0 to skip. Default true. */
   enabled?: boolean
-  /** Longest edge in CSS pixels. Default 1920. */
+  /** Inline image width cap in pixels. Default 1920. */
   maxWidth?: number
   /** JPEG/WebP/AVIF quality 1–100. Default 80. */
   quality?: number
+  /** Lightbox variant width cap for images wider than `maxWidth`. Default 8192. */
+  lightboxMaxWidth?: number
+}
+
+export interface ImageOptimizeSettings {
+  maxWidth: number
+  quality: number
+  lightboxMaxWidth: number
+}
+
+/** Effective settings (env overrides options), or null when optimization is disabled. */
+export function resolveImageOptimizeSettings(
+  options: ImageOptimizeOptions = {},
+): ImageOptimizeSettings | null {
+  if (options.enabled === false || process.env.DOCS_OPTIMIZE_IMAGES === '0') return null
+  return {
+    maxWidth: readPositiveInt(process.env.DOCS_IMAGE_MAX_WIDTH) ?? options.maxWidth ?? 1920,
+    quality: readPositiveInt(process.env.DOCS_IMAGE_QUALITY) ?? options.quality ?? 80,
+    lightboxMaxWidth: Math.min(
+      readPositiveInt(process.env.DOCS_LIGHTBOX_MAX_WIDTH) ?? options.lightboxMaxWidth ?? 8192,
+      WEBP_MAX_DIMENSION,
+    ),
+  }
+}
+
+export function isLightboxVariant(file: string): boolean {
+  return file.toLowerCase().endsWith(LIGHTBOX_VARIANT_SUFFIX)
+}
+
+/**
+ * Size of the lightbox variant for an image whose inline copy gets capped at
+ * `maxWidth`, or null when the inline copy is already full resolution.
+ */
+export function lightboxVariantSize(
+  image: { width: number; height: number },
+  settings: Pick<ImageOptimizeSettings, 'maxWidth' | 'lightboxMaxWidth'>,
+): { width: number; height: number } | null {
+  const { width, height } = image
+  if (!(width > settings.maxWidth) || !(height > 0)) return null
+  const scale = Math.min(1, settings.lightboxMaxWidth / width, WEBP_MAX_DIMENSION / height)
+  const size = {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  }
+  return size.width > settings.maxWidth ? size : null
+}
+
+/**
+ * Everything besides the source bytes that determines a variant's output.
+ * Hashed into its file name so changed settings get a new immutable URL.
+ */
+export function lightboxVariantKey(size: { width: number; height: number }, quality: number): string {
+  return [
+    `${size.width}x${size.height}`,
+    `webp-q${quality}`,
+    `fallback-${LIGHTBOX_FALLBACK_QUALITIES.join('-')}`,
+    `budget-${LIGHTBOX_BYTE_BUDGET}`,
+  ].join(':')
+}
+
+/** Encodes a lightbox variant as WebP at exactly `size`, within the byte budget where possible. */
+export async function renderLightboxVariant(
+  file: string,
+  size: { width: number; height: number },
+  quality: number,
+  logger: { warn(message: string): void } = console,
+): Promise<Buffer> {
+  const encode = (q: number) =>
+    sharp(file, { failOn: 'none' })
+      .rotate()
+      .resize({ width: size.width, height: size.height, fit: 'fill' })
+      .webp({ quality: q })
+      .toBuffer()
+
+  let output = await encode(quality)
+  for (const fallback of LIGHTBOX_FALLBACK_QUALITIES) {
+    if (output.byteLength <= LIGHTBOX_BYTE_BUDGET || fallback >= quality) continue
+    output = await encode(fallback)
+  }
+  if (output.byteLength > LIGHTBOX_BYTE_BUDGET) {
+    logger.warn(
+      `[docs] Lightbox variant for ${path.basename(file)} is ${formatBytes(output.byteLength)} ` +
+        `(budget ${formatBytes(LIGHTBOX_BYTE_BUDGET)}); lower DOCS_LIGHTBOX_MAX_WIDTH to shrink it.`,
+    )
+  }
+  return output
 }
 
 export interface ImageOptimizeResult {
   file: string
   before: number
   after: number
+}
+
+export const OPTIMIZE_IMAGES_PLUGIN_NAME = 'docs-optimize-images'
+
+/** Exposed as `plugin.api` so the docs plugin sizes lightbox variants with the same settings. */
+export interface OptimizeImagesApi {
+  settings(): ImageOptimizeSettings | null
 }
 
 /**
@@ -27,13 +130,16 @@ export interface ImageOptimizeResult {
  * whole job, sharp is lighter to depend on in Node, and it avoids shipping a
  * full multimedia toolchain for docs photos and screenshots.
  */
-export function optimizeImagesPlugin(options: ImageOptimizeOptions = {}): Plugin {
+export function optimizeImagesPlugin(options: ImageOptimizeOptions = {}): Plugin<OptimizeImagesApi> {
   let outDir = path.resolve(process.cwd(), 'dist')
   let isSsr = false
 
   return {
-    name: 'docs-optimize-images',
+    name: OPTIMIZE_IMAGES_PLUGIN_NAME,
     apply: 'build',
+    api: {
+      settings: () => resolveImageOptimizeSettings(options),
+    },
 
     configResolved(config) {
       outDir = path.resolve(config.root, config.build.outDir)
@@ -42,14 +148,10 @@ export function optimizeImagesPlugin(options: ImageOptimizeOptions = {}): Plugin
 
     async closeBundle() {
       if (isSsr) return
-      if (options.enabled === false || process.env.DOCS_OPTIMIZE_IMAGES === '0') {
-        return
-      }
+      const settings = resolveImageOptimizeSettings(options)
+      if (!settings) return
 
-      const maxWidth = readPositiveInt(process.env.DOCS_IMAGE_MAX_WIDTH) ?? options.maxWidth ?? 1920
-      const quality = readPositiveInt(process.env.DOCS_IMAGE_QUALITY) ?? options.quality ?? 80
-
-      const results = await optimizeImagesInDir(outDir, { maxWidth, quality })
+      const results = await optimizeImagesInDir(outDir, settings)
       if (results.length === 0) return
 
       const before = results.reduce((sum, item) => sum + item.before, 0)
@@ -142,7 +244,7 @@ async function listRasterFiles(rootDir: string): Promise<string[]> {
         await walk(abs)
         continue
       }
-      if (!entry.isFile()) continue
+      if (!entry.isFile() || isLightboxVariant(entry.name)) continue
       if (RASTER_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) {
         results.push(abs)
       }

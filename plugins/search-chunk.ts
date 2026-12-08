@@ -2,7 +2,7 @@ import GithubSlugger from 'github-slugger'
 import { toString as mdastToString } from 'mdast-util-to-string'
 import remarkParse from 'remark-parse'
 import { unified } from 'unified'
-import type { Heading, Root } from 'mdast'
+import type { Heading, Nodes, Root } from 'mdast'
 import type { SearchItem } from '../src/lib/content.ts'
 
 /** Cap per-section search body; Fuse only needs a short window for snippets. */
@@ -12,9 +12,9 @@ export const SEARCH_TEXT_MAX = 600
 export const SEARCH_CHUNK_HEADING_DEPTH = 3
 
 export interface SearchChunk {
-    section: string
-    slug?: string
-    text: string
+  section: string
+  slug?: string
+  text: string
 }
 
 /**
@@ -23,25 +23,25 @@ export interface SearchChunk {
  * from ballooning again. Returns a one-element array for a uniform caller API.
  */
 export function windowSearchText(text: string, max = SEARCH_TEXT_MAX): string[] {
-    const flat = cleanText(text)
-    if (!flat) return ['']
-    return [flat.length <= max ? flat : flat.slice(0, max)]
+  const flat = cleanText(text)
+  if (!flat) return ['']
+  return [flat.length <= max ? flat : flat.slice(0, max)]
 }
 
 /** Push a capped section body into `chunks`. */
 export function pushWindowedChunks(
-    chunks: SearchChunk[],
-    section: string,
-    slug: string | undefined,
-    rawText: string,
+  chunks: SearchChunk[],
+  section: string,
+  slug: string | undefined,
+  rawText: string,
 ): void {
-    const text = cleanText(rawText)
-    if (!text && !section) return
-    for (const window of windowSearchText(text)) {
-        if (window || section) {
-            chunks.push({ section, slug, text: window })
-        }
+  const text = cleanText(rawText)
+  if (!text && !section) return
+  for (const window of windowSearchText(text)) {
+    if (window || section) {
+      chunks.push({ section, slug, text: window })
     }
+  }
 }
 
 /**
@@ -49,48 +49,51 @@ export function pushWindowedChunks(
  * below SEARCH_CHUNK_HEADING_DEPTH (default h2 + h3).
  */
 export function collectSearchChunks(
-    tree: Root,
-    options: {
-        description: string
-        headingIds?: WeakMap<Heading, string>
-        maxDepth?: number
-    },
+  tree: Root,
+  options: {
+    description: string
+    headingIds?: WeakMap<Heading, string>
+    maxDepth?: number
+    /** Override body text extraction (docs.ts uses blockText). */
+    textOf?: (node: Nodes) => string
+  },
 ): SearchChunk[] {
-    const maxDepth = options.maxDepth ?? SEARCH_CHUNK_HEADING_DEPTH
-    const headingIds = options.headingIds
-    const chunks: SearchChunk[] = []
+  const maxDepth = options.maxDepth ?? SEARCH_CHUNK_HEADING_DEPTH
+  const headingIds = options.headingIds
+  const textOf = options.textOf ?? ((node: Nodes) => mdastToString(node))
+  const chunks: SearchChunk[] = []
 
-    let current: { section: string; slug?: string; parts: string[] } = {
-        section: '',
+  let current: { section: string; slug?: string; parts: string[] } = {
+    section: '',
+    parts: [],
+  }
+
+  const flush = () => {
+    pushWindowedChunks(chunks, current.section, current.slug, current.parts.join(' '))
+  }
+
+  for (const child of tree.children) {
+    if (child.type === 'heading' && child.depth <= maxDepth) {
+      flush()
+      current = {
+        section: cleanText(mdastToString(child)),
+        slug: headingIds?.get(child),
         parts: [],
+      }
+    } else {
+      const text = cleanText(textOf(child))
+      if (text) current.parts.push(text)
     }
+  }
+  flush()
 
-    const flush = () => {
-        pushWindowedChunks(chunks, current.section, current.slug, current.parts.join(' '))
-    }
+  if (chunks.length === 0) {
+    chunks.push({ section: '', text: options.description })
+  } else if (!chunks[0].text) {
+    chunks[0].text = options.description
+  }
 
-    for (const child of tree.children) {
-        if (child.type === 'heading' && child.depth <= maxDepth) {
-            flush()
-            current = {
-                section: cleanText(mdastToString(child)),
-                slug: headingIds?.get(child),
-                parts: [],
-            }
-        } else {
-            const text = cleanText(mdastToString(child))
-            if (text) current.parts.push(text)
-        }
-    }
-    flush()
-
-    if (chunks.length === 0) {
-        chunks.push({ section: '', text: options.description })
-    } else if (!chunks[0].text) {
-        chunks[0].text = options.description
-    }
-
-    return chunks
+  return chunks
 }
 
 /**
@@ -98,47 +101,47 @@ export function collectSearchChunks(
  * and mirrors the chunking path in `remarkExtract`.
  */
 export function extractSearchChunks(
-    source: string,
-    description = '',
-    maxDepth = SEARCH_CHUNK_HEADING_DEPTH,
+  source: string,
+  description = '',
+  maxDepth = SEARCH_CHUNK_HEADING_DEPTH,
 ): SearchChunk[] {
-    const tree = unified().use(remarkParse).parse(source) as Root
-    const first = tree.children[0]
-    if (first?.type === 'heading' && first.depth === 1) {
-        tree.children.shift()
-    }
+  const tree = unified().use(remarkParse).parse(source) as Root
+  const first = tree.children[0]
+  if (first?.type === 'heading' && first.depth === 1) {
+    tree.children.shift()
+  }
 
-    const slugger = new GithubSlugger()
-    const headingIds = new WeakMap<Heading, string>()
-    for (const child of tree.children) {
-        if (child.type !== 'heading') continue
-        const text = cleanText(mdastToString(child))
-        if (!text) continue
-        headingIds.set(child, slugger.slug(text))
-    }
+  const slugger = new GithubSlugger()
+  const headingIds = new WeakMap<Heading, string>()
+  for (const child of tree.children) {
+    if (child.type !== 'heading') continue
+    const text = cleanText(mdastToString(child))
+    if (!text) continue
+    headingIds.set(child, slugger.slug(text))
+  }
 
-    return collectSearchChunks(tree, { description, headingIds, maxDepth })
+  return collectSearchChunks(tree, { description, headingIds, maxDepth })
 }
 
 /** Drop empty optional fields so search-index.json stays lean. */
 export function compactSearchItem(item: SearchItem): SearchItem {
-    const next: SearchItem = {
-        id: item.id,
-        route: item.route,
-        title: item.title,
-        text: item.text.slice(0, SEARCH_TEXT_MAX),
-    }
-    if (item.section) next.section = item.section
-    if (item.breadcrumb) next.breadcrumb = item.breadcrumb
-    return next
+  const next: SearchItem = {
+    id: item.id,
+    route: item.route,
+    title: item.title,
+    text: item.text.slice(0, SEARCH_TEXT_MAX),
+  }
+  if (item.section) next.section = item.section
+  if (item.breadcrumb) next.breadcrumb = item.breadcrumb
+  return next
 }
 
 export interface SearchPageInput {
-    searchable: boolean
-    route: string
-    title: string
-    breadcrumbTitles: string[]
-    chunks: SearchChunk[]
+  searchable: boolean
+  route: string
+  title: string
+  breadcrumbTitles: string[]
+  chunks: SearchChunk[]
 }
 
 /**
@@ -147,28 +150,28 @@ export interface SearchPageInput {
  * `searchable` is false (`search: false` frontmatter).
  */
 export function buildSearchItems(pages: readonly SearchPageInput[]): SearchItem[] {
-    const items: SearchItem[] = []
-    for (const page of pages) {
-        if (!page.searchable) continue
-        const breadcrumb = page.breadcrumbTitles.join(' / ')
-        page.chunks.forEach((chunk, index) => {
-            const section =
-                chunk.section && chunk.section !== page.title ? chunk.section : ''
-            items.push(
-                compactSearchItem({
-                    id: `${page.route}#${chunk.slug ?? 'overview'}-${index}`,
-                    route: chunk.slug ? `${page.route}#${chunk.slug}` : page.route,
-                    title: page.title,
-                    ...(section ? { section } : {}),
-                    text: chunk.text,
-                    ...(breadcrumb ? { breadcrumb } : {}),
-                }),
-            )
-        })
-    }
-    return items
+  const items: SearchItem[] = []
+  for (const page of pages) {
+    if (!page.searchable) continue
+    const breadcrumb = page.breadcrumbTitles.join(' / ')
+    page.chunks.forEach((chunk, index) => {
+      const section =
+        chunk.section && chunk.section !== page.title ? chunk.section : ''
+      items.push(
+        compactSearchItem({
+          id: `${page.route}#${chunk.slug ?? 'overview'}-${index}`,
+          route: chunk.slug ? `${page.route}#${chunk.slug}` : page.route,
+          title: page.title,
+          ...(section ? { section } : {}),
+          text: chunk.text,
+          ...(breadcrumb ? { breadcrumb } : {}),
+        }),
+      )
+    })
+  }
+  return items
 }
 
 function cleanText(value: string): string {
-    return value.replace(/\s+/g, ' ').trim()
+  return value.replace(/\s+/g, ' ').trim()
 }

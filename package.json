@@ -25,7 +25,8 @@
         "codemirror-lang-mermaid": "^0.5.0",
         "fuse.js": "^7.5.0",
         "react": "^19.3.1",
-        "react-dom": "^19.3.1"
+        "react-dom": "^19.3.1",
+        "yet-another-react-lightbox": "^3.33.1"
     },
     "devDependencies": {
         "@babel/core": "^7.29.17",
