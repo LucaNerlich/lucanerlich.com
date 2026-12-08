@@ -30,7 +30,6 @@ function page(rel: string, title: string): Pages[number] {
     html: '',
     headings: [],
     chunks: [],
-    breadcrumb: [],
     description: '',
   }
 }

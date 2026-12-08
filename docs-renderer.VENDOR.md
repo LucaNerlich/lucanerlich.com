@@ -1,8 +1,9 @@
 # docs-renderer engine (vendored)
 
 This site’s build pipeline is the [docs-renderer](https://github.com/LucaNerlich/docs-renderer) engine,
-vendored from `main` at commit `c50a1b4` ([#30](https://github.com/LucaNerlich/docs-renderer/pull/30):
-folder index breadcrumbs titled after the folder). Previous pins: `9319947` (#29), `54d518a` (#12 + partial #23).
+vendored from `main` at commit `e6cb6eb` ([#31](https://github.com/LucaNerlich/docs-renderer/pull/31):
+folder index breadcrumbs use the sidebar label). Previous pins: `c50a1b4` (#30), `9319947` (#29),
+`54d518a` (#12 + partial #23).
 
 Includes (since `54d518a`):
 [#14](https://github.com/LucaNerlich/docs-renderer/pull/14) Obsidian embeds/wiki/callouts + draft folders,
@@ -15,7 +16,7 @@ Includes (since `54d518a`):
 [#24](https://github.com/LucaNerlich/docs-renderer/pull/24) search index quality,
 [#25](https://github.com/LucaNerlich/docs-renderer/pull/25)–[#28](https://github.com/LucaNerlich/docs-renderer/pull/28) Mermaid export menus,
 [#29](https://github.com/LucaNerlich/docs-renderer/pull/29) single-index folder page links,
-[#30](https://github.com/LucaNerlich/docs-renderer/pull/30) folder index breadcrumbs use the folder title.
+[#30](https://github.com/LucaNerlich/docs-renderer/pull/30) / [#31](https://github.com/LucaNerlich/docs-renderer/pull/31) folder index breadcrumbs match the sidebar label.
 
 Site-specific (not from upstream): `SiteFooter`, Umami, demos/apps, redirects, content,
 symlinked-Markdown support in `plugins/docs.ts` (`docs/changelog.md` → root `CHANGELOG.md`),
