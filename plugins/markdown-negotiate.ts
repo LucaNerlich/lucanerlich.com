@@ -1,0 +1,165 @@
+import { promises as fs } from 'node:fs'
+import path from 'node:path'
+import type { Connect } from 'vite'
+import { normalizeRoute } from './routes.ts'
+
+export const MARKDOWN_CONTENT_TYPE = 'text/markdown; charset=utf-8'
+
+/**
+ * Dist / URL path for a page's Markdown artifact.
+ * `/` → `index.md`; `/foo/bar/` → `foo/bar.md`.
+ */
+export function markdownArtifactPath(route: string): string {
+  if (route === '/') return 'index.md'
+  return `${route.replace(/^\/+|\/+$/g, '')}.md`
+}
+
+/**
+ * Map a request pathname (no query) to a docs route, including `/page.md`.
+ * Returns null when the path cannot be a docs route.
+ */
+export function routeFromRequestPath(pathname: string): string | null {
+  if (!pathname || pathname.includes('\0')) return null
+
+  let value = pathname
+  try {
+    value = decodeURIComponent(pathname)
+  } catch {
+    return null
+  }
+
+  if (/\.md$/i.test(value)) {
+    if (/^\/index\.md$/i.test(value)) return '/'
+    const withoutExt = value.replace(/\.md$/i, '')
+    if (!withoutExt || withoutExt === '/') return null
+    try {
+      return normalizeRoute(withoutExt)
+    } catch {
+      return null
+    }
+  }
+
+  try {
+    return normalizeRoute(value === '' ? '/' : value)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * True when Accept prefers Markdown over HTML (q-values).
+ * Path `*.md` requests do not need this — they always get Markdown.
+ */
+export function acceptsMarkdown(acceptHeader: string | undefined): boolean {
+  if (!acceptHeader?.trim()) return false
+
+  let markdownQ = -1
+  let htmlQ = -1
+
+  for (const part of acceptHeader.split(',')) {
+    const segments = part.trim().split(';')
+    const media = segments[0]?.trim().toLowerCase()
+    if (!media) continue
+
+    let q = 1
+    for (const param of segments.slice(1)) {
+      const match = /^\s*q\s*=\s*([0-9]*\.?[0-9]+)\s*$/i.exec(param)
+      if (!match) continue
+      const parsed = Number(match[1])
+      q = Number.isFinite(parsed) ? parsed : 0
+    }
+
+    if (media === 'text/markdown' || media === 'text/x-markdown') {
+      markdownQ = Math.max(markdownQ, q)
+    } else if (media === 'text/html' || media === 'application/xhtml+xml') {
+      htmlQ = Math.max(htmlQ, q)
+    }
+  }
+
+  if (markdownQ < 0) return false
+  if (htmlQ < 0) return true
+  return markdownQ > htmlQ
+}
+
+export function stripBasePath(pathname: string, base: string): string {
+  const normalizedBase = base === '/' ? '/' : base.replace(/\/+$/, '')
+  if (normalizedBase === '/' || normalizedBase === '') return pathname
+  if (pathname === normalizedBase) return '/'
+  if (pathname.startsWith(`${normalizedBase}/`)) {
+    return pathname.slice(normalizedBase.length) || '/'
+  }
+  return pathname
+}
+
+type MarkdownLookup = (route: string) => Promise<string | null> | string | null
+
+/**
+ * Serve Markdown for `*.md` paths or when Accept prefers Markdown over HTML.
+ */
+export function createMarkdownMiddleware(options: {
+  base?: string
+  getMarkdown: MarkdownLookup
+}): Connect.NextHandleFunction {
+  const base = options.base ?? '/'
+
+  return (req, res, next) => {
+    void (async () => {
+      try {
+        const rawPath = (req.url ?? '/').split('?')[0] || '/'
+        const pathname = stripBasePath(rawPath, base)
+        const wantsPath = /\.md$/i.test(pathname)
+        const wantsAccept = !wantsPath && acceptsMarkdown(req.headers.accept)
+        if (!wantsPath && !wantsAccept) {
+          next()
+          return
+        }
+
+        const route = routeFromRequestPath(pathname)
+        if (!route) {
+          next()
+          return
+        }
+
+        const markdown = await options.getMarkdown(route)
+        if (markdown === null) {
+          if (wantsPath) {
+            res.statusCode = 404
+            res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+            res.end('Not found')
+            return
+          }
+          next()
+          return
+        }
+
+        res.statusCode = 200
+        res.setHeader('Content-Type', MARKDOWN_CONTENT_TYPE)
+        res.setHeader('Cache-Control', 'no-cache')
+        res.setHeader('Vary', 'Accept')
+        res.end(markdown)
+      } catch (error) {
+        next(error)
+      }
+    })()
+  }
+}
+
+/** Preview/static: read emitted `*.md` artifacts from dist. */
+export function createDistMarkdownMiddleware(
+  distDir: string,
+  base = '/',
+): Connect.NextHandleFunction {
+  return createMarkdownMiddleware({
+    base,
+    getMarkdown: async (route) => {
+      const file = path.join(distDir, markdownArtifactPath(route))
+      const relative = path.relative(distDir, file)
+      if (relative.startsWith('..') || path.isAbsolute(relative)) return null
+      try {
+        return await fs.readFile(file, 'utf8')
+      } catch {
+        return null
+      }
+    },
+  })
+}

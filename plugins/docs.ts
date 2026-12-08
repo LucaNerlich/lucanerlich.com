@@ -48,6 +48,11 @@ import {
   type ObsidianContext,
 } from './obsidian.ts'
 import {
+  createDistMarkdownMiddleware,
+  createMarkdownMiddleware,
+  markdownArtifactPath,
+} from './markdown-negotiate.ts'
+import {
   OPTIMIZE_IMAGES_PLUGIN_NAME,
   renderLightboxVariant,
   type ImageOptimizeSettings,
@@ -122,6 +127,8 @@ interface RawPage {
   /** Defaults to true; false omits the page from the Fuse search index. */
   searchable: boolean
   body: string
+  /** Full file contents (frontmatter + body) for Markdown content negotiation. */
+  markdown: string
   anchors: HeadingAnchor[]
 }
 
@@ -144,6 +151,8 @@ interface BuiltDocs {
   assets: ReadonlyMap<string, string>
   /** Lightbox variants to encode: output file name → source and target size. */
   lightboxVariants: ReadonlyMap<string, LightboxVariantSource>
+  /** Public route → full Markdown source for `*.md` / Accept negotiation. */
+  markdownByRoute: Record<string, string>
 }
 
 type InternalFolder = {
@@ -245,6 +254,16 @@ export function docsPlugin(options: DocsPluginOptions = {}): Plugin {
           .catch(next)
       })
 
+      server.middlewares.use(
+        createMarkdownMiddleware({
+          base: server.config.base,
+          getMarkdown: async (route) => {
+            const model = await getModel()
+            return model.markdownByRoute[route] ?? null
+          },
+        }),
+      )
+
       const assetPrefix = `${server.config.base}${DOCS_ASSET_DIR}/`.replace(/\/{2,}/g, '/')
 
       // Only images referenced by rendered pages are in model.assets, so this
@@ -272,6 +291,11 @@ export function docsPlugin(options: DocsPluginOptions = {}): Plugin {
       })
     },
 
+    configurePreviewServer(server) {
+      const distDir = path.resolve(server.config.root, server.config.build.outDir)
+      server.middlewares.use(createDistMarkdownMiddleware(distDir, server.config.base))
+    },
+
     generateBundle() {
       if (isSsr) return
       const emit = async (model: BuiltDocs) => {
@@ -285,6 +309,13 @@ export function docsPlugin(options: DocsPluginOptions = {}): Plugin {
           fileName: 'nginx-redirects.conf',
           source: renderNginxRedirects(model.redirects),
         })
+        for (const [route, markdown] of Object.entries(model.markdownByRoute)) {
+          this.emitFile({
+            type: 'asset',
+            fileName: markdownArtifactPath(route),
+            source: markdown,
+          })
+        }
         for (const [fileName, file] of model.assets) {
           this.emitFile({ type: 'asset', fileName, source: await fs.readFile(file) })
         }
@@ -418,6 +449,7 @@ async function buildDocs(
     ]),
   )
   const pageMap: Record<string, DocsPage> = {}
+  const markdownByRoute: Record<string, string> = {}
 
   for (const page of rendered) {
     pageMap[page.raw.route] = {
@@ -430,6 +462,7 @@ async function buildDocs(
       source: page.raw.rel,
       hidden: page.raw.hidden,
     }
+    markdownByRoute[page.raw.route] = page.raw.markdown
   }
 
   const search = buildSearchItems(
@@ -456,6 +489,7 @@ async function buildDocs(
     theme,
     assets: assets.files,
     lightboxVariants: assets.variants,
+    markdownByRoute,
   }
 }
 
@@ -643,6 +677,7 @@ async function readPage(
     hidden,
     searchable,
     body: parsed.content,
+    markdown: raw,
     anchors,
   }
 }

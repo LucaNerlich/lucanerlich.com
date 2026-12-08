@@ -10,6 +10,9 @@
  * Coolify serves static publish dirs from /usr/share/nginx/html and listens
  * on 80 inside its nginx image. Redeploy after pasting so the config is baked
  * into the image.
+ *
+ * Markdown negotiation maps must sit outside `server` (http context). Coolify
+ * includes this file from http, so maps + server in one paste is valid.
  */
 import {promises as fs} from 'node:fs'
 import path from 'node:path'
@@ -50,6 +53,25 @@ const conf = `# Coolify Custom Nginx Configuration
 # If you deploy the Dockerfile as a dynamic app (Node \`serve\` on :3000),
 # Coolify proxies to the container and does NOT use this file — use the
 # static + custom nginx path for HTTP 301 redirects and SSI chrome.
+#
+# Markdown: path-based \`*.md\` URLs always work; Accept: text/markdown needs the
+# maps below (http context). Redeploy after pasting so both take effect.
+
+# Prefer Markdown only when Accept lists it and does not also list HTML.
+# Path-based \`*.md\` requests always work regardless of Accept.
+map $http_accept $markdown_negotiate {
+    default                     "";
+    "~*text/html"               "";
+    "~*application/xhtml\\+xml"  "";
+    "~*text/markdown"           "md";
+    "~*text/x-markdown"         "md";
+}
+
+map "$markdown_negotiate:$uri" $md_file {
+    default                     "";
+    "~^md:/$"                   "/index.md";
+    "~^md:(?<path>.+)/$"        "$path.md";
+}
 
 server {
     listen 80;
@@ -63,7 +85,7 @@ server {
     gzip on;
     gzip_vary on;
     gzip_min_length 1024;
-    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+    gzip_types text/plain text/css text/markdown application/javascript application/json image/svg+xml;
 
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
@@ -88,10 +110,33 @@ ${indent(redirectsBody, 4)}
         add_header Cache-Control "no-cache";
     }
 
+    # Path-based Markdown: /foo/bar.md → emitted artifact next to the HTML route.
+    location ~* \\.md$ {
+        ssi off;
+        default_type "text/markdown; charset=utf-8";
+        try_files $uri =404;
+        add_header Cache-Control "no-cache";
+        add_header Vary "Accept" always;
+    }
+
     location / {
+        # Accept: text/markdown (without text/html) → same artifact as *.md.
+        error_page 418 = @markdown;
+        if ($md_file != "") {
+            return 418;
+        }
+
         ssi on;
         ssi_types text/html;
         try_files $uri $uri/ $uri/index.html =404;
+    }
+
+    location @markdown {
+        ssi off;
+        default_type "text/markdown; charset=utf-8";
+        try_files $md_file =404;
+        add_header Cache-Control "no-cache";
+        add_header Vary "Accept" always;
     }
 
     error_page 404 /404.html;

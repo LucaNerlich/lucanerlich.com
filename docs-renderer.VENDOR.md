@@ -1,9 +1,9 @@
 # docs-renderer engine (vendored)
 
 This site’s build pipeline is the [docs-renderer](https://github.com/LucaNerlich/docs-renderer) engine,
-vendored from `main` at commit `e6cb6eb` ([#31](https://github.com/LucaNerlich/docs-renderer/pull/31):
-folder index breadcrumbs use the sidebar label). Previous pins: `c50a1b4` (#30), `9319947` (#29),
-`54d518a` (#12 + partial #23).
+vendored from `main` at commit `ce013f5` ([#32](https://github.com/LucaNerlich/docs-renderer/pull/32):
+Markdown source via `*.md` paths and Accept negotiation). Previous pins: `e6cb6eb` (#31),
+`c50a1b4` (#30), `9319947` (#29), `54d518a` (#12 + partial #23).
 
 Includes (since `54d518a`):
 [#14](https://github.com/LucaNerlich/docs-renderer/pull/14) Obsidian embeds/wiki/callouts + draft folders,
@@ -16,11 +16,14 @@ Includes (since `54d518a`):
 [#24](https://github.com/LucaNerlich/docs-renderer/pull/24) search index quality,
 [#25](https://github.com/LucaNerlich/docs-renderer/pull/25)–[#28](https://github.com/LucaNerlich/docs-renderer/pull/28) Mermaid export menus,
 [#29](https://github.com/LucaNerlich/docs-renderer/pull/29) single-index folder page links,
-[#30](https://github.com/LucaNerlich/docs-renderer/pull/30) / [#31](https://github.com/LucaNerlich/docs-renderer/pull/31) folder index breadcrumbs match the sidebar label.
+[#30](https://github.com/LucaNerlich/docs-renderer/pull/30) / [#31](https://github.com/LucaNerlich/docs-renderer/pull/31) folder index breadcrumbs match the sidebar label,
+[#32](https://github.com/LucaNerlich/docs-renderer/pull/32) sibling `*.md` artifacts + Accept / path Markdown negotiation.
 
 Site-specific (not from upstream): `SiteFooter`, Umami, demos/apps, redirects, content,
 symlinked-Markdown support in `plugins/docs.ts` (`docs/changelog.md` → root `CHANGELOG.md`),
-and Pele architecture-beta icons (`peleArchitectureIcon` in Mermaid render + `.pele-icon` CSS).
+Pele architecture-beta icons (`peleArchitectureIcon` in Mermaid render + `.pele-icon` CSS),
+and Coolify `docker/coolify-nginx.conf` assembly (`scripts/assemble-coolify-nginx.mjs`) which
+mirrors upstream `docker/nginx.conf` Markdown maps for the paste-into-Coolify path.
 
 Callouts now come from vendored `plugins/obsidian.ts` (local `plugins/callouts.ts` extract removed).
 
@@ -28,4 +31,5 @@ Kept in sync manually for now (copy of `plugins/`, `scripts/prerender.mjs` + chr
 app shell under `src/`, `vite.config.ts`).
 
 **Deploy:** Coolify **static** publish of `dist/` with pasted `docker/coolify-nginx.conf`
-(`ssi on` for HTML + 301s). Node `serve` in the app Dockerfile does not expand SSI.
+(`ssi on` for HTML + 301s + Markdown negotiation). Redeploy after pasting so maps and
+`*.md` locations are baked in. Node `serve` in the app Dockerfile does not expand SSI.
