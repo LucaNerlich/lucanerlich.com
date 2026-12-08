@@ -818,7 +818,7 @@ function rehypeDocLinks(context: RenderContext) {
   }
 }
 
-function breadcrumbFor(
+export function breadcrumbFor(
   page: RawPage,
   folders: Map<string, FolderConfig>,
   routeMap: Map<string, string>,
@@ -838,7 +838,14 @@ function breadcrumbFor(
     })
   }
 
-  items.push({ title: page.title })
+  // A folder index page is titled after its folder, like the ancestor crumbs.
+  const lastSegment = page.folderSegments.at(-1)
+  items.push({
+    title:
+      page.isIndex && lastSegment !== undefined
+        ? folders.get(page.folderSegments.join('/'))?.title ?? humanize(lastSegment)
+        : page.title,
+  })
   return items
 }
 

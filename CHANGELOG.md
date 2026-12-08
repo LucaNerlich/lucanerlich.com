@@ -23,9 +23,11 @@ All notable changes to this project will be documented in this file.
 - Search palette snippets now follow Fuse `includeMatches` instead of a naive first-term `indexOf`.
 - Topbar search shortcut hint shows `Ctrl K` or `⌘ K` based on platform.
 - Long code/tables no longer cause horizontal page overflow; Mermaid Download/Copy menus are no longer clipped by diagram overflow.
+- Folder index page breadcrumbs show the folder title instead of the page H1 / frontmatter title.
 
 ### Changed
-- Vendored docs-renderer from `54d518a` to `9319947` (`v1.0.0` + #29): Obsidian pipeline, lightbox, folder colors/index folding, mobile TOC/sidebar scroll, search improvements, Mermaid export, single-index folder page links. Local `plugins/callouts.ts` extract replaced by upstream `plugins/obsidian.ts`.
+- Vendored docs-renderer from `54d518a` to `c50a1b4` (`v1.0.0` + #29 + #30): Obsidian pipeline, lightbox, folder colors/index folding, mobile TOC/sidebar scroll, search improvements, Mermaid export, single-index folder page links, and folder-titled index breadcrumbs. Local `plugins/callouts.ts` extract replaced by upstream `plugins/obsidian.ts`.
+- Folder index breadcrumbs use the folder `config.yaml` title (else humanized folder name) instead of the page title / H1.
 - Migrated site callouts from Docusaurus `:::type` admonitions to `> [!type]` alert syntax; authoring docs now describe alerts as the supported surface.
 - Removed dead Docusaurus leftovers: `scripts/legacy/`, unused `docs/**/_category_.json` (folder metadata lives in `config.yaml`), and docs-renderer-accurate authoring notes in the Markdown guide.
 - Migrated inert `sidebar_position` into docs-renderer `order` (including 93 pages that had no `order`), dropped ignored `sidebar_label` / `tags` / `keywords` / `sidebar_class_name`, deleted `sidebar-order.ts` and `ifm-bridge.css`, and remapped demo/app CSS from `--ifm-*` to docs-renderer tokens.
