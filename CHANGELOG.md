@@ -11,6 +11,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- Strip Pandoc/Obsidian trailing heading ids (`## Title {#custom-id}`) from rendered headings and the in-page TOC; apply the authored id as the HTML anchor (vendored docs-renderer [#34](https://github.com/LucaNerlich/docs-renderer/pull/34)).
+
 ## [2.3.0] - 2026-12-08
 
 ### Added

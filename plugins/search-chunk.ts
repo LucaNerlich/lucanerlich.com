@@ -4,6 +4,7 @@ import remarkParse from 'remark-parse'
 import { unified } from 'unified'
 import type { Heading, Nodes, Root } from 'mdast'
 import type { SearchItem } from '../src/lib/content.ts'
+import { applyHeadingIds, readHeadingId } from './heading-ids.ts'
 
 /** Cap per-section search body; Fuse only needs a short window for snippets. */
 export const SEARCH_TEXT_MAX = 600
@@ -106,6 +107,7 @@ export function extractSearchChunks(
   maxDepth = SEARCH_CHUNK_HEADING_DEPTH,
 ): SearchChunk[] {
   const tree = unified().use(remarkParse).parse(source) as Root
+  applyHeadingIds(tree)
   const first = tree.children[0]
   if (first?.type === 'heading' && first.depth === 1) {
     tree.children.shift()
@@ -117,7 +119,13 @@ export function extractSearchChunks(
     if (child.type !== 'heading') continue
     const text = cleanText(mdastToString(child))
     if (!text) continue
-    headingIds.set(child, slugger.slug(text))
+    const explicit = readHeadingId(child)
+    if (explicit) {
+      slugger.slug(explicit)
+      headingIds.set(child, explicit)
+    } else {
+      headingIds.set(child, slugger.slug(text))
+    }
   }
 
   return collectSearchChunks(tree, { description, headingIds, maxDepth })
