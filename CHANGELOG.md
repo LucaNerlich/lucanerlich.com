@@ -11,6 +11,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-08
+
 ### Added
 - Mermaid playground app at `/apps/mermaid-playground/`: live Pele preview, form-driven builders and insertable snippets for non-experts, and Download as PNG (reuses the site Mermaid PNG export).
 - Mermaid playground shareable `?s=` URL state, debounced localStorage autosave, and undo/redo history.
