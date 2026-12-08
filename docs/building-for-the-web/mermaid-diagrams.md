@@ -62,6 +62,7 @@ Assembling system diagrams from reusable pieces? Start with the
 | Values across categories | [XY chart](#xy-charts) |
 | Git branching strategy | [Git graph](#gitgraph-diagrams) |
 | Brainstorming / concepts | [Mind map](#mind-maps) |
+| A file or folder tree | [Tree view](#tree-views) |
 | Project milestones | [Timeline](#timeline-diagrams) |
 | Priority matrix | [Quadrant chart](#quadrant-charts) |
 | User experience mapping | [User journey](#user-journey-diagrams) |
@@ -1561,6 +1562,59 @@ mindmap
             Architecture
 ```
 ````
+
+---
+
+## Tree Views
+
+A tree view draws a directory-like hierarchy. Indentation is the tree. A trailing `/` marks a
+directory (bold label). Files stay regular weight. The keyword is `treeView-beta` (Mermaid 11.14+;
+Pele draws it).
+
+```mermaid
+treeView-beta
+    docs/
+        building-for-the-web/
+            mermaid-diagrams.md ## syntax guide
+            mermaid-architecture-blocks.md ## cookbook
+        apps/
+            mermaid-playground.md :::highlight ## live Pele editor
+        config.yaml
+```
+
+Source:
+
+````markdown
+```mermaid
+treeView-beta
+    docs/
+        building-for-the-web/
+            mermaid-diagrams.md ## syntax guide
+            mermaid-architecture-blocks.md ## cookbook
+        apps/
+            mermaid-playground.md :::highlight ## live Pele editor
+        config.yaml
+```
+````
+
+Quote labels that contain spaces. Append `## description` for italic notes, and `:::highlight` for
+the built-in highlight class. Annotations can appear in any order after the label.
+
+Box-drawing characters (`├──`, `└──`, `│`) are an alternative to plain indentation -- Pele accepts
+either form:
+
+```mermaid
+treeView-beta
+├── src/
+│   ├── index.ts
+│   └── utils.ts
+├── package.json
+└── README.md
+```
+
+Built-in file and folder icons stay hidden until you set `showIcons: true` under
+`config.treeView` in the diagram frontmatter. Explicit `icon(pack:name)` still draws when icons are
+off. Prefer role in the label when you skip icons -- same rule as other diagrams on this site.
 
 ---
 

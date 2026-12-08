@@ -206,6 +206,24 @@ const EXTRA_GALLERY: GalleryItem[] = [
       Playground
 `,
     },
+    {
+        id: 'treeview-basic',
+        title: 'Tree view folders',
+        description: 'Docs tree with highlight and ## notes',
+        category: 'other',
+        tip: 'Trailing `/` marks a directory. Indentation is the hierarchy; `##` adds a note.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#tree-views',
+        guideLabel: 'Tree views',
+        source: `treeView-beta
+    docs/
+        building-for-the-web/
+            mermaid-diagrams.md ## syntax guide
+            mermaid-architecture-blocks.md ## cookbook
+        apps/
+            mermaid-playground.md :::highlight ## live Pele editor
+        config.yaml
+`,
+    },
 ]
 
 export const GALLERY_ITEMS: GalleryItem[] = [
