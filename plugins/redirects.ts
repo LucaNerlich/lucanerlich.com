@@ -133,13 +133,22 @@ export function renderNginxRedirects(redirects: readonly FlatRedirect[]): string
 
   const sorted = [...redirects].sort((a, b) => a.from.localeCompare(b.from))
   for (const { from, to } of sorted) {
-    lines.push(`location = ${nginxEscape(from)} {`)
-    lines.push(`    return 301 ${nginxEscape(to)};`)
-    lines.push(`}`)
-    lines.push('')
+    // Emit both slash forms so bookmarks with a trailing slash stay one hop.
+    for (const source of redirectLocationPaths(from)) {
+      lines.push(`location = ${nginxEscape(source)} {`)
+      lines.push(`    return 301 ${nginxEscape(to)};`)
+      lines.push(`}`)
+      lines.push('')
+    }
   }
 
   return `${lines.join('\n').trimEnd()}\n`
+}
+
+/** Exact nginx locations for a normalized `from` path. */
+function redirectLocationPaths(from: string): string[] {
+  if (from === '/') return ['/']
+  return [from, `${from}/`]
 }
 
 function nginxEscape(value: string): string {

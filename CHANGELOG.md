@@ -11,6 +11,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+- Canonical docs URLs drop the trailing slash (`/page` instead of `/page/`; site root stays `/`). Hard loads of `/page/` 301 to `/page` via Coolify/Docker nginx and Vite start/preview; inventory redirects emit both slash forms (vendored docs-renderer [#33](https://github.com/LucaNerlich/docs-renderer/pull/33), pin `4a44e09`).
+
 ### Fixed
 - Strip Pandoc/Obsidian trailing heading ids (`## Title {#custom-id}`) from rendered headings and the in-page TOC; apply the authored id as the HTML anchor (vendored docs-renderer [#34](https://github.com/LucaNerlich/docs-renderer/pull/34)).
 

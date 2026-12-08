@@ -6,6 +6,7 @@ import './styles/markdown.css'
 import './css/custom.css'
 // Generated from `theme:` in docs/config.yaml; keep last so overrides win.
 import 'virtual:docs-theme.css'
+import { normalizePath } from './lib/path'
 import { initUmami } from './umami.ts'
 import App from './App.tsx'
 
@@ -35,9 +36,4 @@ if (container.hasChildNodes()) {
   }
 } else {
   createRoot(container).render(app)
-}
-
-function normalizePath(pathname: string): string {
-  if (!pathname || pathname === '/') return '/'
-  return pathname.endsWith('/') ? pathname : `${pathname}/`
 }

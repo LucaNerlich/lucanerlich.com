@@ -1,10 +1,11 @@
 # docs-renderer engine (vendored)
 
 This site’s build pipeline is the [docs-renderer](https://github.com/LucaNerlich/docs-renderer) engine,
-vendored from commit `7b6f961` ([#34](https://github.com/LucaNerlich/docs-renderer/pull/34):
-Pandoc/Obsidian `{#id}` heading attributes) on top of `ce013f5` ([#32](https://github.com/LucaNerlich/docs-renderer/pull/32):
-Markdown source via `*.md` paths and Accept negotiation). Previous pins: `ce013f5` (#32),
-`e6cb6eb` (#31), `c50a1b4` (#30), `9319947` (#29), `54d518a` (#12 + partial #23).
+vendored from commit `4a44e09` ([#34](https://github.com/LucaNerlich/docs-renderer/pull/34):
+Pandoc/Obsidian `{#id}` heading attributes) on top of `5fa3414`
+([#33](https://github.com/LucaNerlich/docs-renderer/pull/33): drop trailing slashes from
+canonical docs URLs). Previous pins: `7b6f961` (#34 PR tip before #33 landed on `main`),
+`ce013f5` (#32), `e6cb6eb` (#31), `c50a1b4` (#30), `9319947` (#29), `54d518a` (#12 + partial #23).
 
 Includes (since `54d518a`):
 [#14](https://github.com/LucaNerlich/docs-renderer/pull/14) Obsidian embeds/wiki/callouts + draft folders,
@@ -19,13 +20,15 @@ Includes (since `54d518a`):
 [#29](https://github.com/LucaNerlich/docs-renderer/pull/29) single-index folder page links,
 [#30](https://github.com/LucaNerlich/docs-renderer/pull/30) / [#31](https://github.com/LucaNerlich/docs-renderer/pull/31) folder index breadcrumbs match the sidebar label,
 [#32](https://github.com/LucaNerlich/docs-renderer/pull/32) sibling `*.md` artifacts + Accept / path Markdown negotiation,
+[#33](https://github.com/LucaNerlich/docs-renderer/pull/33) canonical routes without trailing slash (`/` kept; `/page/` → 301 `/page`),
 [#34](https://github.com/LucaNerlich/docs-renderer/pull/34) Pandoc/Obsidian `{#id}` heading attributes (strip from text/TOC, apply as HTML id).
 
 Site-specific (not from upstream): `SiteFooter`, Umami, demos/apps, redirects, content,
 symlinked-Markdown support in `plugins/docs.ts` (`docs/changelog.md` → root `CHANGELOG.md`),
 Pele architecture-beta icons (`peleArchitectureIcon` in Mermaid render + `.pele-icon` CSS),
 and Coolify `docker/coolify-nginx.conf` assembly (`scripts/assemble-coolify-nginx.mjs`) which
-mirrors upstream `docker/nginx.conf` Markdown maps for the paste-into-Coolify path.
+mirrors upstream `docker/nginx.conf` Markdown maps + trailing-slash canonicalize for the
+paste-into-Coolify path.
 
 Callouts now come from vendored `plugins/obsidian.ts` (local `plugins/callouts.ts` extract removed).
 
@@ -33,5 +36,6 @@ Kept in sync manually for now (copy of `plugins/`, `scripts/prerender.mjs` + chr
 app shell under `src/`, `vite.config.ts`).
 
 **Deploy:** Coolify **static** publish of `dist/` with pasted `docker/coolify-nginx.conf`
-(`ssi on` for HTML + 301s + Markdown negotiation). Redeploy after pasting so maps and
-`*.md` locations are baked in. Node `serve` in the app Dockerfile does not expand SSI.
+(`ssi on` for HTML + 301s + Markdown negotiation + `/page/` → `/page`). Redeploy after
+pasting so maps and `*.md` locations are baked in. Node `serve` in the app Dockerfile does
+not expand SSI.

@@ -15,37 +15,37 @@ const nav: NavNode[] = [
     type: 'folder',
     id: 'folder:algebra',
     title: 'Algebra',
-    route: '/algebra/',
+    route: '/algebra',
     children: [
       {
         type: 'page',
         id: 'algebra/linear',
         title: 'Linear',
-        route: '/algebra/linear/',
+        route: '/algebra/linear',
       },
       {
         type: 'folder',
         id: 'folder:algebra/advanced',
         title: 'Advanced',
-        route: '/algebra/advanced/',
+        route: '/algebra/advanced',
         children: [
           {
             type: 'page',
             id: 'algebra/advanced/matrix',
             title: 'Matrix',
-            route: '/algebra/advanced/matrix/',
+            route: '/algebra/advanced/matrix',
           },
           {
             type: 'folder',
             id: 'folder:algebra/advanced/deep',
             title: 'Deep',
-            route: '/algebra/advanced/deep/',
+            route: '/algebra/advanced/deep',
             children: [
               {
                 type: 'page',
                 id: 'algebra/advanced/deep/tensor',
                 title: 'Tensor',
-                route: '/algebra/advanced/deep/tensor/',
+                route: '/algebra/advanced/deep/tensor',
               },
             ],
           },
@@ -57,26 +57,26 @@ const nav: NavNode[] = [
     type: 'folder',
     id: 'folder:arithmetic',
     title: 'Arithmetic',
-    route: '/arithmetic/',
+    route: '/arithmetic',
     expanded: true,
     children: [
       {
         type: 'page',
         id: 'arithmetic/fractions',
         title: 'Fractions',
-        route: '/arithmetic/fractions/',
+        route: '/arithmetic/fractions',
       },
       {
         type: 'folder',
         id: 'folder:arithmetic/extra',
         title: 'Extra',
-        route: '/arithmetic/extra/',
+        route: '/arithmetic/extra',
         children: [
           {
             type: 'page',
             id: 'arithmetic/extra/more',
             title: 'More',
-            route: '/arithmetic/extra/more/',
+            route: '/arithmetic/extra/more',
           },
         ],
       },
@@ -97,7 +97,7 @@ describe('initialCollapsedFolders', () => {
   })
 
   it('keeps only ancestors of the current route open', () => {
-    const collapsed = initialCollapsedFolders(nav, '/algebra/advanced/deep/tensor/')
+    const collapsed = initialCollapsedFolders(nav, '/algebra/advanced/deep/tensor')
     assert.equal(collapsed.has('folder:algebra'), false)
     assert.equal(collapsed.has('folder:algebra/advanced'), false)
     assert.equal(collapsed.has('folder:algebra/advanced/deep'), false)
@@ -119,22 +119,22 @@ describe('initialCollapsedFolders', () => {
   })
 
   it('finds ancestor folder ids through nested folders', () => {
-    assert.deepEqual(ancestorFolderIds(nav, '/algebra/advanced/matrix/'), [
+    assert.deepEqual(ancestorFolderIds(nav, '/algebra/advanced/matrix'), [
       'folder:algebra',
       'folder:algebra/advanced',
     ])
   })
 
   it('opens the active folder and its ancestors on an index route', () => {
-    const collapsed = initialCollapsedFolders(nav, '/algebra/advanced/')
+    const collapsed = initialCollapsedFolders(nav, '/algebra/advanced')
     assert.equal(collapsed.has('folder:algebra'), false)
     assert.equal(collapsed.has('folder:algebra/advanced'), false)
     assert.equal(collapsed.has('folder:algebra/advanced/deep'), true)
   })
 
   it('finds folder index routes with their ancestors', () => {
-    assert.deepEqual(folderIdsForRoute(nav, '/algebra/'), ['folder:algebra'])
-    assert.deepEqual(folderIdsForRoute(nav, '/algebra/advanced/'), [
+    assert.deepEqual(folderIdsForRoute(nav, '/algebra'), ['folder:algebra'])
+    assert.deepEqual(folderIdsForRoute(nav, '/algebra/advanced'), [
       'folder:algebra',
       'folder:algebra/advanced',
     ])
@@ -147,16 +147,16 @@ describe('flattenNav', () => {
     assert.deepEqual(
       flattenNav(nav).map((page) => page.route),
       [
-        '/algebra/',
-        '/algebra/linear/',
-        '/algebra/advanced/',
-        '/algebra/advanced/matrix/',
-        '/algebra/advanced/deep/',
-        '/algebra/advanced/deep/tensor/',
-        '/arithmetic/',
-        '/arithmetic/fractions/',
-        '/arithmetic/extra/',
-        '/arithmetic/extra/more/',
+        '/algebra',
+        '/algebra/linear',
+        '/algebra/advanced',
+        '/algebra/advanced/matrix',
+        '/algebra/advanced/deep',
+        '/algebra/advanced/deep/tensor',
+        '/arithmetic',
+        '/arithmetic/fractions',
+        '/arithmetic/extra',
+        '/arithmetic/extra/more',
       ],
     )
   })

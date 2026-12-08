@@ -47,7 +47,7 @@ export function renderChrome(): ChromeFragments {
 }
 
 export function render(route: string): RenderedPage {
-  const pathname = route.endsWith('/') ? route : `${route}/`
+  const pathname = route === '/' ? '/' : route.replace(/\/+$/, '') || '/'
   const page = pageMap[pathname]
   const html = renderToString(
     <StrictMode>

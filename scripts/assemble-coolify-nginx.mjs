@@ -70,7 +70,7 @@ map $http_accept $markdown_negotiate {
 map "$markdown_negotiate:$uri" $md_file {
     default                     "";
     "~^md:/$"                   "/index.md";
-    "~^md:(?<path>.+)/$"        "$path.md";
+    "~^md:(?<path>.+?)/?$"      "$path.md";
 }
 
 server {
@@ -119,6 +119,12 @@ ${indent(redirectsBody, 4)}
         add_header Vary "Accept" always;
     }
 
+    # Canonicalize page URLs: /foo/ → /foo (site root / unchanged).
+    # Exact redirect locations above still win for inventory from paths.
+    location ~ ^(.+)/$ {
+        return 301 $1;
+    }
+
     location / {
         # Accept: text/markdown (without text/html) → same artifact as *.md.
         error_page 418 = @markdown;
@@ -128,7 +134,9 @@ ${indent(redirectsBody, 4)}
 
         ssi on;
         ssi_types text/html;
-        try_files $uri $uri/ $uri/index.html =404;
+        # Prefer file, then directory index — omit $uri/ so nginx does not
+        # externally redirect clean URLs onto a trailing slash.
+        try_files $uri $uri/index.html =404;
     }
 
     location @markdown {

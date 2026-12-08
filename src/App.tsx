@@ -12,6 +12,7 @@ import type { DocsPage, NavPage } from './lib/content'
 import { flattenNav } from './lib/nav'
 import { enhanceMermaidDiagrams } from './lib/mermaid-download'
 import { ensurePageHtml, resolvePageHtml } from './lib/page-html'
+import { normalizePath } from './lib/path'
 import { trackUmamiPageview } from './umami.ts'
 
 const SearchPalette = lazy(() => import('./components/SearchPalette'))
@@ -474,14 +475,9 @@ function initialRoute(initialPath?: string): RouteState {
   }
 }
 
-function normalizePath(pathname: string): string {
-  if (!pathname || pathname === '/') return '/'
-  return pathname.endsWith('/') ? pathname : `${pathname}/`
-}
-
-/** Apps live under `/apps/` and use a full-bleed content shell. */
+/** Apps live under `/apps` and use a full-bleed content shell. */
 function isAppsRoute(pathname: string): boolean {
-  return pathname === '/apps/' || pathname.startsWith('/apps/')
+  return pathname === '/apps' || pathname.startsWith('/apps/')
 }
 
 function decodeHash(hash: string): string {

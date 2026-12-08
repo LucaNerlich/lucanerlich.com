@@ -45,7 +45,7 @@ export default function AppsIndexDemo(): ReactNode {
             <ul className={styles.grid} role="list">
                 {APPS.map((app) => (
                     <li key={app.slug}>
-                        <a href={`/apps/${app.slug}/`} className={styles.card}>
+                        <a href={`/apps/${app.slug}`} className={styles.card}>
                             <span className={styles.icon} aria-hidden>
                                 {app.icon}
                             </span>

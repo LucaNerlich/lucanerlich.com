@@ -55,6 +55,7 @@ import {
 import {
   createDistMarkdownMiddleware,
   createMarkdownMiddleware,
+  createTrailingSlashRedirect,
   markdownArtifactPath,
 } from './markdown-negotiate.ts'
 import {
@@ -243,6 +244,8 @@ export function docsPlugin(options: DocsPluginOptions = {}): Plugin {
 
       const searchPath = `${server.config.base}search-index.json`.replace(/\/{2,}/g, '/')
 
+      server.middlewares.use(createTrailingSlashRedirect())
+
       server.middlewares.use((req, res, next) => {
         const pathname = req.url?.split('?')[0]
         if (pathname !== searchPath) {
@@ -298,6 +301,7 @@ export function docsPlugin(options: DocsPluginOptions = {}): Plugin {
 
     configurePreviewServer(server) {
       const distDir = path.resolve(server.config.root, server.config.build.outDir)
+      server.middlewares.use(createTrailingSlashRedirect())
       server.middlewares.use(createDistMarkdownMiddleware(distDir, server.config.base))
     },
 
