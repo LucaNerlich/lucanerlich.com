@@ -25,6 +25,7 @@ function page(rel: string, title: string): Pages[number] {
       hidden: false,
       searchable: true,
       body: '',
+      markdown: '',
       anchors: [],
     },
     html: '',
