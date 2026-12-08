@@ -146,6 +146,11 @@ function NavNodeView({
           className={`nav-link${active ? ' is-active' : ''}`}
           href={node.route}
           aria-current={active ? 'page' : undefined}
+          style={
+            node.color
+              ? ({ '--nav-folder-color': node.color } as CSSProperties)
+              : undefined
+          }
           onClick={onNavigate}
         >
           {node.title}

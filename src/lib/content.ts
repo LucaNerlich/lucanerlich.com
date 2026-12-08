@@ -26,6 +26,8 @@ export interface NavPage {
   id: string
   title: string
   route: string
+  /** Optional sidebar title color, from the config.yaml of a folder shown as this link. */
+  color?: string
 }
 
 export interface NavFolder {

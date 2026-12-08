@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { nav, pageMap, site } from 'virtual:docs'
+import ContentLightbox from './components/ContentLightbox'
 import Sidebar from './components/Sidebar'
 import SiteFooter from './components/SiteFooter'
 import Toc from './components/Toc'
@@ -242,6 +243,7 @@ export default function App({ initialPath }: AppProps) {
   }, [route.pathname])
 
   const toggleScheme = () => {
+
     setScheme((current) => {
       const next = current === 'dark' ? 'light' : 'dark'
       document.documentElement.dataset.theme = next
@@ -261,6 +263,7 @@ export default function App({ initialPath }: AppProps) {
     currentIndex >= 0 && currentIndex < flatPages.length - 1
       ? flatPages[currentIndex + 1]
       : undefined
+
   const appsRoute = isAppsRoute(route.pathname)
   const showToc = Boolean(page?.headings.length) && !appsRoute
 
@@ -418,6 +421,7 @@ function Article({ page, previous, next, appsLayout = false }: ArticleProps) {
         className="doc-content"
         dangerouslySetInnerHTML={{ __html: html }}
       />
+      {!appsLayout && <ContentLightbox containerRef={contentRef} html={html} />}
 
       {!appsLayout && (previous || next) && (
         <nav className="pager" aria-label="Previous and next pages">

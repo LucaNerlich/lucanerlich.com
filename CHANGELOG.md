@@ -16,13 +16,18 @@ All notable changes to this project will be documented in this file.
 - Mermaid playground shareable `?s=` URL state, debounced localStorage autosave, and undo/redo history.
 - Frontmatter `search: false` to omit a page from the Fuse index (`hidden` still only affects nav).
 - Unit tests for search chunking, index compaction, and a Fuse top-hit smoke case.
+- Vendored docs-renderer image lightbox (zoom variants) and full Obsidian embeds / wiki-link support.
 
 ### Fixed
 - Render GitHub Alerts / Obsidian callouts (`> [!tip]`, `> [!info]`, …) that were left as raw Markdown after the docs-renderer cutover (Docusaurus `:::tip` fences never reached the HTML pipeline).
 - Search palette snippets now follow Fuse `includeMatches` instead of a naive first-term `indexOf`.
 - Topbar search shortcut hint shows `Ctrl K` or `⌘ K` based on platform.
+- Long code/tables no longer cause horizontal page overflow; Mermaid Download/Copy menus are no longer clipped by diagram overflow.
+- Folder index page breadcrumbs show the sidebar label instead of the page H1 / frontmatter title.
 
 ### Changed
+- Vendored docs-renderer from `54d518a` to `e6cb6eb` (`v1.0.0` + #29–#31): Obsidian pipeline, lightbox, folder colors/index folding, mobile TOC/sidebar scroll, search improvements, Mermaid export, single-index folder page links, and folder index breadcrumbs that match the sidebar label. Local `plugins/callouts.ts` extract replaced by upstream `plugins/obsidian.ts`.
+- Folder index breadcrumbs use the sidebar label (folder `config.yaml` title, else humanized folder name; page title for single-index folders without a config title) instead of the page title / H1.
 - Migrated site callouts from Docusaurus `:::type` admonitions to `> [!type]` alert syntax; authoring docs now describe alerts as the supported surface.
 - Removed dead Docusaurus leftovers: `scripts/legacy/`, unused `docs/**/_category_.json` (folder metadata lives in `config.yaml`), and docs-renderer-accurate authoring notes in the Markdown guide.
 - Migrated inert `sidebar_position` into docs-renderer `order` (including 93 pages that had no `order`), dropped ignored `sidebar_label` / `tags` / `keywords` / `sidebar_class_name`, deleted `sidebar-order.ts` and `ifm-bridge.css`, and remapped demo/app CSS from `--ifm-*` to docs-renderer tokens.

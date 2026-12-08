@@ -4,19 +4,28 @@ import remarkParse from 'remark-parse'
 import remarkRehype from 'remark-rehype'
 import rehypeStringify from 'rehype-stringify'
 import { unified } from 'unified'
-import { remarkCallouts } from './callouts.ts'
+import { createDocsAssets, createImageIndex } from './doc-images.ts'
+import { createPageIndex, remarkObsidian } from './obsidian.ts'
+
+const stubContext = {
+  sourceRel: 'guide.md',
+  pages: createPageIndex([], new Set()),
+  images: createImageIndex([], new Set()),
+  assets: createDocsAssets('/tmp', '/'),
+  logger: { warn() {} },
+}
 
 async function render(source: string): Promise<string> {
   const file = await unified()
     .use(remarkParse)
-    .use(remarkCallouts)
+    .use(remarkObsidian, stubContext)
     .use(remarkRehype, { allowDangerousHtml: true })
     .use(rehypeStringify, { allowDangerousHtml: true })
     .process(source)
   return String(file)
 }
 
-describe('remarkCallouts', () => {
+describe('remarkObsidian callouts', () => {
   it('renders a tip alert with default title', async () => {
     const html = await render('> [!tip]\n> Keep bodies short.')
     assert.match(html, /class="callout"/)

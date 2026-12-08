@@ -44,8 +44,8 @@ export function expandRedirects(entries: readonly RedirectEntry[]): FlatRedirect
 }
 
 /**
- * Fail-closed checks for duplicate `from` paths, missing targets, cycles,
- * and slash drift (via normalizeRoute).
+ * Fail-closed checks mirroring Docusaurus `onDuplicateRoutes: 'throw'`,
+ * plus missing targets, cycles, and slash drift (via normalizeRoute).
  */
 export function validateRedirects(
   entries: readonly RedirectEntry[],
