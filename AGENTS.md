@@ -91,15 +91,16 @@ Styles: Microsoft, write-good, Vale built-ins. Applied to `*.md`.
 - **Interactive demos:** sole-paragraph `{{demo:Name}}` — register names in
   `src/demos/names.ts` + `src/demos/registry.ts`
 - **Diagrams:** Mermaid fenced blocks (` ```mermaid `); Pele renders SVG at build time
-- **Links:** prefer relative `.md` paths or absolute site paths with trailing slash
+- **Links:** prefer relative `.md` paths or absolute site paths without a trailing slash
 - **Em dashes:** Use `--` (double hyphen), not the Unicode em dash character
 - **Categories:** `config.yaml` per folder (`title` / `description` / `order` /
   `expanded` / `hidden` / `draft` / `color`); the root `docs/config.yaml` also
   accepts a `theme` block with `light` / `dark` CSS color token overrides (see
   `plugins/theme.ts`); category index pages are `index.md` (often with `slug`)
 - **Sidebar ordering:** `order` in frontmatter / `config.yaml`.
-- **Trailing slashes:** All public routes use trailing slashes. `slug` frontmatter
-  is normalized by the engine.
+- **Trailing slashes:** Canonical public routes have no trailing slash (`/` for
+  the site root). `slug` frontmatter is normalized by the engine; `/page/` hard
+  loads 301 to `/page` (nginx + Vite start/preview).
 - **`hidden` vs search:** `hidden: true` removes a page from the sidebar only;
   it still enters `search-index.json` (so apps, changelog, legal pages stay
   findable). Drafts are skipped entirely. Set `search: false` when a page must
@@ -155,7 +156,7 @@ docs-renderer.VENDOR.md  # Engine provenance
 
 ### Adding a redirect
 
-1. Append `{ from, to }` in `redirects.ts` (trailing slashes)
+1. Append `{ from, to }` in `redirects.ts` (trailing slashes optional; build strips them)
 2. Run `pnpm build` (fails on duplicate/shadow/missing target)
 
 ### Updating the changelog

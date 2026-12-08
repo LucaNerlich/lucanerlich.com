@@ -281,7 +281,7 @@ export default function MermaidPlayground(): ReactNode {
                     </button>
                     <a
                         className={styles.textLink}
-                        href="/building-for-the-web/mermaid-diagrams/"
+                        href="/building-for-the-web/mermaid-diagrams"
                     >
                         Diagrams guide
                     </a>

@@ -7,7 +7,7 @@ export const MARKDOWN_CONTENT_TYPE = 'text/markdown; charset=utf-8'
 
 /**
  * Dist / URL path for a page's Markdown artifact.
- * `/` → `index.md`; `/foo/bar/` → `foo/bar.md`.
+ * `/` → `index.md`; `/foo/bar` → `foo/bar.md`.
  */
 export function markdownArtifactPath(route: string): string {
   if (route === '/') return 'index.md'
@@ -89,6 +89,28 @@ export function stripBasePath(pathname: string, base: string): string {
     return pathname.slice(normalizedBase.length) || '/'
   }
   return pathname
+}
+
+/**
+ * 301 `/foo/` → `/foo` so Vite start/preview match nginx canonical URLs.
+ * Site root `/` is left unchanged.
+ */
+export function createTrailingSlashRedirect(): Connect.NextHandleFunction {
+  return (req, res, next) => {
+    const rawUrl = req.url ?? '/'
+    const qIndex = rawUrl.indexOf('?')
+    const pathname = qIndex === -1 ? rawUrl : rawUrl.slice(0, qIndex)
+    if (pathname === '/' || !pathname.endsWith('/')) {
+      next()
+      return
+    }
+
+    const query = qIndex === -1 ? '' : rawUrl.slice(qIndex)
+    const canonical = pathname.replace(/\/+$/, '') || '/'
+    res.statusCode = 301
+    res.setHeader('Location', `${canonical}${query}`)
+    res.end()
+  }
 }
 
 type MarkdownLookup = (route: string) => Promise<string | null> | string | null

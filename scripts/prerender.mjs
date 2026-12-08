@@ -54,12 +54,12 @@ for (const route of routes) {
   written += 1
 }
 
-const notFound = entry.render('/__not-found__/')
+const notFound = entry.render('/__not-found__')
 const notFoundHtml = inject(template, {
   body: replaceChromeWithIncludes(notFound.html, chrome),
   title: `Page not found · ${site.title}`,
   description: site.description,
-  route: '/__not-found__/',
+  route: '/__not-found__',
 })
 await fs.writeFile(path.join(distDir, '404.html'), notFoundHtml)
 

@@ -1,4 +1,5 @@
 import type { DocsPage } from './content'
+import { normalizePath } from './path'
 
 const htmlByRoute = new Map<string, string>()
 
@@ -58,9 +59,4 @@ export async function ensurePageHtml(route: string): Promise<string> {
   const html = node?.innerHTML ?? ''
   htmlByRoute.set(route, html)
   return html
-}
-
-function normalizePath(pathname: string): string {
-  if (!pathname || pathname === '/') return '/'
-  return pathname.endsWith('/') ? pathname : `${pathname}/`
 }

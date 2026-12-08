@@ -1,7 +1,7 @@
 import type {ReactNode} from 'react'
 
 const links = [
-    {href: '/apps/', label: 'Apps'},
+    {href: '/apps', label: 'Apps'},
     {href: '/changelog/', label: 'Changelog'},
     {href: '/imprint/', label: 'Imprint'},
     {href: '/privacy/', label: 'Privacy'},

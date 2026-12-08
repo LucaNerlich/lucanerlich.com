@@ -75,7 +75,7 @@ export function trackUmamiPageview(pathname: string, title?: string): void {
     const track = window.umami?.track
     if (typeof track !== 'function') return
 
-    const url = pathname.endsWith('/') || pathname === '/' ? pathname : `${pathname}/`
+    const url = !pathname || pathname === '/' ? '/' : pathname.replace(/\/+$/, '') || '/'
     track((props) => ({
         ...props,
         url,

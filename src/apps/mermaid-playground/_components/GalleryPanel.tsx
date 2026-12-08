@@ -33,11 +33,11 @@ export default function GalleryPanel({onLoad}: GalleryPanelProps): ReactNode {
         <div className={styles.sidePanel}>
             <p className={styles.sideHint}>
                 One-click starters with tips and deep links into the{' '}
-                <a href="/building-for-the-web/mermaid-diagrams/">
+                <a href="/building-for-the-web/mermaid-diagrams">
                     Mermaid diagrams guide
                 </a>{' '}
                 and{' '}
-                <a href="/building-for-the-web/mermaid-architecture-blocks/">
+                <a href="/building-for-the-web/mermaid-architecture-blocks">
                     architecture cookbook
                 </a>
                 . Examples replace the editor; fragments append at the cursor.

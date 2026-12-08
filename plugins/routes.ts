@@ -1,5 +1,5 @@
 /**
- * Public docs routes always use a leading and trailing slash
+ * Public docs routes use a leading slash and no trailing slash
  * (`/` for the site root).
  */
 export function normalizeRoute(value: string, source = 'route'): string {
@@ -14,22 +14,22 @@ export function normalizeRoute(value: string, source = 'route'): string {
 
   let route = trimmed.replace(/\\/g, '/').replace(/\/{2,}/g, '/')
   if (!route.startsWith('/')) route = `/${route}`
-  if (route !== '/' && !route.endsWith('/')) {
-    route = `${route}/`
+  if (route !== '/') {
+    route = route.replace(/\/+$/, '')
   }
 
-  if (route !== '/' && !/^\/(?:[A-Za-z0-9._~-]+\/)+$/.test(route)) {
+  if (route !== '/' && !/^\/(?:[A-Za-z0-9._~-]+)(?:\/[A-Za-z0-9._~-]+)*$/.test(route)) {
     throw new Error(
-      `[docs] ${source}: invalid route "${value}" (use path segments like /foo/bar/)`,
+      `[docs] ${source}: invalid route "${value}" (use path segments like /foo/bar)`,
     )
   }
 
   return route
 }
 
-/** Filesystem-relative path (no extension) → trailing-slash route. */
+/** Filesystem-relative path (no extension) → public route (no trailing slash). */
 export function routeFromFilePath(relNoExt: string, isIndex: boolean): string {
   const parts = relNoExt === '' ? [] : relNoExt.split('/')
   const segments = isIndex ? parts.slice(0, -1) : parts
-  return segments.length > 0 ? `/${segments.join('/')}/` : '/'
+  return segments.length > 0 ? `/${segments.join('/')}` : '/'
 }
