@@ -63,6 +63,7 @@ Assembling system diagrams from reusable pieces? Start with the
 | Git branching strategy | [Git graph](#gitgraph-diagrams) |
 | Brainstorming / concepts | [Mind map](#mind-maps) |
 | A file or folder tree | [Tree view](#tree-views) |
+| Agents, tools, and how work moves | [Agent flow](#agent-flows) |
 | Project milestones | [Timeline](#timeline-diagrams) |
 | Priority matrix | [Quadrant chart](#quadrant-charts) |
 | User experience mapping | [User journey](#user-journey-diagrams) |
@@ -1615,6 +1616,63 @@ treeView-beta
 Built-in file and folder icons stay hidden until you set `showIcons: true` under
 `config.treeView` in the diagram frontmatter. Explicit `icon(pack:name)` still draws when icons are
 off. Prefer role in the label when you skip icons -- same rule as other diagrams on this site.
+
+---
+
+## Agent Flows
+
+An agent flow describes an agentic workflow: which agents do the work, which tools they call, and how
+control and data move between them. Containers use `flow … end`. Shapes come from `@{ shape: … }`
+aliases (`task`, `tool`, `input`, `decision`, `refdoc`, `action`). The keyword is `agentflow-beta`
+(Mermaid 12.0+; Pele draws it). Mermaid 12.3+ also accepts `agentflow` -- Pele still needs the
+`-beta` form.
+
+```mermaid
+agentflow-beta TB
+  flow reviewer["Review Agent"]
+    changes["Gather changes"]@{ shape: input }
+    analyse["Analyse diff"]@{ shape: task }
+    lint["run_linter"]@{ shape: tool }
+    ok["Clean?"]@{ shape: decision }
+
+    changes --> analyse --> lint --> ok
+  end
+```
+
+Source:
+
+````markdown
+```mermaid
+agentflow-beta TB
+  flow reviewer["Review Agent"]
+    changes["Gather changes"]@{ shape: input }
+    analyse["Analyse diff"]@{ shape: task }
+    lint["run_linter"]@{ shape: tool }
+    ok["Clean?"]@{ shape: decision }
+
+    changes --> analyse --> lint --> ok
+  end
+```
+````
+
+Edges keep three meanings: `-->` for sequence, `-.-` for a reference (consult, no control), and
+`--x` for a failure path. Nest `flow` blocks for agents inside a team, and declare shared systems
+with `connector` plus `connectorRef` on tools.
+
+```mermaid
+agentflow-beta LR
+  brief["Brief"]@{ shape: input }
+  draft["Draft copy"]@{ shape: task }
+  spellcheck["spell_check"]@{ shape: tool }
+  guide["Style guide"]@{ shape: refdoc }
+  publish["Publish"]@{ shape: action }
+
+  brief --> draft --> spellcheck --> publish
+  draft -.- guide
+```
+
+Official syntax: [Agentflow](https://mermaid.js.org/syntax/agentflow.html). Pele examples:
+[Agentflow on pele.run](https://pele.run/examples/agentflow).
 
 ---
 

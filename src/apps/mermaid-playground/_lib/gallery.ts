@@ -224,6 +224,25 @@ const EXTRA_GALLERY: GalleryItem[] = [
         config.yaml
 `,
     },
+    {
+        id: 'agentflow-basic',
+        title: 'Agent flow review',
+        description: 'Review agent with input, task, tool, decision',
+        category: 'other',
+        tip: 'Use agentflow-beta. flow … end groups an agent; @{ shape: … } picks task/tool/input/decision.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#agent-flows',
+        guideLabel: 'Agent flows',
+        source: `agentflow-beta TB
+  flow reviewer["Review Agent"]
+    changes["Gather changes"]@{ shape: input }
+    analyse["Analyse diff"]@{ shape: task }
+    lint["run_linter"]@{ shape: tool }
+    ok["Clean?"]@{ shape: decision }
+
+    changes --> analyse --> lint --> ok
+  end
+`,
+    },
 ]
 
 export const GALLERY_ITEMS: GalleryItem[] = [
