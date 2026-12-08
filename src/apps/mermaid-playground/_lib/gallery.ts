@@ -243,6 +243,108 @@ const EXTRA_GALLERY: GalleryItem[] = [
   end
 `,
     },
+    {
+        id: 'swimlane-basic',
+        title: 'Swimlane support flow',
+        description: 'Customer → Support → Engineering handoffs',
+        category: 'other',
+        tip: 'Use swimlane-beta LR. Top-level subgraph blocks are lanes; flowchart shapes and --> edges work inside.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#swimlane-diagrams',
+        guideLabel: 'Swimlane diagrams',
+        source: `swimlane-beta LR
+  subgraph Customer
+    request[Request service]
+    receive[Receive update]
+  end
+
+  subgraph Support
+    triage[Triage request]
+    answer[Send answer]
+  end
+
+  subgraph Engineering
+    investigate[Investigate issue]
+    fix[Prepare fix]
+  end
+
+  request --> triage
+  triage -->|Known issue| answer
+  triage -->|Needs code change| investigate
+  investigate --> fix --> answer
+  answer --> receive
+`,
+    },
+    {
+        id: 'cynefin-basic',
+        title: 'Cynefin incident domains',
+        description: 'Clear / complicated / complex / chaotic / confusion',
+        category: 'other',
+        tip: 'Use cynefin-beta. List domain names, then quote one item per indented line.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#cynefin-diagrams',
+        guideLabel: 'Cynefin diagrams',
+        source: `cynefin-beta
+  title Incident Response
+
+  complex
+    "Investigate root cause"
+    "Run chaos experiment"
+
+  complicated
+    "Analyze performance data"
+    "Expert review needed"
+
+  clear
+    "Restart service"
+    "Apply known fix"
+
+  chaotic
+    "Page on-call immediately"
+
+  confusion
+    "Unknown failure mode"
+`,
+    },
+    {
+        id: 'railroad-basic',
+        title: 'Railroad number grammar',
+        description: 'Optional sign plus digits (EBNF)',
+        category: 'other',
+        tip: 'Prefer railroad-ebnf-beta for ISO EBNF. Rules end with ; — title is optional.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#railroad-diagrams',
+        guideLabel: 'Railroad diagrams',
+        source: `railroad-ebnf-beta
+title "Optional Sign"
+
+sign = "+" | "-" ;
+number = sign? digit+ ;
+digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+`,
+    },
+    {
+        id: 'eventmodeling-basic',
+        title: 'Event modeling cart flow',
+        description: 'UI → command → event with data blocks',
+        category: 'other',
+        tip: 'Keyword is eventmodeling. tf/ui/cmd/evt are short forms; [[Name]] links a data block.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#event-modeling',
+        guideLabel: 'Event modeling',
+        source: `eventmodeling
+
+tf 01 ui CartUI
+tf 02 cmd AddItem [[AddItem01]]
+tf 03 evt ItemAdded [[ItemAdded]]
+
+data AddItem01 {
+  description: 'widget'
+  price: 20.4
+}
+
+data ItemAdded {
+  description: string
+  price: number
+}
+`,
+    },
 ]
 
 export const GALLERY_ITEMS: GalleryItem[] = [

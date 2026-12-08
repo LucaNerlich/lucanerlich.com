@@ -72,6 +72,7 @@ Assembling system diagrams from reusable pieces? Start with the
 | How much flows between stages | [Sankey diagram](#sankey-diagrams) |
 | A requirement and what meets it | [Requirement diagram](#requirement-diagrams) |
 | Work moving across columns | [Kanban](#kanban) |
+| A process owned by several teams or systems | [Swimlane diagram](#swimlane-diagrams) |
 | Fields packed into a fixed width | [Packet diagram](#packet-diagrams) |
 | Scores on several axes | [Radar chart](#radar-charts) |
 | Nested amounts | [Treemap](#treemaps) |
@@ -79,6 +80,9 @@ Assembling system diagrams from reusable pieces? Start with the
 | Overlapping sets | [Venn diagram](#venn-diagrams) |
 | How components evolve | [Wardley map](#wardley-maps) |
 | Actors and what they do | [Use case diagram](#use-case-diagrams) |
+| How clear or chaotic a decision context is | [Cynefin diagram](#cynefin-diagrams) |
+| A grammar as a syntax railroad | [Railroad diagram](#railroad-diagrams) |
+| Commands and events over time | [Event modeling](#event-modeling) |
 
 ---
 
@@ -2249,6 +2253,321 @@ usecase-beta
 
 `systemBoundary` wraps the cases and closes with `end`. Declare a case once. A second label on the
 same id is a parse error. `..> : extend` is the other dependency.
+
+---
+
+## Swimlane Diagrams
+
+A swimlane diagram shows a process split by **who owns each step**. Top-level `subgraph` blocks are
+lanes (actors, teams, systems). Nodes inside a lane use flowchart shapes; edges use `-->` (and
+optional `|label|`). The keyword is `swimlane-beta` (Mermaid 11.16+; Pele draws it). Add `LR`, `TB`,
+`BT`, or `RL` after the keyword; the default is top to bottom.
+
+```mermaid
+swimlane-beta LR
+  subgraph Customer
+    request[Request service]
+    receive[Receive update]
+  end
+
+  subgraph Support
+    triage[Triage request]
+    answer[Send answer]
+  end
+
+  subgraph Engineering
+    investigate[Investigate issue]
+    fix[Prepare fix]
+  end
+
+  request --> triage
+  triage -->|Known issue| answer
+  triage -->|Needs code change| investigate
+  investigate --> fix --> answer
+  answer --> receive
+```
+
+Source:
+
+````markdown
+```mermaid
+swimlane-beta LR
+  subgraph Customer
+    request[Request service]
+    receive[Receive update]
+  end
+
+  subgraph Support
+    triage[Triage request]
+    answer[Send answer]
+  end
+
+  subgraph Engineering
+    investigate[Investigate issue]
+    fix[Prepare fix]
+  end
+
+  request --> triage
+  triage -->|Known issue| answer
+  triage -->|Needs code change| investigate
+  investigate --> fix --> answer
+  answer --> receive
+```
+````
+
+Give a lane an internal id and a display label when the title has spaces. Nested subgraphs inside a
+lane are plain boxes, not extra lanes. Flowchart shapes (`[]`, `()`, `{}`, `(( ))`) work the same
+way as in flowcharts:
+
+```mermaid
+swimlane-beta LR
+  subgraph Intake
+    start([Start])
+    task[Do work]
+    fix[Fix issues]
+  end
+
+  subgraph Review
+    decision{Ready?}
+  end
+
+  subgraph Complete
+    done((Done))
+  end
+
+  start --> task --> decision
+  decision -->|Yes| done
+  decision -->|No| fix
+  fix --> task
+```
+
+Official syntax: [Swimlanes](https://github.com/mermaid-js/mermaid/blob/develop/docs/syntax/swimlanes.md).
+Pele examples: [Swimlane on pele.run](https://pele.run/examples/swimlane).
+
+---
+
+## Cynefin Diagrams
+
+A Cynefin diagram places items into the five domains of the Cynefin framework: `complex`,
+`complicated`, `clear`, `chaotic`, and `confusion`. List each domain, then quote one item per line
+under it. Optional arrows between domains take a `: "label"`. The keyword is `cynefin-beta` (Pele
+draws it).
+
+```mermaid
+cynefin-beta
+  title Incident Response
+
+  complex
+    "Investigate root cause"
+    "Run chaos experiment"
+
+  complicated
+    "Analyze performance data"
+    "Expert review needed"
+
+  clear
+    "Restart service"
+    "Apply known fix"
+
+  chaotic
+    "Page on-call immediately"
+
+  confusion
+    "Unknown failure mode"
+```
+
+Source:
+
+````markdown
+```mermaid
+cynefin-beta
+  title Incident Response
+
+  complex
+    "Investigate root cause"
+    "Run chaos experiment"
+
+  complicated
+    "Analyze performance data"
+    "Expert review needed"
+
+  clear
+    "Restart service"
+    "Apply known fix"
+
+  chaotic
+    "Page on-call immediately"
+
+  confusion
+    "Unknown failure mode"
+```
+````
+
+Domain-to-domain edges show how work moves as the situation changes:
+
+```mermaid
+cynefin-beta
+  title Strategy Categorization
+
+  complex
+    "Market research"
+
+  complicated
+    "Competitive analysis"
+
+  clear
+    "Standard pricing"
+
+  chaotic
+    "Crisis management"
+
+  complex --> complicated : "Pattern identified"
+  complicated --> clear : "Best practice codified"
+  clear --> chaotic : "Complacency"
+  chaotic --> complex : "Stabilized"
+```
+
+Pele examples: [Cynefin on pele.run](https://pele.run/examples/cynefin).
+
+---
+
+## Railroad Diagrams
+
+A railroad diagram draws a grammar as a syntax track. Pele accepts these keywords:
+
+| Keyword | Grammar style |
+|---------|---------------|
+| `railroad-ebnf-beta` | ISO EBNF (`=`, `;`, `|`, `?`, `*`, `+`, `[ ]`) |
+| `railroad-abnf-beta` | ABNF (`=`, `/`, `1*`, `[ ]`) |
+| `railroad-peg-beta` | PEG (`<-`, `/`, `!`) |
+| `railroad-beta` | Explicit IR helpers (`sequence`, `choice`, `terminal`, …) |
+
+Start with a `title` line when you want a heading. Rules are `name = … ;`.
+
+```mermaid
+railroad-ebnf-beta
+title "Optional Sign"
+
+sign = "+" | "-" ;
+number = sign? digit+ ;
+digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+```
+
+Source:
+
+````markdown
+```mermaid
+railroad-ebnf-beta
+title "Optional Sign"
+
+sign = "+" | "-" ;
+number = sign? digit+ ;
+digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+```
+````
+
+Larger grammars stay readable as nested alternatives and optional groups:
+
+```mermaid
+railroad-ebnf-beta
+title "JSON Grammar"
+
+json = element ;
+element = object | array | string | number | "true" | "false" | "null" ;
+object = "{" [ member ( "," member )* ] "}" ;
+array = "[" [ element ( "," element )* ] "]" ;
+member = string ":" element ;
+```
+
+Pele examples: [Railroad on pele.run](https://pele.run/examples/railroad).
+
+---
+
+## Event Modeling
+
+An event-modeling diagram lays UI, commands, events, and processors along numbered timeframes. The
+keyword is `eventmodeling` (no `-beta`). Short forms: `tf` timeframe, `rf` reset frame, `ui`, `cmd`,
+`evt`, `pcr` processor, `rmo` read-model. Attach payloads with `[[DataName]]` and a matching `data`
+block.
+
+```mermaid
+eventmodeling
+
+tf 01 ui CartUI
+tf 02 cmd AddItem [[AddItem01]]
+tf 03 evt ItemAdded [[ItemAdded]]
+tf 04 cmd AddItem [[AddItem02]]
+tf 05 evt ItemAdded [[ItemAdded]]
+
+data AddItem01 {
+  description: 'john'
+  image: 'avatar_john'
+  price: 20.4
+}
+
+data AddItem02 {
+  description: 'jack'
+  image: 'avatar_jack'
+  price: 12.5
+}
+
+data ItemAdded {
+  description: string
+  image: string
+  price: number
+}
+```
+
+Source:
+
+````markdown
+```mermaid
+eventmodeling
+
+tf 01 ui CartUI
+tf 02 cmd AddItem [[AddItem01]]
+tf 03 evt ItemAdded [[ItemAdded]]
+tf 04 cmd AddItem [[AddItem02]]
+tf 05 evt ItemAdded [[ItemAdded]]
+
+data AddItem01 {
+  description: 'john'
+  image: 'avatar_john'
+  price: 20.4
+}
+
+data AddItem02 {
+  description: 'jack'
+  image: 'avatar_jack'
+  price: 12.5
+}
+
+data ItemAdded {
+  description: string
+  image: string
+  price: number
+}
+```
+````
+
+A reset frame (`rf`) starts a new swim of related steps -- useful when an external event kicks off
+downstream processing:
+
+```mermaid
+eventmodeling
+
+tf 01 ui CartUI
+tf 02 cmd AddItem
+tf 03 evt ItemAdded
+
+rf 04 evt External.InventoryChanged
+tf 05 pcr InventoryProcessor
+tf 06 cmd ChangeInventory
+tf 07 evt Cart.InventoryChanged
+```
+
+Long forms (`timeframe`, `command`, `event`, `processor`, `resetframe`) are accepted too. Pele
+examples: [Event modeling on pele.run](https://pele.run/examples/eventmodeling).
 
 ---
 

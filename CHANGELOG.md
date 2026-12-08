@@ -17,6 +17,7 @@ All notable changes to this project will be documented in this file.
 - Frontmatter `search: false` to omit a page from the Fuse index (`hidden` still only affects nav).
 - Unit tests for search chunking, index compaction, and a Fuse top-hit smoke case.
 - Vendored docs-renderer image lightbox (zoom variants) and full Obsidian embeds / wiki-link support.
+- Mermaid guide + playground starters for Pele examples that were missing: swimlane, Cynefin, railroad (EBNF), and event modeling.
 
 ### Fixed
 - Render GitHub Alerts / Obsidian callouts (`> [!tip]`, `> [!info]`, …) that were left as raw Markdown after the docs-renderer cutover (Docusaurus `:::tip` fences never reached the HTML pipeline).
