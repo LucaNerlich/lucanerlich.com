@@ -41,6 +41,11 @@ import {
   type LightboxVariantSource,
 } from './doc-images.ts'
 import {
+  applyHeadingIds,
+  readHeadingId,
+  remarkHeadingIds,
+} from './heading-ids.ts'
+import {
   createPageIndex,
   obsidianPlainText,
   remarkObsidian,
@@ -635,6 +640,7 @@ async function readPage(
   }
 
   const tree = markdownParser.parse(parsed.content)
+  applyHeadingIds(tree)
   const leadingHeading = leadingH1(tree)
   const firstParagraph = firstParagraphText(tree)
   const anchors = headingAnchors(tree)
@@ -721,6 +727,7 @@ async function renderMarkdown(source: string, context: RenderContext): Promise<R
       sourceRel: context.sourceRel,
       knownDemos: knownDemoNames(),
     })
+    .use(remarkHeadingIds)
     .use(remarkExtract, state)
     .use(remarkRehype, { allowDangerousHtml: true })
     .use(rehypeRaw)
@@ -779,7 +786,7 @@ function remarkExtract(state: ExtractState) {
     visit(tree, 'heading', (node: Heading) => {
       const text = cleanText(mdastToString(node))
       if (!text) return
-      const id = slugger.slug(text)
+      const id = headingDomId(node, text, slugger)
       state.headingIds.set(node, id)
       if (node.depth === 2 || node.depth === 3) {
         state.headings.push({ id, text, depth: node.depth })
@@ -1057,7 +1064,10 @@ function firstParagraphText(tree: Root): string {
   return ''
 }
 
-/** Heading ids as rehype-slug assigns them (leading H1 is removed and has none). */
+/**
+ * Heading ids as rehype-slug assigns them (leading H1 is removed and has none).
+ * Explicit `{#id}` from `applyHeadingIds` wins; otherwise github-slugger text.
+ */
 function headingAnchors(tree: Root): HeadingAnchor[] {
   const anchors: HeadingAnchor[] = []
   const slugger = new GithubSlugger()
@@ -1065,11 +1075,21 @@ function headingAnchors(tree: Root): HeadingAnchor[] {
   visit(tree, 'heading', (node: Heading) => {
     if (node === leading && node.depth === 1) return
     const text = cleanText(obsidianPlainText(mdastToString(node)))
-    if (text) anchors.push({ text, id: slugger.slug(text) })
+    if (text) anchors.push({ text, id: headingDomId(node, text, slugger) })
   })
   const title = leadingH1(tree)
   if (title) anchors.push({ text: title, id: '' })
   return anchors
+}
+
+/** Match rehype-slug: keep authored ids, reserve them in the slugger. */
+function headingDomId(node: Heading, text: string, slugger: GithubSlugger): string {
+  const explicit = readHeadingId(node)
+  if (explicit) {
+    slugger.slug(explicit)
+    return explicit
+  }
+  return slugger.slug(text)
 }
 
 function stripMarkdownExtension(value: string): string {
