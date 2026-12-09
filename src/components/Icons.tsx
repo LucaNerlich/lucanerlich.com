@@ -75,6 +75,15 @@ export function BookIcon(props: IconProps) {
   )
 }
 
+export function HomeIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="m3 10.5 9-7.5 9 7.5" />
+      <path d="M5.5 9v10.5A1.5 1.5 0 0 0 7 21h3.5v-6h3v6H17a1.5 1.5 0 0 0 1.5-1.5V9" />
+    </svg>
+  )
+}
+
 export function ArrowIcon(props: IconProps) {
   return (
     <svg {...baseProps} {...props}>
