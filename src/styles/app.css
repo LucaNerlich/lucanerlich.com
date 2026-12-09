@@ -645,6 +645,17 @@
   flex: none;
 }
 
+/* One focus ring: drop the native input outline inside Spectrum's field and
+   draw the site focus token on the rounded field group instead. */
+.search-palette-input input:focus-visible {
+  outline: none;
+}
+
+.search-palette-input [role="group"]:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .search-palette-body {
   min-height: 120px;
   overflow-y: auto;
