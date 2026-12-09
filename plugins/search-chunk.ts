@@ -46,6 +46,27 @@ export function pushWindowedChunks(
 }
 
 /**
+ * Plain text of a node for search. Raw HTML nodes (rendered Mermaid figures,
+ * demo islands, inline tags) are skipped; text between inline tags is kept.
+ */
+function plainText(node: Nodes): string {
+  return mdastToString(node, { includeHtml: false })
+}
+
+/** Like plainText, but separates block children (callout title/body, list items). */
+export function blockText(node: Nodes): string {
+  if (
+    'children' in node &&
+    node.type !== 'paragraph' &&
+    node.type !== 'heading' &&
+    node.type !== 'tableCell'
+  ) {
+    return node.children.map((child) => blockText(child as Nodes)).join(' ')
+  }
+  return plainText(node)
+}
+
+/**
  * Walk a Markdown AST and emit search chunks, flushing on headings at or
  * below SEARCH_CHUNK_HEADING_DEPTH (default h2 + h3).
  */
@@ -55,13 +76,10 @@ export function collectSearchChunks(
     description: string
     headingIds?: WeakMap<Heading, string>
     maxDepth?: number
-    /** Override body text extraction (docs.ts uses blockText). */
-    textOf?: (node: Nodes) => string
   },
 ): SearchChunk[] {
   const maxDepth = options.maxDepth ?? SEARCH_CHUNK_HEADING_DEPTH
   const headingIds = options.headingIds
-  const textOf = options.textOf ?? ((node: Nodes) => mdastToString(node))
   const chunks: SearchChunk[] = []
 
   let current: { section: string; slug?: string; parts: string[] } = {
@@ -77,12 +95,12 @@ export function collectSearchChunks(
     if (child.type === 'heading' && child.depth <= maxDepth) {
       flush()
       current = {
-        section: cleanText(mdastToString(child)),
+        section: cleanText(plainText(child)),
         slug: headingIds?.get(child),
         parts: [],
       }
     } else {
-      const text = cleanText(textOf(child))
+      const text = cleanText(blockText(child))
       if (text) current.parts.push(text)
     }
   }

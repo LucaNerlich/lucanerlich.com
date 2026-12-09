@@ -16,7 +16,7 @@ import { unified } from 'unified'
 import { visit } from 'unist-util-visit'
 import { parse as parseYaml } from 'yaml'
 import type { Element, Root as HastRoot } from 'hast'
-import type { Code, Heading, Html, Nodes, Root } from 'mdast'
+import type { Code, Heading, Html, Root } from 'mdast'
 import type { Logger, Plugin } from 'vite'
 import type {
   Breadcrumb,
@@ -802,7 +802,6 @@ function remarkExtract(state: ExtractState) {
         description: state.description,
         headingIds: state.headingIds,
         maxDepth: SEARCH_CHUNK_HEADING_DEPTH,
-        textOf: blockText,
       }),
     )
   }
@@ -1098,19 +1097,6 @@ function headingDomId(node: Heading, text: string, slugger: GithubSlugger): stri
 
 function stripMarkdownExtension(value: string): string {
   return value.replace(/\.md$/i, '')
-}
-
-/** Like mdast-util-to-string, but separates block children (callout title/body, list items). */
-function blockText(node: Nodes): string {
-  if (
-    'children' in node &&
-    node.type !== 'paragraph' &&
-    node.type !== 'heading' &&
-    node.type !== 'tableCell'
-  ) {
-    return node.children.map((child) => blockText(child as Nodes)).join(' ')
-  }
-  return mdastToString(node)
 }
 
 function humanize(value: string): string {
