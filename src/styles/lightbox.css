@@ -9,11 +9,11 @@
   --yarl__counter_color: var(--text-muted);
   --yarl__slide_icon_loading_color: var(--text-muted);
   --yarl__slide_captions_container_background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
-  --yarl__slide_captions_container_padding: 10px 16px;
+  --yarl__slide_captions_container_padding: var(--space-md) var(--space-lg);
   --yarl__slide_description_color: var(--text);
 
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: var(--font-size-md);
 }
 
 .docs-lightbox .yarl__container {
@@ -34,6 +34,6 @@
 }
 
 .docs-lightbox .yarl__button:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: var(--focus-ring);
   outline-offset: -4px;
 }

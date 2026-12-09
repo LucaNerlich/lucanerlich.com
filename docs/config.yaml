@@ -1,7 +1,7 @@
 title: Luca Nerlich
 description: Technical documentation and guides for AEM, Java, JavaScript, Strapi, and software design patterns.
 
-# Optional theme color overrides. Keys are token names from src/index.css
+# Optional theme color overrides. Keys are token names from src/styles/tokens.css
 # (`accent`, `bg`, `text`, `border`, `code-bg`, `danger`, ...). Only the root
 # config.yaml is read. Values are emitted as CSS custom properties.
 # theme:

@@ -78,9 +78,9 @@ Styles: Microsoft, write-good, Vale built-ins. Applied to `*.md`.
 
 ### CSS
 
-- Docs chrome uses docs-renderer tokens in `src/index.css` / `src/styles/`
+- Docs chrome uses docs-renderer tokens in `src/styles/tokens.css` / `src/styles/`
 - Demo modules may use `--custom-*` (see `src/css/custom.css`) and docs-renderer
-  theme tokens from `src/index.css` (`--accent`, `--bg`, `--text`, `--border`, …)
+  theme tokens from `src/styles/tokens.css` (`--accent`, `--bg`, `--text`, `--border`, …)
 - Light/dark mode via `html[data-theme='dark']`
 
 ### Markdown Content

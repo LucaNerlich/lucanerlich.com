@@ -12,7 +12,9 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Changed
-- Canonical docs URLs drop the trailing slash (`/page` instead of `/page/`; site root stays `/`). Hard loads of `/page/` 301 to `/page` via Coolify/Docker nginx and Vite start/preview; inventory redirects emit both slash forms (vendored docs-renderer [#33](https://github.com/LucaNerlich/docs-renderer/pull/33), pin `4a44e09`).
+- Vendored docs-renderer [#36](https://github.com/LucaNerlich/docs-renderer/pull/36) (`7e3fffe`): CSS design tokens live in `src/styles/tokens.css`; chrome / Markdown / lightbox styles reference the short scale (some spacing shifts by 1–4px; `--code-bg` / `--code-border` default to `--bg-muted` / `--border`).
+- Root breadcrumb shows a home icon instead of the site title (vendored docs-renderer [#35](https://github.com/LucaNerlich/docs-renderer/pull/35), pin moved through `794e8a5`).
+- Canonical docs URLs drop the trailing slash (`/page` instead of `/page/`; site root stays `/`). Hard loads of `/page/` 301 to `/page` via Coolify/Docker nginx and Vite start/preview; inventory redirects emit both slash forms (vendored docs-renderer [#33](https://github.com/LucaNerlich/docs-renderer/pull/33)).
 
 ### Fixed
 - Strip Pandoc/Obsidian trailing heading ids (`## Title {#custom-id}`) from rendered headings and the in-page TOC; apply the authored id as the HTML anchor (vendored docs-renderer [#34](https://github.com/LucaNerlich/docs-renderer/pull/34)).

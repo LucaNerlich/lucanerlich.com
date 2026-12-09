@@ -1,7 +1,7 @@
 /**
  * Theme overrides from the root `docs/config.yaml`.
  *
- * The renderer exposes its palette as CSS custom properties in `src/index.css`.
+ * The renderer exposes its palette as CSS custom properties in `src/styles/tokens.css`.
  * A site can override individual color tokens without forking the stylesheet:
  *
  * ```yaml
