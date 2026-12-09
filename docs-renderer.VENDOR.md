@@ -1,12 +1,14 @@
 # docs-renderer engine (vendored)
 
 This site’s build pipeline is the [docs-renderer](https://github.com/LucaNerlich/docs-renderer) engine,
-vendored from commit `794e8a5` ([#35](https://github.com/LucaNerlich/docs-renderer/pull/35):
-breadcrumb home icon) on top of `4a44e09`
-([#34](https://github.com/LucaNerlich/docs-renderer/pull/34): Pandoc/Obsidian `{#id}` heading attributes)
-and `5fa3414` ([#33](https://github.com/LucaNerlich/docs-renderer/pull/33): drop trailing slashes from
-canonical docs URLs). Previous pins: `4a44e09` (#34), `7b6f961` (#34 PR tip before #33 landed on `main`),
-`ce013f5` (#32), `e6cb6eb` (#31), `c50a1b4` (#30), `9319947` (#29), `54d518a` (#12 + partial #23).
+vendored from commit `7e3fffe` ([#36](https://github.com/LucaNerlich/docs-renderer/pull/36):
+CSS design tokens + short scale) on top of `794e8a5`
+([#35](https://github.com/LucaNerlich/docs-renderer/pull/35): breadcrumb home icon),
+`4a44e09` ([#34](https://github.com/LucaNerlich/docs-renderer/pull/34): Pandoc/Obsidian `{#id}`
+heading attributes) and `5fa3414` ([#33](https://github.com/LucaNerlich/docs-renderer/pull/33):
+drop trailing slashes from canonical docs URLs). Previous pins: `794e8a5` (#35), `4a44e09` (#34),
+`7b6f961` (#34 PR tip before #33 landed on `main`), `ce013f5` (#32), `e6cb6eb` (#31), `c50a1b4`
+(#30), `9319947` (#29), `54d518a` (#12 + partial #23).
 
 Includes (since `54d518a`):
 [#14](https://github.com/LucaNerlich/docs-renderer/pull/14) Obsidian embeds/wiki/callouts + draft folders,
@@ -23,7 +25,8 @@ Includes (since `54d518a`):
 [#32](https://github.com/LucaNerlich/docs-renderer/pull/32) sibling `*.md` artifacts + Accept / path Markdown negotiation,
 [#33](https://github.com/LucaNerlich/docs-renderer/pull/33) canonical routes without trailing slash (`/` kept; `/page/` → 301 `/page`),
 [#34](https://github.com/LucaNerlich/docs-renderer/pull/34) Pandoc/Obsidian `{#id}` heading attributes (strip from text/TOC, apply as HTML id),
-[#35](https://github.com/LucaNerlich/docs-renderer/pull/35) root breadcrumb shows a home icon (site title stays `aria-label` / `title`).
+[#35](https://github.com/LucaNerlich/docs-renderer/pull/35) root breadcrumb shows a home icon (site title stays `aria-label` / `title`),
+[#36](https://github.com/LucaNerlich/docs-renderer/pull/36) CSS design tokens in `src/styles/tokens.css` with component styles on the short scale.
 
 Site-specific (not from upstream): `SiteFooter`, Umami, demos/apps, redirects, content,
 symlinked-Markdown support in `plugins/docs.ts` (`docs/changelog.md` → root `CHANGELOG.md`),

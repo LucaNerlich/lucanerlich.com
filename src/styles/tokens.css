@@ -1,0 +1,160 @@
+/*
+ * Design tokens: the single source for colour, type, spacing, radii, shadows,
+ * layers, motion and layout sizes. Component CSS uses these instead of literals.
+ *
+ * Overriding
+ * - Colour tokens listed in plugins/theme.ts (THEME_TOKENS) can be set per site
+ *   from the `theme` block in docs/config.yaml. Keep every one of them declared
+ *   in both the light and the dark block so a light-only override never leaks
+ *   into dark mode.
+ * - Any other token can be overridden with plain CSS on `:root`.
+ *
+ * Dark mode: `html[data-theme="dark"]`, set before first paint by the inline
+ * script in index.html (stored choice, else `prefers-color-scheme`).
+ *
+ * Breakpoints: custom properties cannot be used in @media queries, so these
+ * widths are written as literals. Keep them in sync:
+ *   1180px  TOC rail hides, floating "On this page" button appears
+ *           (also MOBILE_TOC_QUERY in src/components/Toc.tsx)
+ *   1024px  sidebar becomes a slide-in drawer
+ *    720px  compact top bar, single-column pager, larger touch targets
+ */
+
+:root {
+  /* Layout */
+  --topbar-height: 60px;
+  --sidebar-width: 284px;
+  --toc-width: 232px;
+  --content-width: 820px;
+
+  /* Type */
+  --font-sans: "Adobe Clean", "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --font-size-xs: 11px;
+  --font-size-sm: 13px;
+  --font-size-md: 14px;
+  --font-size-base: 15px;
+  --font-size-lg: 16px;
+  --font-size-display: clamp(2rem, 3vw, 2.5rem);
+
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-tight: 1.25;
+  --line-height-snug: 1.4;
+  --line-height-normal: 1.6;
+  --line-height-relaxed: 1.72;
+
+  --letter-spacing-tight: -0.02em;
+  --letter-spacing-caps: 0.08em;
+
+  /* Spacing: 4px grid with a 2px hairline step */
+  --space-2xs: 2px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+  --space-4xl: 48px;
+  --space-5xl: 64px;
+  --space-6xl: 96px;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+
+  /* Layers (scrims sit one below the drawer they belong to) */
+  --z-sticky: 40;
+  --z-drawer: 60;
+  --z-overlay: 100;
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --duration-slow: 200ms;
+
+  /* Colour: surfaces and text */
+  --bg: #ffffff;
+  --bg-subtle: #f8f8f8;
+  --bg-muted: #f1f1f1;
+  --bg-elevated: #ffffff;
+  --text: #2c2c2c;
+  --text-strong: #101010;
+  --text-muted: #6e6e6e;
+  --text-faint: #8c8c8c;
+  --border: #e3e3e3;
+  --border-strong: #cacaca;
+  --code-bg: var(--bg-muted);
+  --code-border: var(--border);
+
+  /* Colour: accent and status */
+  --accent: #1473e6;
+  --accent-strong: #0d66d0;
+  --accent-bg: rgba(20, 115, 230, 0.09);
+  --accent-border: rgba(20, 115, 230, 0.35);
+  --on-accent: #ffffff;
+  --brand: #1473e6;
+  --brand-alt: #6d4aff;
+  --success: #12805c;
+  --warning: #cb6f10;
+  --danger: #c9252d;
+  --purple: #7e4bc4;
+
+  /* Colour: syntax highlighting (One Light / One Dark) */
+  --syntax-comment: #8a8f98;
+  --syntax-keyword: #a626a4;
+  --syntax-string: #50a14f;
+  --syntax-title: #c18401;
+  --syntax-literal: #986801;
+  --syntax-builtin: #0184bc;
+  --syntax-meta: #4078f2;
+
+  /* Effects */
+  --focus-ring: 2px solid var(--accent);
+  --scrim: rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 24px 70px rgba(0, 0, 0, 0.2), 0 4px 16px rgba(0, 0, 0, 0.08);
+
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --bg: #1b1b1b;
+  --bg-subtle: #202020;
+  --bg-muted: #292929;
+  --bg-elevated: #242424;
+  --text: #dcdcdc;
+  --text-strong: #f5f5f5;
+  --text-muted: #a3a3a3;
+  --text-faint: #7e7e7e;
+  --border: #343434;
+  --border-strong: #4b4b4b;
+  --code-bg: var(--bg-muted);
+  --code-border: var(--border);
+
+  --accent: #63aefb;
+  --accent-strong: #93c7ff;
+  --accent-bg: rgba(99, 174, 251, 0.14);
+  --accent-border: rgba(99, 174, 251, 0.4);
+  --success: #33ab84;
+  --warning: #f29423;
+  --danger: #ff7b7b;
+  --purple: #a77ae8;
+
+  --syntax-comment: #7f848e;
+  --syntax-keyword: #c678dd;
+  --syntax-string: #98c379;
+  --syntax-title: #e5c07b;
+  --syntax-literal: #d19a66;
+  --syntax-builtin: #56b6c2;
+  --syntax-meta: #61afef;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 24px 70px rgba(0, 0, 0, 0.55), 0 4px 16px rgba(0, 0, 0, 0.35);
+
+  color-scheme: dark;
+}
