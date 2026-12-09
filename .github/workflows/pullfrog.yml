@@ -29,7 +29,7 @@ jobs:
         # Pinned to the commit behind tag v0. Only the keys for providers
         # actually in use are passed below - add a provider's key back only
         # when you run agents with it.
-        uses: pullfrog/pullfrog@888a9a712fbc430efbd551817e9fd59c8ef6df9f
+        uses: pullfrog/pullfrog@fc2bd4f6df921d1f77adb150f73cdba1caa85b30
         with:
           prompt: ${{ inputs.prompt }}
         env:
