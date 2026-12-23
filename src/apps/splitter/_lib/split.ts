@@ -51,13 +51,15 @@ export const allocateByWeights = (
     if (!(totalWeight > 0)) return shares;
 
     type Row = {id: string; base: number; frac: number};
+    let left = totalCents;
     const rows: Row[] = sorted.map(([id, w]) => {
         const exact = (totalCents * (w / maxWeight)) / totalWeight;
         const base = Math.floor(exact);
+        // Subtract each base as we go: summing all floors first can overflow
+        // Number.MAX_SAFE_INTEGER and corrupt the remainder.
+        left -= base;
         return {id, base, frac: exact - base};
     });
-    let assigned = rows.reduce((acc, r) => acc + r.base, 0);
-    let left = totalCents - assigned;
 
     // Highest fractional part first; ties broken by sorted id (already sorted).
     // A floating-point floor can leave more than one cent per row, so cycle

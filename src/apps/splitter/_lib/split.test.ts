@@ -106,6 +106,20 @@ describe('allocateByWeights', () => {
         );
         assert.equal([...shares.values()].reduce((a, b) => a + b, 0), total);
     });
+
+    it('keeps the exact sum at the safe-integer boundary when floors overflow', () => {
+        const total = 9007199254740991;
+        const shares = allocateByWeights(
+            total,
+            new Map([
+                ['p0', 0.6007082468597218],
+                ['p1', 0.000013146708917057399],
+                ['p2', 6.809540580334459e-7],
+                ['p3', 7.4267812156526e-8],
+            ]),
+        );
+        assert.equal([...shares.values()].reduce((a, b) => a + b, 0), total);
+    });
 });
 
 describe('allocateExpense modes', () => {
