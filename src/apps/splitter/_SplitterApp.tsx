@@ -1,6 +1,6 @@
 import React, {useMemo, useRef, useState} from 'react';
 import type {Action, AppState} from './_lib/types';
-import {emptyState} from './_lib/types';
+import {MAX_EXPENSES, MAX_PEOPLE, emptyState} from './_lib/types';
 import {applyAction, expensesAffectedByRemoval, expensesDeletedByRemoval} from './_lib/model';
 import {buildShareUrl, decodeState, encodeState} from './_lib/urlState';
 import {localStore, queryStore, useUrlState} from './_lib/useUrlState';
@@ -28,6 +28,8 @@ const SplitterApp: React.FC = () => {
         fallbackStore: localStore('splitter:v1'),
     });
     const [copied, setCopied] = useState(false);
+    const peopleFull = state.people.length >= MAX_PEOPLE;
+    const expensesFull = state.expenses.length >= MAX_EXPENSES;
     // The expenses section unmounts with its last row; focus lands here instead.
     const addExpenseHeadingRef = useRef<HTMLHeadingElement>(null);
     const lastPaidBy = state.expenses[state.expenses.length - 1]?.paidBy;
@@ -142,6 +144,7 @@ const SplitterApp: React.FC = () => {
                     people={state.people}
                     messages={messages}
                     ready={ready}
+                    limitReached={peopleFull}
                     onAdd={name => dispatch({type: 'ADD_PERSON', name})}
                     onRemove={handleRemovePerson}
                     onRename={(id, name) => dispatch({type: 'RENAME_PERSON', id, name})}
@@ -159,6 +162,7 @@ const SplitterApp: React.FC = () => {
                     lastPaidBy={lastPaidBy}
                     messages={messages}
                     ready={ready}
+                    limitReached={expensesFull}
                     onAdd={expense => dispatch({type: 'ADD_EXPENSE', expense})}
                 />
             </section>
@@ -173,6 +177,7 @@ const SplitterApp: React.FC = () => {
                         currency={state.currency}
                         messages={messages}
                         ready={ready}
+                        limitReached={expensesFull}
                         onRemove={id => dispatch({type: 'REMOVE_EXPENSE', id})}
                         onDuplicate={id => dispatch({type: 'DUPLICATE_EXPENSE', id})}
                         onUpdate={(id, expense) =>

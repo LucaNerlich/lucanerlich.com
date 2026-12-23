@@ -8,6 +8,8 @@ type Props = {
     messages: Messages;
     /** When false, mutations no-op upstream — keep controls disabled. */
     ready: boolean;
+    /** True once the people cap is reached; add is disabled with a hint. */
+    limitReached: boolean;
     onAdd: (name: string) => void;
     onRemove: (id: string) => boolean;
     onRename: (id: string, name: string) => void;
@@ -17,6 +19,7 @@ const PeopleManager: React.FC<Props> = ({
     people,
     messages,
     ready,
+    limitReached,
     onAdd,
     onRemove,
     onRename,
@@ -44,7 +47,7 @@ const PeopleManager: React.FC<Props> = ({
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!ready) return;
+        if (!ready || limitReached) return;
         const trimmed = name.trim();
         if (!trimmed) return;
         const lower = trimmed.toLocaleLowerCase();
@@ -186,10 +189,17 @@ const PeopleManager: React.FC<Props> = ({
                     aria-label={messages.t('personName')}
                     aria-invalid={error && !editingId ? true : undefined}
                 />
-                <button type="submit" className={styles.primaryButton} disabled={!ready}>
+                <button
+                    type="submit"
+                    className={styles.primaryButton}
+                    disabled={!ready || limitReached}
+                >
                     {messages.t('add')}
                 </button>
             </form>
+            {limitReached && (
+                <p className={styles.mutedInline}>{messages.t('peopleLimitReached')}</p>
+            )}
             {error && (
                 <p className={styles.error} role="alert">
                     {error}
