@@ -79,23 +79,9 @@ function writeDrafts(drafts: NamedDraft[]): boolean {
 export function saveNamedDraft(
     name: string,
     source: string,
-    existingId?: string,
 ): NamedDraft | null {
     const drafts = listNamedDrafts()
     const now = Date.now()
-    if (existingId) {
-        const index = drafts.findIndex((draft) => draft.id === existingId)
-        if (index >= 0) {
-            const next: NamedDraft = {
-                id: existingId,
-                name: clampName(name),
-                source,
-                updatedAt: now,
-            }
-            drafts[index] = next
-            return writeDrafts(drafts) ? next : null
-        }
-    }
     if (drafts.length >= MAX_NAMED_DRAFTS) return null
     const created: NamedDraft = {
         id: newId(),
