@@ -38,6 +38,7 @@ export function renderChrome(): ChromeFragments {
         scheme="light"
         onOpenSidebar={() => {}}
         onOpenSearch={() => {}}
+        onPrefetchSearch={() => {}}
         onToggleScheme={() => {}}
       />,
     ),

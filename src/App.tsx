@@ -45,6 +45,38 @@ class PaletteErrorBoundary extends Component<PaletteErrorBoundaryProps, { failed
   }
 }
 
+function SearchLoading({
+  showToc,
+  onClose,
+}: {
+  showToc: boolean
+  onClose: () => void
+}) {
+  const panelRef = useRef<HTMLDivElement>(null)
+  useModalFocus(true, panelRef, onClose)
+  return (
+    <div className={`search-overlay${showToc ? ' has-toc' : ''}`}>
+      <div
+        ref={panelRef}
+        className="search-palette"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search documentation"
+        aria-busy="true"
+      >
+        <div className="search-palette-body">
+          <p className="search-message" role="status">
+            Loading search…
+          </p>
+          <button type="button" autoFocus onClick={onClose}>
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 const flatPages = flattenNav(nav)
 
 interface AppProps {
@@ -73,8 +105,10 @@ export default function App({ initialPath }: AppProps) {
   )
   const openSearch = useCallback(() => {
     setPaletteError(false)
-    setSearchPalette(() => createLazySearchPalette())
     setSearchOpen(true)
+  }, [])
+  const prefetchSearchPalette = useCallback(() => {
+    void paletteLoader.load().catch(() => {})
   }, [])
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [scheme, setScheme] = useState<'light' | 'dark'>('light')
@@ -333,6 +367,7 @@ export default function App({ initialPath }: AppProps) {
         scheme={scheme}
         onOpenSidebar={() => setSidebarOpen(true)}
         onOpenSearch={openSearch}
+        onPrefetchSearch={prefetchSearchPalette}
         onToggleScheme={toggleScheme}
       />
 
@@ -396,7 +431,14 @@ export default function App({ initialPath }: AppProps) {
             setSearchPalette(() => createLazySearchPalette())
           }}
         >
-          <Suspense fallback={null}>
+          <Suspense
+            fallback={
+              <SearchLoading
+                showToc={showToc}
+                onClose={() => setSearchOpen(false)}
+              />
+            }
+          >
             <SearchPalette
               open={searchOpen}
               nav={nav}
