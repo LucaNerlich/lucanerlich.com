@@ -75,6 +75,21 @@ describe('createMessages locale detection', () => {
         assert.match(de.t('removeExpenseConfirm'), /\{name\}/);
         assert.equal(de.t('errorChoosePayer'), 'Wähle aus, wer bezahlt hat.');
     });
+
+    it('interpolates params through t in both locales', () => {
+        for (const messages of [createMessages('en'), createMessages('de')]) {
+            const confirm = messages.t('removePersonConfirm', {
+                parts: 'A, B',
+                name: 'Ada',
+            });
+            assert.match(confirm, /A, B/);
+            assert.match(confirm, /Ada/);
+            assert.doesNotMatch(confirm, /\{/);
+            const duplicate = messages.t('alreadyInList', {name: 'Ada'});
+            assert.match(duplicate, /Ada/);
+            assert.doesNotMatch(duplicate, /\{/);
+        }
+    });
 });
 
 describe('formatError', () => {
