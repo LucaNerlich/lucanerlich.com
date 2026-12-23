@@ -15,13 +15,15 @@ type DraftsPanelProps = {
 }
 
 function formatWhen(timestamp: number): string {
+    const date = new Date(timestamp)
+    if (Number.isNaN(date.getTime())) return 'Unknown date'
     try {
         return new Intl.DateTimeFormat(undefined, {
             dateStyle: 'medium',
             timeStyle: 'short',
-        }).format(new Date(timestamp))
+        }).format(date)
     } catch {
-        return new Date(timestamp).toISOString()
+        return 'Unknown date'
     }
 }
 
