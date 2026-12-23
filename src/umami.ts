@@ -4,8 +4,8 @@ import { normalizePath } from './lib/path'
  * Umami analytics: production hosts only, respect GPC/DNT, exclude query + hash
  * (splitter / playground `?s=`).
  *
- * Call `initUmami()` once from the client entry. Call `trackUmamiPageview()` on
- * SPA navigations so soft route changes are counted.
+ * Call `initUmami()` once from the client entry. Call `trackUmamiPageview()` for
+ * the initial page and every SPA route change; views queue until the script loads.
  */
 
 const UMAMI_HOST = 'https://umami.lucanerlich.com'
@@ -27,6 +27,7 @@ declare global {
 }
 
 let initialized = false
+let pendingPageview: {pathname: string; title?: string} | null = null
 
 function isProductionHost(hostname: string): boolean {
     return hostname === 'lucanerlich.com' || hostname === 'www.lucanerlich.com'
@@ -60,20 +61,20 @@ export function initUmami(): void {
     umamiScript.async = false
     umamiScript.defer = true
     umamiScript.setAttribute('data-website-id', WEBSITE_ID)
+    // Manual tracking below owns initial + SPA navigations; avoid double-counting.
+    umamiScript.setAttribute('data-auto-track', 'false')
     // Splitter keeps a whole session in `?s=`; shared links must not reach analytics.
     umamiScript.setAttribute('data-exclude-search', 'true')
     umamiScript.setAttribute('data-exclude-hash', 'true')
+    umamiScript.addEventListener('load', () => {
+        const pageview = pendingPageview
+        pendingPageview = null
+        if (pageview) sendPageview(pageview.pathname, pageview.title)
+    })
     document.head.appendChild(umamiScript)
 }
 
-/**
- * Record a pageview for the current SPA route. No-ops when Umami did not load
- * (non-prod / opted out / script not ready yet).
- */
-export function trackUmamiPageview(pathname: string, title?: string): void {
-    if (typeof window === 'undefined') return
-    if (!isProductionHost(window.location.hostname) || isPrivacyOptedOut()) return
-
+function sendPageview(pathname: string, title?: string): void {
     const track = window.umami?.track
     if (typeof track !== 'function') return
 
@@ -83,4 +84,19 @@ export function trackUmamiPageview(pathname: string, title?: string): void {
         url,
         title: title ?? document.title,
     }))
+}
+
+/**
+ * Record a pageview for the current SPA route. No-ops outside production or when
+ * opted out; queues the latest pageview until the script has loaded.
+ */
+export function trackUmamiPageview(pathname: string, title?: string): void {
+    if (typeof window === 'undefined') return
+    if (!isProductionHost(window.location.hostname) || isPrivacyOptedOut()) return
+
+    if (typeof window.umami?.track !== 'function') {
+        pendingPageview = {pathname, title}
+        return
+    }
+    sendPageview(pathname, title)
 }

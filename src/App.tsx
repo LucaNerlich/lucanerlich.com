@@ -297,13 +297,8 @@ export default function App({ initialPath }: AppProps) {
       : `Page not found · ${site.title}`
   }, [page, route.pathname])
 
-  // SPA pageviews after the initial script load (Umami auto-tracks the first hit).
-  const umamiReady = useRef(false)
+  // Initial pageview and SPA navigations; auto history tracking is disabled.
   useEffect(() => {
-    if (!umamiReady.current) {
-      umamiReady.current = true
-      return
-    }
     trackUmamiPageview(route.pathname, document.title)
   }, [route.pathname])
 
