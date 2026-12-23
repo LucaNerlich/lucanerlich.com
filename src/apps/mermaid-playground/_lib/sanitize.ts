@@ -2,8 +2,6 @@
  * Helpers for building safe Mermaid identifiers and labels from form input.
  */
 
-const ID_RE = /^[A-Za-z][A-Za-z0-9_]*$/
-
 /** Turn free text into a Mermaid-safe node/participant id. */
 export function toMermaidId(raw: string, fallback: string): string {
     const trimmed = raw.trim()
@@ -13,10 +11,6 @@ export function toMermaidId(raw: string, fallback: string): string {
     if (!base) return fallback
     const withLetter = /^[A-Za-z]/.test(base) ? base : `n_${base}`
     return withLetter.slice(0, 48)
-}
-
-export function isMermaidId(value: string): boolean {
-    return ID_RE.test(value)
 }
 
 /**

@@ -236,11 +236,6 @@ async function listRasterFiles(rootDir: string): Promise<string[]> {
     for (const entry of entries) {
       const abs = path.join(dir, entry.name)
       if (entry.isDirectory()) {
-        if (entry.name === 'assets' && path.basename(dir) === path.basename(rootDir)) {
-          // Still walk hashed Vite assets and public copies under dist/assets.
-          await walk(abs)
-          continue
-        }
         await walk(abs)
         continue
       }

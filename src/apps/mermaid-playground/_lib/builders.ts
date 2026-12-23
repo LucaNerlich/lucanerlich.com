@@ -326,7 +326,7 @@ export function buildState(draft: StateDraft): string {
         lines.push(`    ${id}`)
     }
 
-    for (const [index, transition] of draft.transitions.entries()) {
+    for (const transition of draft.transitions) {
         const from =
             transition.from.trim() === '[*]'
                 ? '[*]'
@@ -337,9 +337,6 @@ export function buildState(draft: StateDraft): string {
                 : toMermaidId(transition.to, '')
         if (!from || !to) continue
         const label = transition.label.trim()
-        if (index === 0 && from !== '[*]' && !draft.transitions.some((t) => t.from === '[*]')) {
-            // Keep user order; no auto [*] injection.
-        }
         lines.push(label ? `    ${from} --> ${to}: ${label}` : `    ${from} --> ${to}`)
     }
 

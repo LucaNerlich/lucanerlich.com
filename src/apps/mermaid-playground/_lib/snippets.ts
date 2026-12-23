@@ -511,6 +511,4 @@ export const SNIPPETS: Snippet[] = [
     },
 ]
 
-export function snippetsByCategory(category: SnippetCategory): Snippet[] {
-    return SNIPPETS.filter((snippet) => snippet.category === category)
-}
+
