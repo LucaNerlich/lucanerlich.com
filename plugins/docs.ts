@@ -657,7 +657,7 @@ async function readPage(
   const pathRoute = routeFromFilePath(relNoExt, isIndex)
   const route = frontmatter.slug
     ? normalizeRoute(frontmatter.slug, `${rel} slug`)
-    : pathRoute
+    : normalizeRoute(pathRoute, `${rel} path`)
 
   const chain = folderChain(rel).map((folder) => folders.get(folder) ?? {})
   const draft = frontmatter.draft === true || chain.some((folder) => folder.draft === true)
