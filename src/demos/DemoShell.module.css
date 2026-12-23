@@ -119,7 +119,7 @@
 .buttonPrimary {
     background: var(--accent-strong);
     border-color: var(--accent-strong);
-    color: #fff;
+    color: var(--bg);
 }
 
 .checkboxLabel {
