@@ -30,8 +30,21 @@ export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarPro
   const [collapsed, setCollapsed] = useState<Set<string>>(() =>
     initialCollapsedFolders(nav, ''),
   )
+  const [mobileViewport, setMobileViewport] = useState(false)
   const asideRef = useRef<HTMLElement>(null)
-  useModalFocus(open, asideRef, onClose)
+  useModalFocus(open && mobileViewport, asideRef, onClose)
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 1024px)')
+    const sync = () => {
+      setMobileViewport(media.matches)
+      if (!media.matches) onClose()
+    }
+    sync()
+    media.addEventListener('change', sync)
+    return () => media.removeEventListener('change', sync)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     let next = initialCollapsedFolders(nav, currentRoute)
@@ -86,6 +99,7 @@ export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarPro
         className={`sidebar-scrim${open ? ' is-open' : ''}`}
         aria-label="Close navigation"
         aria-hidden={!open}
+        data-modal-backdrop
         tabIndex={-1}
         onClick={onClose}
       />

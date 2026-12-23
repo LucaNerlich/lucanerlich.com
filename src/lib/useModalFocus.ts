@@ -11,6 +11,7 @@ export function useModalFocus(
   open: boolean,
   panelRef: RefObject<HTMLElement | null>,
   onClose?: () => void,
+  restoreFocusRef?: RefObject<boolean>,
 ): void {
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
@@ -29,6 +30,7 @@ export function useModalFocus(
       if (!parent) break
       for (const sibling of Array.from(parent.children)) {
         if (sibling === current || !(sibling instanceof HTMLElement)) continue
+        if (sibling.matches('[data-modal-backdrop]')) continue
         if (!sibling.inert) {
           sibling.inert = true
           changed.push(sibling)
@@ -74,7 +76,7 @@ export function useModalFocus(
     return () => {
       document.removeEventListener('keydown', onKeyDown)
       for (const element of changed) element.inert = false
-      if (trigger?.isConnected) trigger.focus()
+      if (restoreFocusRef?.current !== false && trigger?.isConnected) trigger.focus()
     }
   }, [open, panelRef])
 }

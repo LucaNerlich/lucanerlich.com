@@ -15,6 +15,7 @@ import { enhanceMermaidDiagrams } from './lib/mermaid-download'
 import { ensurePageHtml, resolvePageHtml } from './lib/page-html'
 import { normalizePath } from './lib/path'
 import { createRetryableLazy } from './lib/retryableLazy'
+import { useModalFocus } from './lib/useModalFocus'
 import { getStorage, setStorage } from './lib/storage'
 import { trackUmamiPageview } from './umami.ts'
 
@@ -64,6 +65,10 @@ export default function App({ initialPath }: AppProps) {
   const [searchOpen, setSearchOpen] = useState(false)
   const [SearchPalette, setSearchPalette] = useState(createLazySearchPalette)
   const [paletteError, setPaletteError] = useState(false)
+  const palettePanelRef = useRef<HTMLDivElement>(null)
+  useModalFocus(searchOpen && paletteError, palettePanelRef, () =>
+    setSearchOpen(false),
+  )
   const openSearch = useCallback(() => {
     setPaletteError(false)
     setSearchPalette(() => createLazySearchPalette())
@@ -364,6 +369,7 @@ export default function App({ initialPath }: AppProps) {
       {searchOpen && paletteError ? (
         <div className={`search-overlay${showToc ? ' has-toc' : ''}`}>
           <div
+            ref={palettePanelRef}
             className="search-palette"
             role="dialog"
             aria-modal="true"

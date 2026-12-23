@@ -75,11 +75,23 @@ export default function Toc({ headings }: TocProps) {
   const closeRef = useRef<HTMLButtonElement>(null)
   const dockRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
-  useModalFocus(mobileOpen, panelRef, () => setMobileOpen(false))
+  const restoreFocusRef = useRef(true)
+  useModalFocus(
+    mobileOpen && mobileViewport,
+    panelRef,
+    () => {
+      restoreFocusRef.current = true
+      setMobileOpen(false)
+    },
+    restoreFocusRef,
+  )
 
   useEffect(() => {
     const media = window.matchMedia(MOBILE_TOC_QUERY)
-    const sync = () => setMobileViewport(media.matches)
+    const sync = () => {
+      setMobileViewport(media.matches)
+      if (!media.matches) setMobileOpen(false)
+    }
     sync()
     media.addEventListener('change', sync)
     return () => media.removeEventListener('change', sync)
@@ -145,7 +157,8 @@ export default function Toc({ headings }: TocProps) {
     activeLink?.scrollIntoView({ block: 'nearest' })
   }, [mobileOpen])
 
-  const closeMobile = (_restoreTriggerFocus: boolean) => {
+  const closeMobile = (restoreTriggerFocus: boolean) => {
+    restoreFocusRef.current = restoreTriggerFocus
     setMobileOpen(false)
   }
 
@@ -183,7 +196,10 @@ export default function Toc({ headings }: TocProps) {
             aria-expanded={mobileOpen}
             aria-controls={panelId}
             aria-haspopup="dialog"
-            onClick={() => setMobileOpen((open) => !open)}
+            onClick={() => {
+              restoreFocusRef.current = true
+              setMobileOpen((open) => !open)
+            }}
           >
             <ListIcon className="toc-mobile-trigger-icon" />
             <span>On this page</span>
@@ -196,6 +212,7 @@ export default function Toc({ headings }: TocProps) {
               type="button"
               className="toc-mobile-scrim"
               aria-label="Close on this page"
+              data-modal-backdrop
               tabIndex={-1}
               onClick={() => closeMobile(true)}
             />
