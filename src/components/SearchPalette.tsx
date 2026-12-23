@@ -3,12 +3,13 @@ import { Provider } from '@react-spectrum/s2/Provider'
 import { SearchField } from '@react-spectrum/s2/SearchField'
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' }
 import Fuse from 'fuse.js'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FuseResult, FuseResultMatch } from 'fuse.js'
 import type { KeyboardEvent, ReactNode } from 'react'
 import type { NavNode, SearchItem } from '../lib/content'
 import { flattenNav } from '../lib/nav'
 import { loadSearchIndex } from '../lib/search-index'
+import { useModalFocus } from '../lib/useModalFocus'
 import { SearchIcon } from './Icons'
 
 interface SearchPaletteProps {
@@ -27,6 +28,8 @@ export default function SearchPalette({ open, nav, hasToc = false, onClose, navi
   const [items, setItems] = useState<SearchItem[] | null>(null)
   const [failed, setFailed] = useState(false)
   const suggestions = useMemo(() => flattenNav(nav).slice(0, 8), [nav])
+  const panelRef = useRef<HTMLDivElement>(null)
+  useModalFocus(open, panelRef, onClose)
 
   useEffect(() => {
     if (!open || items) return
@@ -44,18 +47,6 @@ export default function SearchPalette({ open, nav, hasToc = false, onClose, navi
       cancelled = true
     }
   }, [open, items])
-
-  useEffect(() => {
-    if (!open) return
-    const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [open, onClose])
 
   useEffect(() => {
     document.getElementById(`search-result-${active}`)?.scrollIntoView({ block: 'nearest' })
@@ -126,6 +117,7 @@ export default function SearchPalette({ open, nav, hasToc = false, onClose, navi
         }}
       >
         <div
+          ref={panelRef}
           className="search-palette"
           role="dialog"
           aria-modal="true"
@@ -137,7 +129,6 @@ export default function SearchPalette({ open, nav, hasToc = false, onClose, navi
               placeholder="Search documentation..."
               value={query}
               onChange={updateQuery}
-              autoFocus
               styles={style({ width: 'full', flexGrow: 1, flexShrink: 1 })}
             />
             <kbd className="key-hint">Esc</kbd>

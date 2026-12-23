@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import type { TocHeading } from '../lib/content'
+import { useModalFocus } from '../lib/useModalFocus'
 import { CloseIcon, ListIcon } from './Icons'
 
 interface TocProps {
@@ -71,15 +72,26 @@ export default function Toc({ headings }: TocProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [mobileViewport, setMobileViewport] = useState(false)
   const panelId = useId()
-  const triggerRef = useRef<HTMLButtonElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const dockRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
-  const restoreTriggerFocusRef = useRef(false)
+  const restoreFocusRef = useRef(true)
+  useModalFocus(
+    mobileOpen && mobileViewport,
+    panelRef,
+    () => {
+      restoreFocusRef.current = true
+      setMobileOpen(false)
+    },
+    restoreFocusRef,
+  )
 
   useEffect(() => {
     const media = window.matchMedia(MOBILE_TOC_QUERY)
-    const sync = () => setMobileViewport(media.matches)
+    const sync = () => {
+      setMobileViewport(media.matches)
+      if (!media.matches) setMobileOpen(false)
+    }
     sync()
     media.addEventListener('change', sync)
     return () => media.removeEventListener('change', sync)
@@ -137,34 +149,16 @@ export default function Toc({ headings }: TocProps) {
   }, [headings])
 
   useEffect(() => {
-    if (!mobileOpen) {
-      if (restoreTriggerFocusRef.current) {
-        restoreTriggerFocusRef.current = false
-        triggerRef.current?.focus()
-      }
-      return
-    }
+    if (!mobileOpen) return
 
-    closeRef.current?.focus()
     const activeLink = panelRef.current?.querySelector<HTMLElement>(
       '.toc-item a.is-active',
     )
     activeLink?.scrollIntoView({ block: 'nearest' })
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        restoreTriggerFocusRef.current = true
-        setMobileOpen(false)
-      }
-    }
-
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
   }, [mobileOpen])
 
   const closeMobile = (restoreTriggerFocus: boolean) => {
-    restoreTriggerFocusRef.current = restoreTriggerFocus
+    restoreFocusRef.current = restoreTriggerFocus
     setMobileOpen(false)
   }
 
@@ -197,13 +191,15 @@ export default function Toc({ headings }: TocProps) {
       <div className={`toc-mobile${mobileOpen ? ' is-open' : ''}`}>
         <div ref={dockRef} className="toc-mobile-dock">
           <button
-            ref={triggerRef}
             type="button"
             className="toc-mobile-trigger"
             aria-expanded={mobileOpen}
             aria-controls={panelId}
             aria-haspopup="dialog"
-            onClick={() => setMobileOpen((open) => !open)}
+            onClick={() => {
+              restoreFocusRef.current = true
+              setMobileOpen((open) => !open)
+            }}
           >
             <ListIcon className="toc-mobile-trigger-icon" />
             <span>On this page</span>
@@ -216,6 +212,7 @@ export default function Toc({ headings }: TocProps) {
               type="button"
               className="toc-mobile-scrim"
               aria-label="Close on this page"
+              data-modal-backdrop
               tabIndex={-1}
               onClick={() => closeMobile(true)}
             />

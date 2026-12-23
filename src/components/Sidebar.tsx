@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { NavNode } from '../lib/content'
 import {
@@ -7,6 +7,7 @@ import {
   initialCollapsedFolders,
 } from '../lib/nav'
 import { getStorage, setStorage } from '../lib/storage'
+import { useModalFocus } from '../lib/useModalFocus'
 import { ChevronIcon, CloseIcon } from './Icons'
 
 /** v2: all nesting levels default collapsed; ignore pre-collapse-default prefs. */
@@ -29,6 +30,21 @@ export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarPro
   const [collapsed, setCollapsed] = useState<Set<string>>(() =>
     initialCollapsedFolders(nav, ''),
   )
+  const [mobileViewport, setMobileViewport] = useState(false)
+  const asideRef = useRef<HTMLElement>(null)
+  useModalFocus(open && mobileViewport, asideRef, onClose)
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 1024px)')
+    const sync = () => {
+      setMobileViewport(media.matches)
+      if (!media.matches) onClose()
+    }
+    sync()
+    media.addEventListener('change', sync)
+    return () => media.removeEventListener('change', sync)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     let next = initialCollapsedFolders(nav, currentRoute)
@@ -83,10 +99,11 @@ export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarPro
         className={`sidebar-scrim${open ? ' is-open' : ''}`}
         aria-label="Close navigation"
         aria-hidden={!open}
+        data-modal-backdrop
         tabIndex={-1}
         onClick={onClose}
       />
-      <aside className={`sidebar${open ? ' is-open' : ''}`} aria-label="Documentation navigation">
+      <aside ref={asideRef} className={`sidebar${open ? ' is-open' : ''}`} aria-label="Documentation navigation">
         <div className="sidebar-mobile-header">
           <span>Navigation</span>
           <button type="button" className="icon-button" aria-label="Close navigation" onClick={onClose}>
