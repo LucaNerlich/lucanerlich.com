@@ -12,6 +12,7 @@ import {
 } from './history'
 import {
     PERSIST_DEBOUNCE_MS,
+    markLocalDraft,
     persistSource,
     resolveInitialSource,
 } from './persist'
@@ -33,9 +34,9 @@ export type PlaygroundSourceApi = {
 
 /**
  * Owns Mermaid source plus:
- * - hydrate from `?s=` then localStorage
- * - debounced localStorage + `?s=` writes
- * - undo/redo stack (also debounced for typing)
+ * - hydrate from `?s=` (unless a pending local draft matches it) then localStorage
+ * - synchronous localStorage writes + debounced `?s=` writes
+ * - undo/redo stack (debounced for typing)
  */
 export function usePlaygroundSource(): PlaygroundSourceApi {
     const [source, setSource] = useState(DEFAULT_SOURCE)
@@ -109,6 +110,7 @@ export function usePlaygroundSource(): PlaygroundSourceApi {
 
     const setDraft = useCallback(
         (next: string) => {
+            markLocalDraft(next)
             setSource(next)
             scheduleHistory(next)
             schedulePersist(next)
