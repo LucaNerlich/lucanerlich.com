@@ -47,15 +47,16 @@ const SplitterApp: React.FC = () => {
                 one: Parameters<typeof t>[0],
                 many: Parameters<typeof t>[0],
                 n: number,
-            ): string => n === 1 ? t(one) : t(many).replace('{count}', String(n));
+            ): string => n === 1 ? t(one) : t(many, {count: n});
             const parts = [
                 deleted > 0 ? count('removePersonPaidDeletedOne', 'removePersonPaidDeleted', deleted) : '',
                 resplit > 0 ? count('removePersonJoinedResplitOne', 'removePersonJoinedResplit', resplit) : '',
             ].filter(Boolean);
             const ok = window.confirm(
-                t('removePersonConfirm')
-                    .replace('{parts}', () => parts.join(t('listJoin')))
-                    .replace('{name}', () => person.name),
+                t('removePersonConfirm', {
+                    parts: parts.join(t('listJoin')),
+                    name: person.name,
+                }),
             );
             if (!ok) return false;
         }
@@ -100,7 +101,7 @@ const SplitterApp: React.FC = () => {
     };
 
     return (
-        <main className={styles.app} aria-busy={!ready}>
+        <div className={styles.app} aria-busy={!ready}>
             <header className={styles.header}>
                 <h1 className={styles.title}>{t('title')}</h1>
                 <p className={styles.subtitle}>{t('subtitle')}</p>
@@ -189,7 +190,7 @@ const SplitterApp: React.FC = () => {
                 ready={ready}
                 onTogglePaid={key => dispatch({type: 'TOGGLE_TRANSFER_PAID', key})}
             />
-        </main>
+        </div>
     );
 };
 
