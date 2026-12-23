@@ -21,7 +21,7 @@ const en = {
     errorPersist:
         'The Wichteln list could not be saved. It will be lost when you reload the page.',
     errorDuplicateNames:
-        'Several participants are named "{names}". Please use unique names before drawing.',
+        'Several participants are named {names}. Please use unique names before drawing.',
     errorMinParticipants: 'At least 2 participants are required for the draw.',
     addHeading: 'Add participant',
     editHeading: 'Edit participant',
@@ -77,7 +77,7 @@ const de: Record<keyof typeof en, string> = {
     errorPersist:
         'Die Wichtel-Liste konnte nicht gespeichert werden. Sie geht beim Neuladen verloren.',
     errorDuplicateNames:
-        'Mehrere Teilnehmer heißen "{names}". Bitte vor dem Zuordnen eindeutige Namen vergeben.',
+        'Mehrere Teilnehmer heißen {names}. Bitte vor dem Zuordnen eindeutige Namen vergeben.',
     errorMinParticipants: 'Mindestens 2 Teilnehmer für die Zuordnung erforderlich.',
     addHeading: 'Teilnehmer hinzufügen',
     editHeading: 'Teilnehmer bearbeiten',
