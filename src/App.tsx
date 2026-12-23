@@ -5,6 +5,7 @@ import { nav, pageMap, site } from 'virtual:docs'
 import ContentLightbox from './components/ContentLightbox'
 import Sidebar from './components/Sidebar'; import { createNavSequence } from './lib/navSequence'
 import SiteFooter from './components/SiteFooter'
+import SearchLoading from './components/SearchLoading'
 import Toc from './components/Toc'
 import Topbar from './components/Topbar'
 import { ArrowIcon, HomeIcon } from './components/Icons'
@@ -43,38 +44,6 @@ class PaletteErrorBoundary extends Component<PaletteErrorBoundaryProps, { failed
   render() {
     return this.state.failed ? null : this.props.children
   }
-}
-
-function SearchLoading({
-  showToc,
-  onClose,
-}: {
-  showToc: boolean
-  onClose: () => void
-}) {
-  const panelRef = useRef<HTMLDivElement>(null)
-  useModalFocus(true, panelRef, onClose)
-  return (
-    <div className={`search-overlay${showToc ? ' has-toc' : ''}`}>
-      <div
-        ref={panelRef}
-        className="search-palette"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Search documentation"
-        aria-busy="true"
-      >
-        <div className="search-palette-body">
-          <p className="search-message" role="status">
-            Loading search…
-          </p>
-          <button type="button" autoFocus onClick={onClose}>
-            Close
-          </button>
-        </div>
-      </div>
-    </div>
-  )
 }
 
 const flatPages = flattenNav(nav)
