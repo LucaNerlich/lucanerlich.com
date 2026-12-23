@@ -60,7 +60,10 @@ export function markLocalDraft(source: string): void {
     writeLocalSource(source, readEncodedFromUrl(new URL(window.location.href)))
 }
 
-/** Prefer `?s=`, then localStorage, then the default starter diagram. */
+/**
+ * Prefer a pending local draft whose `pendingUrl` matches the current URL,
+ * then `?s=`, then localStorage, then the default starter diagram.
+ */
 export async function resolveInitialSource(): Promise<string> {
     const fromUrl = readEncodedFromUrl(new URL(window.location.href))
     const local = readLocalDraft()

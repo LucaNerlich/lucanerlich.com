@@ -34,9 +34,9 @@ export type PlaygroundSourceApi = {
 
 /**
  * Owns Mermaid source plus:
- * - hydrate from `?s=` then localStorage
- * - debounced localStorage + `?s=` writes
- * - undo/redo stack (also debounced for typing)
+ * - hydrate from `?s=` (unless a pending local draft matches it) then localStorage
+ * - synchronous localStorage writes + debounced `?s=` writes
+ * - undo/redo stack (debounced for typing)
  */
 export function usePlaygroundSource(): PlaygroundSourceApi {
     const [source, setSource] = useState(DEFAULT_SOURCE)
@@ -90,14 +90,6 @@ export function usePlaygroundSource(): PlaygroundSourceApi {
             historyTimerRef.current = null
             setHistory((prev) => pushEntry(prev, value))
         }, PERSIST_DEBOUNCE_MS)
-    }, [])
-
-    useEffect(() => {
-        const onPageHide = () => {
-            void persistSource(sourceRef.current)
-        }
-        window.addEventListener('pagehide', onPageHide)
-        return () => window.removeEventListener('pagehide', onPageHide)
     }, [])
 
     useEffect(() => {
