@@ -145,7 +145,7 @@ export default function Toc({ headings }: TocProps) {
 
   useEffect(() => {
     setMobileOpen(false)
-    setActiveId(headings[0]?.id ?? '')
+    if (headings.length === 0) setActiveId('')
   }, [headings])
 
   useEffect(() => {
