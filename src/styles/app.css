@@ -587,7 +587,7 @@
   padding: var(--space-sm) var(--space-lg);
   border-radius: var(--radius-sm);
   background: var(--accent);
-  color: var(--on-accent);
+  color: var(--bg);
   font-weight: var(--font-weight-semibold);
   text-decoration: none;
 }
