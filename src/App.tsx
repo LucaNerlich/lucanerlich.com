@@ -10,6 +10,7 @@ import { ArrowIcon, HomeIcon } from './components/Icons'
 import { demoLoaders, isDemoName } from './demos/registry'
 import type { DocsPage, NavPage } from './lib/content'
 import { flattenNav } from './lib/nav'
+import { planPopState } from './lib/popstate'
 import { enhanceMermaidDiagrams } from './lib/mermaid-download'
 import { ensurePageHtml, resolvePageHtml } from './lib/page-html'
 import { normalizePath } from './lib/path'
@@ -98,12 +99,18 @@ export default function App({ initialPath }: AppProps) {
     const onPopState = () => {
       const pathname = normalizePath(window.location.pathname)
       const hash = window.location.hash
-      if (routeRef.current.pathname === pathname) {
-        if (routeRef.current.hash !== hash) applyRoute({ pathname, hash })
+      const plan = planPopState(
+        routeRef.current,
+        pathname,
+        hash,
+        Boolean(pageMap[pathname]),
+      )
+      if (plan.kind === 'same') {
+        if (plan.nextHash !== null) applyRoute({ pathname, hash })
         setSidebarOpen(false)
         return
       }
-      if (pageMap[pathname]) {
+      if (plan.kind === 'fetch') {
         void ensurePageHtml(pathname)
           .then(() => setHtmlVersion((value) => value + 1))
           .catch(() => {
