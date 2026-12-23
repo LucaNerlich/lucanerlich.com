@@ -280,7 +280,8 @@ const fromWireV3 = (w: WireV3): AppState => {
             };
         })
         .filter((expense): expense is Expense => expense !== null));
-    const currency: Currency = isCurrency(String(w[1])) ? (w[1] as Currency) : 'EUR';
+    const currency: Currency =
+        typeof w[1] === 'string' && isCurrency(w[1]) ? w[1] : 'EUR';
     const paidTransferKeys = (Array.isArray(w[4]) ? w[4] : [])
         .map(row => {
             if (!Array.isArray(row) || row.length < 3) return null;
