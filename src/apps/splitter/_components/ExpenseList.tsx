@@ -5,7 +5,7 @@ import {centsToInput, currencySymbol, formatMoney} from '../_lib/money';
 import {payerCoversOthers} from '../_lib/split';
 import {buildExpenseInput, type SplitDraft} from '../_lib/expenseInput';
 import type {Messages, MessageError} from '../_lib/messages';
-import {formatError} from '../_lib/messages';
+import {formatError, SPLIT_LABEL_KEYS} from '../_lib/messages';
 import SplitFields from './SplitFields';
 import {draftFromExpense, draftFromPeople} from '../_lib/splitDraft';
 import styles from '../splitter.module.css';
@@ -91,13 +91,7 @@ const ExpenseList: React.FC<Props> = ({
                         const participantNames = e.participants
                             .map(id => nameOf(id))
                             .join(', ');
-                        const splitKeys = {
-                            equal: 'splitEqual',
-                            shares: 'splitShares',
-                            percent: 'splitPercent',
-                            exact: 'splitExact',
-                        } as const;
-                        const splitLabel = `${messages.t(splitKeys[e.split.mode])} · ${participantNames}`;
+                        const splitLabel = `${messages.t(SPLIT_LABEL_KEYS[e.split.mode])} · ${participantNames}`;
                         return (
                             <React.Fragment key={e.id}>
                                 <tr>

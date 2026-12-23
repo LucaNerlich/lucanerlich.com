@@ -259,6 +259,13 @@ export type Messages = {
     t: (key: keyof typeof en, params?: MessageParams) => string;
 };
 
+export const SPLIT_LABEL_KEYS = {
+    equal: 'splitEqual',
+    shares: 'splitShares',
+    percent: 'splitPercent',
+    exact: 'splitExact',
+} as const;
+
 export const createMessages = (locale: Locale = detectLocale()): Messages => {
     const dict = catalogs[locale] ?? en;
     return {

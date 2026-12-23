@@ -5,7 +5,7 @@ import type {ExpenseBreakdown, Transfer} from '../_lib/settlement';
 import {indexPeople, nameFrom} from '../_lib/people';
 import {formatMoney, formatSignedMoney} from '../_lib/money';
 import {payerCoversOthers} from '../_lib/split';
-import type {Messages} from '../_lib/messages';
+import {SPLIT_LABEL_KEYS, type Messages} from '../_lib/messages';
 import styles from '../splitter.module.css';
 
 type Props = {
@@ -27,13 +27,6 @@ const Formula: React.FC<{children: React.ReactNode; ariaLabel: string}> = ({
         {children}
     </div>
 );
-
-const splitKeys = {
-    equal: 'splitEqual',
-    shares: 'splitShares',
-    percent: 'splitPercent',
-    exact: 'splitExact',
-} as const;
 
 const CalculationSteps: React.FC<Props> = ({
     state,
@@ -153,7 +146,7 @@ const CalculationSteps: React.FC<Props> = ({
                                 <li key={expense.id}>
                                     <code className={styles.calcInline}>
                                         {label} ({formatMoney(expense.cents, currency)},{' '}
-                                        {t(splitKeys[expense.split.mode])}
+                                        {t(SPLIT_LABEL_KEYS[expense.split.mode])}
                                         {payerCoversOthers(expense) ? t('calcPayerCovers') : ''}):{' '}
                                         {parts}
                                     </code>
