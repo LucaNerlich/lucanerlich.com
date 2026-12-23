@@ -21,6 +21,14 @@
     height: 200px;
 }
 
+/* Column nowrap also needs a definite main size above the tallest stack
+   (232px items + up to 120px gaps), otherwise justify-content and flex-grow
+   have zero free space to distribute. */
+.container:is([data-direction='column'], [data-direction='column-reverse']):not([data-wrap='wrap']):not([data-wrap='wrap-reverse']) {
+    height: 26rem;
+    overflow-y: auto;
+}
+
 /* The dark-theme accents are light and the light-theme amber is dark, so the
    foreground is paired per accent instead of a single white. */
 .item {
