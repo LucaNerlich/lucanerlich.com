@@ -239,11 +239,13 @@ function mountExportMenu(
             event.preventDefault()
             event.stopPropagation()
             setMenuOpen(menu, trigger, panel, false)
-            void Promise.resolve(action.run(figure, index)).catch((error) => {
-                console.error('[mermaid-download]', error)
-                trigger.setAttribute('aria-invalid', 'true')
-                window.setTimeout(() => trigger.removeAttribute('aria-invalid'), 2000)
-            })
+            void Promise.resolve()
+                .then(() => action.run(figure, index))
+                .catch((error) => {
+                    console.error('[mermaid-download]', error)
+                    trigger.setAttribute('aria-invalid', 'true')
+                    window.setTimeout(() => trigger.removeAttribute('aria-invalid'), 2000)
+                })
         }
 
         item.addEventListener('click', onItemClick)
