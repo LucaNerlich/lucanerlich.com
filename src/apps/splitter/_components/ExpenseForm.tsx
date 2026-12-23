@@ -6,7 +6,7 @@ import type {MessageError} from '../_lib/messages';
 import type {Messages} from '../_lib/messages';
 import {formatError} from '../_lib/messages';
 import SplitFields from './SplitFields';
-import {clearsTypedInput, draftAfterAdd, draftFromPeople, isNewSession} from '../_lib/splitDraft';
+import {draftAfterAdd, draftFromPeople, isNewSession} from '../_lib/splitDraft';
 import styles from '../splitter.module.css';
 
 type Props = {
@@ -48,13 +48,8 @@ const ExpenseForm: React.FC<Props> = ({
 
     useEffect(() => {
         const fresh = isNewSession(previousPeople.current, people);
-        const clearInput = clearsTypedInput(previousPeople.current, people);
         if (fresh) touched.current = false;
         previousPeople.current = people;
-        if (clearInput) {
-            setDescription('');
-            setAmount('');
-        }
         setDraft(prev =>
             touched.current ? draftFromPeople(people, prev) : draftFromPeople(people),
         );
