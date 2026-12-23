@@ -107,8 +107,8 @@ const walkCss = (dir) =>
 
 for (const dir of ['src/demos', 'src/apps']) {
     for (const file of walkCss(join(root, dir))) {
-        const text = readFileSync(file, 'utf8');
-        for (const match of text.matchAll(/(?:^|[;{\s])color\s*:\s*([^;]+);/g)) {
+        const text = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+        for (const match of text.matchAll(/(?:^|[;{\s])color\s*:\s*([^;}]+)/g)) {
             if (/var\(--custom-accent-/.test(match[1])) {
                 failures.push(
                     `${file.slice(root.length)} uses an accent fill as text colour: color: ${match[1].trim()}`,
