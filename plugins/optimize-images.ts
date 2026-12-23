@@ -192,6 +192,7 @@ export async function optimizeImageBuffer(
   if (!RASTER_EXTENSIONS.has(ext)) return null
   let pipeline = sharp(content, { failOn: 'none' }).rotate()
   const metadata = await pipeline.metadata()
+  if ((metadata.pages ?? 1) > 1) return null
   const width = (metadata.autoOrient ?? metadata).width ?? 0
   if (width > options.maxWidth) {
     pipeline = pipeline.resize({
