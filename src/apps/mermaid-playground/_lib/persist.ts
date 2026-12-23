@@ -1,10 +1,10 @@
 import {DEFAULT_SOURCE} from './defaultSource'
 import {getStorage, setStorage} from '../../../lib/storage'
+import {replaceEncodedUrl} from '../../../lib/payload-codec'
 import {
     decodeSource,
     encodeSource,
     readEncodedFromUrl,
-    writeEncodedToUrl,
 } from './shareCodec'
 
 export const STORAGE_KEY = 'lucanerlich-mermaid-playground:v1'
@@ -35,28 +35,6 @@ export function writeLocalSource(source: string): void {
     )
 }
 
-export function replaceUrlSource(encoded: string): void {
-    const next = writeEncodedToUrl(new URL(window.location.href), encoded)
-    const href = next.pathname + next.search + next.hash
-    const current =
-        window.location.pathname + window.location.search + window.location.hash
-    if (href === current) return
-    try {
-        window.history.replaceState(null, '', href)
-    } catch {
-        try {
-            const cleared = writeEncodedToUrl(new URL(window.location.href), '')
-            window.history.replaceState(
-                null,
-                '',
-                cleared.pathname + cleared.search + cleared.hash,
-            )
-        } catch {
-            // URL cannot hold the payload; localStorage still has it.
-        }
-    }
-}
-
 /** Prefer `?s=`, then localStorage, then the default starter diagram. */
 export async function resolveInitialSource(): Promise<string> {
     const fromUrl = readEncodedFromUrl(new URL(window.location.href))
@@ -75,9 +53,9 @@ export async function persistSource(source: string): Promise<void> {
     try {
         const encoded = await encodeSource(source)
         if (token !== latestPersist) return
-        replaceUrlSource(encoded)
+        replaceEncodedUrl(encoded)
     } catch {
         // Keep local draft and clear any stale share payload so reload uses it.
-        if (token === latestPersist) replaceUrlSource('')
+        if (token === latestPersist) replaceEncodedUrl('')
     }
 }

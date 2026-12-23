@@ -1,6 +1,18 @@
 import type {AppState, Currency, Expense, Person, Split} from './types';
 import {MAX_EXPENSES, MAX_PEOPLE, equalSplit, isCurrency, isWireSafePersonId, transferKey} from './types';
 import {validateSplit} from './split';
+import {
+    COMPRESSED_PREFIX,
+    fromBase64Url,
+    inflateRaw,
+    readEncodedFromUrl as readSharedEncodedFromUrl,
+    SHARE_PARAM,
+    toBase64Url,
+    writeEncodedToUrl,
+    deflateRaw,
+} from '../../../lib/payload-codec';
+
+export {COMPRESSED_PREFIX, SHARE_PARAM, writeEncodedToUrl};
 
 // Compact wire formats.
 // - Decode: legacy v1/v2 JSON-in-base64url, plus compressed v3 (`z.` prefix).
@@ -51,9 +63,6 @@ type WireV3 = [
     Array<[string, string, number, number, number[] | 0, WireSplitV3]>,
     Array<[number, number, number]>,
 ];
-
-/** Prefix marking deflate-raw + base64url payloads. */
-export const COMPRESSED_PREFIX = 'z.';
 
 const splitFromWire = (wire: WireSplit): Split => {
     if (wire === 'eq' || wire == null) return equalSplit();
@@ -307,60 +316,12 @@ const parseWire = (json: string): AppState | null => {
     return state.people.every(person => isWireSafePersonId(person.id)) ? state : null;
 };
 
-const toBase64Url = (bytes: Uint8Array): string => {
-    let binary = '';
-    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-};
-
-const fromBase64Url = (s: string): Uint8Array => {
-    const pad = s.length % 4 === 0 ? '' : '='.repeat(4 - (s.length % 4));
-    const b64 = s.replace(/-/g, '+').replace(/_/g, '/') + pad;
-    const binary = atob(b64);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return bytes;
-};
-
-const deflateRaw = async (bytes: Uint8Array): Promise<Uint8Array> => {
-    const stream = new Blob([bytes as BlobPart])
-        .stream()
-        .pipeThrough(new CompressionStream('deflate-raw'));
-    return new Uint8Array(await new Response(stream).arrayBuffer());
-};
-
 /**
  * Cap on the decompressed size of a `?s=` payload. Sessions are a few KB;
  * anything past this is corrupt or abusive, and DEFLATE can expand ~1000x,
  * so an unbounded decode would let a crafted link allocate hundreds of MB.
  */
 export const MAX_INFLATED_BYTES = 8 * 1024 * 1024;
-
-const inflateRaw = async (bytes: Uint8Array): Promise<Uint8Array | null> => {
-    const stream = new Blob([bytes as BlobPart])
-        .stream()
-        .pipeThrough(new DecompressionStream('deflate-raw'));
-    const reader = stream.getReader();
-    const chunks: Uint8Array[] = [];
-    let total = 0;
-    for (;;) {
-        const {done, value} = await reader.read();
-        if (done) break;
-        total += value.byteLength;
-        if (total > MAX_INFLATED_BYTES) {
-            await reader.cancel();
-            return null;
-        }
-        chunks.push(value);
-    }
-    const out = new Uint8Array(total);
-    let offset = 0;
-    for (const chunk of chunks) {
-        out.set(chunk, offset);
-        offset += chunk.byteLength;
-    }
-    return out;
-};
 
 /** Encode session for URLs: compressed v3 (`z.` + base64url(deflate-raw(json))). */
 export const encodeState = async (state: AppState): Promise<string> => {
@@ -386,7 +347,7 @@ export const decodeState = async (encoded: string): Promise<AppState | null> => 
     try {
         if (encoded.startsWith(COMPRESSED_PREFIX)) {
             const compressed = fromBase64Url(encoded.slice(COMPRESSED_PREFIX.length));
-            const inflated = await inflateRaw(compressed);
+            const inflated = await inflateRaw(compressed, MAX_INFLATED_BYTES);
             if (!inflated) return null;
             return parseWire(new TextDecoder().decode(inflated));
         }
@@ -405,29 +366,12 @@ export const decodeState = async (encoded: string): Promise<AppState | null> => 
 // truncate the clickable URL at `#`, which drops hash-based sessions. Query
 // params stay in the link. Legacy `#…` links still load via readEncodedFromUrl.
 
-/** Query param that carries the encoded session payload. */
-export const SHARE_PARAM = 's';
-
 /**
  * Read an encoded session from a URL. Query `s` wins; bare hash is the
  * backward-compatible fallback for older shared links.
  */
-export const readEncodedFromUrl = (url: URL): string => {
-    const fromQuery = url.searchParams.get(SHARE_PARAM);
-    if (fromQuery) return fromQuery;
-    const hash = url.hash;
-    return hash.startsWith('#') ? hash.slice(1) : hash;
-};
-
-/** Write (or clear) the session payload onto a URL using the query param. */
-export const writeEncodedToUrl = (url: URL, encoded: string): URL => {
-    const next = new URL(url.href);
-    if (encoded) next.searchParams.set(SHARE_PARAM, encoded);
-    else next.searchParams.delete(SHARE_PARAM);
-    // Drop legacy hash so chat apps never see a `#` truncation point we rely on.
-    next.hash = '';
-    return next;
-};
+export const readEncodedFromUrl = (url: URL): string =>
+    readSharedEncodedFromUrl(url, {legacyHash: true});
 
 /** Build a WhatsApp-safe share URL for the current session. */
 export const buildShareUrl = async (baseHref: string, state: AppState): Promise<string> =>
