@@ -1,5 +1,6 @@
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
+import { escapeHtml } from '../scripts/escape-html.mjs'
 import matter from 'gray-matter'
 import GithubSlugger from 'github-slugger'
 import { toString as mdastToString } from 'mdast-util-to-string'
@@ -1130,14 +1131,6 @@ function booleanValue(
   if (typeof value === 'boolean') return value
   logger.warn(`[docs] ${source}: "${key}" must be true or false, ignoring`)
   return undefined
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
 }
 
 function message(error: unknown): string {

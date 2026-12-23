@@ -6,6 +6,7 @@ import {
   CHROME_TOPBAR_PATH,
   replaceChromeWithIncludes,
 } from './chrome-ssi.mjs'
+import { escapeHtml } from './escape-html.mjs'
 
 const root = process.cwd()
 const distDir = path.resolve(root, process.env.DOCS_DIST_DIR ?? 'dist')
@@ -97,10 +98,4 @@ function inject(template, { body, title, description, route }) {
   return html
 }
 
-function escapeHtml(value) {
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-}
+
