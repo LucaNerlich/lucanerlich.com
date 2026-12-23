@@ -3,8 +3,9 @@ import { toString as mdastToString } from 'mdast-util-to-string'
 import remarkParse from 'remark-parse'
 import { unified } from 'unified'
 import type { Heading, Nodes, Root } from 'mdast'
-import type { SearchItem } from '../src/lib/content.ts'
-import { applyHeadingIds, readHeadingId } from './heading-ids.ts'
+import { visit } from 'unist-util-visit'
+import type { SearchItem, TocHeading } from '../src/lib/content.ts'
+import { applyHeadingIds, headingDomId, setHeadingId } from './heading-ids.ts'
 
 /** Cap per-section search body; Fuse only needs a short window for snippets. */
 export const SEARCH_TEXT_MAX = 600
@@ -21,12 +22,12 @@ export interface SearchChunk {
 /**
  * Cap a section body at SEARCH_TEXT_MAX. h3 chunking is the primary coverage
  * fix (shorter natural windows); this hard ceiling keeps search-index.json
- * from ballooning again. Returns a one-element array for a uniform caller API.
+ * from ballooning again.
  */
-export function windowSearchText(text: string, max = SEARCH_TEXT_MAX): string[] {
+export function windowSearchText(text: string, max = SEARCH_TEXT_MAX): string {
   const flat = cleanText(text)
-  if (!flat) return ['']
-  return [flat.length <= max ? flat : flat.slice(0, max)]
+  if (!flat) return ''
+  return flat.length <= max ? flat : flat.slice(0, max)
 }
 
 /** Push a capped section body into `chunks`. */
@@ -36,13 +37,9 @@ export function pushWindowedChunks(
   slug: string | undefined,
   rawText: string,
 ): void {
-  const text = cleanText(rawText)
+  const text = windowSearchText(rawText)
   if (!text && !section) return
-  for (const window of windowSearchText(text)) {
-    if (window || section) {
-      chunks.push({ section, slug, text: window })
-    }
-  }
+  chunks.push({ section, slug, text })
 }
 
 /**
@@ -116,8 +113,50 @@ export function collectSearchChunks(
 }
 
 /**
- * Lightweight Markdown → search chunks (no HTML render). Used by unit tests
- * and mirrors the chunking path in `remarkExtract`.
+ * Shared heading-id extraction and chunking for rendered pages and the
+ * lightweight test helper, mirroring the remark pipeline.
+ */
+export function extractSearchTree(
+  tree: Root,
+  options: {
+    description: string
+    maxDepth?: number
+    stripLeadingH1?: boolean
+  },
+): { chunks: SearchChunk[]; headings: TocHeading[] } {
+  if (options.stripLeadingH1) {
+    const first = tree.children[0]
+    if (first?.type === 'heading' && first.depth === 1) {
+      tree.children.shift()
+    }
+  }
+  applyHeadingIds(tree)
+  const slugger = new GithubSlugger()
+  const headingIds = new WeakMap<Heading, string>()
+  const headings: TocHeading[] = []
+  visit(tree, 'heading', (node: Heading) => {
+    const text = cleanText(mdastToString(node))
+    if (!text) return
+    const id = headingDomId(node, text, slugger)
+    setHeadingId(node, id)
+    headingIds.set(node, id)
+    if (node.depth === 2 || node.depth === 3) {
+      headings.push({ id, text, depth: node.depth })
+    }
+  })
+  return {
+    chunks: collectSearchChunks(tree, {
+      description: options.description,
+      headingIds,
+      maxDepth: options.maxDepth,
+    }),
+    headings,
+  }
+}
+
+/**
+ * Lightweight Markdown → search chunks (no HTML render). Uses the same
+ * extraction path as `remarkExtract`.
  */
 export function extractSearchChunks(
   source: string,
@@ -125,28 +164,11 @@ export function extractSearchChunks(
   maxDepth = SEARCH_CHUNK_HEADING_DEPTH,
 ): SearchChunk[] {
   const tree = unified().use(remarkParse).parse(source) as Root
-  applyHeadingIds(tree)
-  const first = tree.children[0]
-  if (first?.type === 'heading' && first.depth === 1) {
-    tree.children.shift()
-  }
-
-  const slugger = new GithubSlugger()
-  const headingIds = new WeakMap<Heading, string>()
-  for (const child of tree.children) {
-    if (child.type !== 'heading') continue
-    const text = cleanText(mdastToString(child))
-    if (!text) continue
-    const explicit = readHeadingId(child)
-    if (explicit) {
-      slugger.slug(explicit)
-      headingIds.set(child, explicit)
-    } else {
-      headingIds.set(child, slugger.slug(text))
-    }
-  }
-
-  return collectSearchChunks(tree, { description, headingIds, maxDepth })
+  return extractSearchTree(tree, {
+    description,
+    maxDepth,
+    stripLeadingH1: true,
+  }).chunks
 }
 
 /** Drop empty optional fields so search-index.json stays lean. */

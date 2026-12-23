@@ -42,7 +42,7 @@ import {
 } from './doc-images.ts'
 import {
   applyHeadingIds,
-  readHeadingId,
+  headingDomId,
   remarkHeadingIds,
 } from './heading-ids.ts'
 import {
@@ -72,8 +72,8 @@ import {
 import { normalizeRoute, routeFromFilePath } from './routes.ts'
 import {
   buildSearchItems,
-  collectSearchChunks,
   compactSearchItem,
+  extractSearchTree,
   SEARCH_CHUNK_HEADING_DEPTH,
   type SearchChunk,
 } from './search-chunk.ts'
@@ -84,7 +84,6 @@ import {
   type ThemeConfig,
 } from './theme.ts'
 
-export { SEARCH_TEXT_MAX } from './search-chunk.ts'
 
 type DocsLogger = Pick<Logger, 'warn'>
 
@@ -696,7 +695,6 @@ const markdownParser = unified().use(remarkParse).use(remarkGfm)
 
 interface ExtractState {
   headings: TocHeading[]
-  headingIds: WeakMap<Heading, string>
   chunks: SearchChunk[]
   description: string
 }
@@ -717,7 +715,6 @@ interface RenderResult {
 async function renderMarkdown(source: string, context: RenderContext): Promise<RenderResult> {
   const state: ExtractState = {
     headings: [],
-    headingIds: new WeakMap(),
     chunks: [],
     description: context.description,
   }
@@ -781,29 +778,13 @@ function remarkMermaid(options: { sourceRel: string; logger: DocsLogger }) {
 
 function remarkExtract(state: ExtractState) {
   return (tree: Root) => {
-    const first = tree.children[0]
-    if (first?.type === 'heading' && first.depth === 1) {
-      tree.children.shift()
-    }
-
-    const slugger = new GithubSlugger()
-    visit(tree, 'heading', (node: Heading) => {
-      const text = cleanText(mdastToString(node))
-      if (!text) return
-      const id = headingDomId(node, text, slugger)
-      state.headingIds.set(node, id)
-      if (node.depth === 2 || node.depth === 3) {
-        state.headings.push({ id, text, depth: node.depth })
-      }
+    const extracted = extractSearchTree(tree, {
+      description: state.description,
+      maxDepth: SEARCH_CHUNK_HEADING_DEPTH,
+      stripLeadingH1: true,
     })
-
-    state.chunks.push(
-      ...collectSearchChunks(tree, {
-        description: state.description,
-        headingIds: state.headingIds,
-        maxDepth: SEARCH_CHUNK_HEADING_DEPTH,
-      }),
-    )
+    state.headings.push(...extracted.headings)
+    state.chunks.push(...extracted.chunks)
   }
 }
 
@@ -1083,16 +1064,6 @@ function headingAnchors(tree: Root): HeadingAnchor[] {
   const title = leadingH1(tree)
   if (title) anchors.push({ text: title, id: '' })
   return anchors
-}
-
-/** Match rehype-slug: keep authored ids, reserve them in the slugger. */
-function headingDomId(node: Heading, text: string, slugger: GithubSlugger): string {
-  const explicit = readHeadingId(node)
-  if (explicit) {
-    slugger.slug(explicit)
-    return explicit
-  }
-  return slugger.slug(text)
 }
 
 function stripMarkdownExtension(value: string): string {
