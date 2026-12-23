@@ -11,6 +11,10 @@
  * diagram and top-right zoom controls stay free.
  */
 
+import { triggerDownload } from './download'
+
+export { triggerDownload }
+
 const ENHANCED = 'data-mermaid-download'
 const BAR_CLASS = 'mermaid-download-bar'
 const MENU_CLASS = 'mermaid-export-menu'
@@ -522,16 +526,7 @@ export async function svgToPngBlob(
     }
 }
 
-export function triggerDownload(blob: Blob, filename: string): void {
-    const url = URL.createObjectURL(blob)
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = filename
-    anchor.rel = 'noopener'
-    anchor.click()
-    // Defer revoke so the browser can start the download.
-    window.setTimeout(() => URL.revokeObjectURL(url), 0)
-}
+
 
 // ------------------------------------------------------------------
 // Internals
