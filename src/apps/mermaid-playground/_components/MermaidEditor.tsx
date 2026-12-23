@@ -47,7 +47,7 @@ type MermaidEditorProps = {
     value: string
     onChange: (next: string) => void
     parseError?: ParseErrorInfo | null
-    onReady?: (api: MermaidEditorApi) => void
+    onReady?: (api: MermaidEditorApi | null) => void
 }
 
 export type MermaidEditorApi = {
@@ -193,7 +193,7 @@ export default function MermaidEditor({
         onChange(next)
     })
 
-    const announceReady = useEffectEvent((api: MermaidEditorApi) => {
+    const announceReady = useEffectEvent((api: MermaidEditorApi | null) => {
         onReady?.(api)
     })
 
@@ -274,6 +274,7 @@ export default function MermaidEditor({
         return () => {
             view.destroy()
             viewRef.current = null
+            announceReady(null)
         }
     }, [])
 
