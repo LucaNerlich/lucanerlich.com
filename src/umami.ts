@@ -1,3 +1,5 @@
+import { normalizePath } from './lib/path'
+
 /**
  * Umami analytics: production hosts only, respect GPC/DNT, exclude query + hash
  * (splitter / playground `?s=`).
@@ -75,7 +77,7 @@ export function trackUmamiPageview(pathname: string, title?: string): void {
     const track = window.umami?.track
     if (typeof track !== 'function') return
 
-    const url = !pathname || pathname === '/' ? '/' : pathname.replace(/\/+$/, '') || '/'
+    const url = normalizePath(pathname)
     track((props) => ({
         ...props,
         url,
