@@ -38,8 +38,10 @@ export default function StorageDemo(): ReactNode {
         const sessionStore = getStore('session');
         setLocalNote(readStore(localStore, LOCAL_KEY));
         setSessionNote(readStore(sessionStore, SESSION_KEY));
-        if (!localStore || !sessionStore) {
+        if (!localStore && !sessionStore) {
             setStatus(BLOCKED_STATUS);
+        } else if (!localStore || !sessionStore) {
+            setStatus('One storage is unavailable; the other still works.');
         }
     }, []);
 
@@ -65,20 +67,33 @@ export default function StorageDemo(): ReactNode {
     const clearAll = () => {
         const localStore = getStore('local');
         const sessionStore = getStore('session');
-        if (!localStore || !sessionStore) {
-            setStatus(BLOCKED_STATUS);
-            return;
+        let localCleared = false;
+        let sessionCleared = false;
+        if (localStore) {
+            try {
+                localStore.removeItem(LOCAL_KEY);
+                localCleared = true;
+            } catch {
+                // storage access failed for this store
+            }
         }
-        try {
-            localStore.removeItem(LOCAL_KEY);
-            sessionStore.removeItem(SESSION_KEY);
-        } catch {
-            setStatus(BLOCKED_STATUS);
-            return;
+        if (sessionStore) {
+            try {
+                sessionStore.removeItem(SESSION_KEY);
+                sessionCleared = true;
+            } catch {
+                // storage access failed for this store
+            }
         }
-        setLocalNote('');
-        setSessionNote('');
-        setStatus('Cleared both demo keys.');
+        if (localCleared) setLocalNote('');
+        if (sessionCleared) setSessionNote('');
+        if (!localCleared && !sessionCleared) {
+            setStatus(BLOCKED_STATUS);
+        } else if (localCleared && sessionCleared) {
+            setStatus('Cleared both demo keys.');
+        } else {
+            setStatus('Cleared the available demo key; the other store is unavailable.');
+        }
     };
 
     return (
