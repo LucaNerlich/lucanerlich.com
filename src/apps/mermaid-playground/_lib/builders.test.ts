@@ -165,6 +165,25 @@ describe('parseSourceIntoBuilder', () => {
         assert.ok(parsed.draft.edges.some((edge) => edge.from === 'User'))
     })
 
+    it('ignores flowchart directives when building nodes', () => {
+        const parsed = parseSourceIntoBuilder(
+            'flowchart TD\n' +
+                '  direction TB\n' +
+                '  classDef warning fill:#f9f\n' +
+                '  A[Start] --> B[End]\n' +
+                '  style A fill:#fff\n' +
+                '  click A "https://example.com"\n' +
+                '  linkStyle 0 stroke:red',
+        )
+        assert.equal(parsed?.kind, 'flowchart')
+        if (parsed?.kind !== 'flowchart') return
+        assert.deepEqual(
+            parsed.draft.nodes.map((node) => node.id).sort(),
+            ['A', 'B'],
+        )
+        assert.equal(parsed.draft.edges.length, 1)
+    })
+
     it('parses sequence messages', () => {
         const parsed = parseSourceIntoBuilder(buildSequence(emptySequence()))
         assert.equal(parsed?.kind, 'sequence')

@@ -106,6 +106,13 @@ function parseFlowchart(source: string): FlowchartDraft {
         const trimmed = line.trim()
         if (!trimmed || /^(flowchart|graph)\b/i.test(trimmed)) continue
         if (/^subgraph\b|^end\b/i.test(trimmed)) continue
+        if (
+            /^(direction|classDef|class|style|linkStyle|click|accTitle|accDescr)\b/i.test(
+                trimmed,
+            )
+        ) {
+            continue
+        }
 
         const edgeMatch = trimmed.match(
             /^(.+?)\s*((?:-->|-.->|==>)(?:\|[^|]*\|)?)\s*(.+)$/,
@@ -122,7 +129,9 @@ function parseFlowchart(source: string): FlowchartDraft {
             continue
         }
 
-        ensureNode(trimmed)
+        if (detectShape(trimmed) || /^[A-Za-z][\w]*$/.test(trimmed)) {
+            ensureNode(trimmed)
+        }
     }
 
     draft.nodes = [...nodeById.values()]
