@@ -1,14 +1,15 @@
 #!/usr/bin/env node
-// Guards the demo colour contract against WCAG AA for accent fills and
-// bans accent tokens used as text colour in demo / app CSS modules.
-//
-// Accent values are read from src/css/custom.css.
+// Guards the demo colour contract against WCAG AA for accent fills and text
+// tokens, and bans custom accent tokens used as `color:` in demo / app CSS
+// modules. Accent values are read from src/css/custom.css.
 import {readFileSync, readdirSync} from 'node:fs';
 import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 
 const AA_NORMAL_TEXT = 4.5;
+const root = fileURLToPath(new URL('../', import.meta.url));
 
-const css = readFileSync(new URL('../src/css/custom.css', import.meta.url), 'utf8');
+const css = readFileSync(join(root, 'src/css/custom.css'), 'utf8');
 const darkStart = css.indexOf("html[data-theme='dark']");
 const parseTokens = (block) =>
     Object.fromEntries(
@@ -41,19 +42,26 @@ const contrast = (a, b) => {
     return (l1 + 0.05) / (l2 + 0.05);
 };
 
-const surfaces = {
-    light: {bg: '#ffffff', surface: '#ffffff'},
-    dark: {bg: '#1b1b1b', surface: '#2a2a2a'},
+// Foreground used for each accent fill in the demos per theme.
+const accentPairs = {
+    light: {
+        'accent-red': '#ffffff',
+        'accent-green': '#000000',
+        'accent-purple': '#ffffff',
+        'accent-amber': '#111111',
+    },
+    dark: {
+        'accent-red': '#111111',
+        'accent-green': '#111111',
+        'accent-purple': '#111111',
+        'accent-amber': '#111111',
+    },
 };
 
-const pairs = [
-    ['accent-red', 'bg'],
-    ['accent-green', 'bg'],
-    ['accent-purple', 'bg'],
-    ['accent-amber', 'bg'],
-    ['text-positive', 'bg'],
-    ['text-negative', 'bg'],
-];
+const surfaces = {
+    light: {bg: '#ffffff'},
+    dark: {bg: '#1b1b1b'},
+};
 
 const failures = [];
 
@@ -62,18 +70,50 @@ for (const [mode, tokens] of [
     ['dark', darkTokens],
 ]) {
     const s = surfaces[mode];
-    for (const [token, surfaceKey] of pairs) {
+    for (const [token, foreground] of Object.entries(accentPairs[mode])) {
         const color = tokens[token];
         if (!color) {
             failures.push(`missing --custom-${token} in ${mode}`);
             continue;
         }
-        const ratio = contrast(color, s[surfaceKey]);
-        // Accents are fills; only text-* must meet AA as text.
-        if (token.startsWith('text-') && ratio < AA_NORMAL_TEXT) {
+        const ratio = contrast(color, foreground);
+        if (ratio < AA_NORMAL_TEXT) {
             failures.push(
-                `${mode} --custom-${token} on ${surfaceKey}: ${ratio.toFixed(2)}:1 < ${AA_NORMAL_TEXT}`,
+                `${mode} --custom-${token} on ${foreground}: ${ratio.toFixed(2)}:1 < ${AA_NORMAL_TEXT}`,
             );
+        }
+    }
+    for (const token of ['text-positive', 'text-negative']) {
+        const color = tokens[token];
+        if (!color) {
+            failures.push(`missing --custom-${token} in ${mode}`);
+            continue;
+        }
+        const ratio = contrast(color, s.bg);
+        if (ratio < AA_NORMAL_TEXT) {
+            failures.push(
+                `${mode} --custom-${token} on bg: ${ratio.toFixed(2)}:1 < ${AA_NORMAL_TEXT}`,
+            );
+        }
+    }
+}
+
+const walkCss = (dir) =>
+    readdirSync(dir, {withFileTypes: true}).flatMap((entry) => {
+        const full = join(dir, entry.name);
+        if (entry.isDirectory()) return walkCss(full);
+        return entry.isFile() && entry.name.endsWith('.module.css') ? [full] : [];
+    });
+
+for (const dir of ['src/demos', 'src/apps']) {
+    for (const file of walkCss(join(root, dir))) {
+        const text = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+        for (const match of text.matchAll(/(?:^|[;{\s])color\s*:\s*([^;}]+)/g)) {
+            if (/var\(--custom-accent-/.test(match[1])) {
+                failures.push(
+                    `${file.slice(root.length)} uses an accent fill as text colour: color: ${match[1].trim()}`,
+                );
+            }
         }
     }
 }
