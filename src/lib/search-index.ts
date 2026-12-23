@@ -38,8 +38,3 @@ export function loadSearchIndex(): Promise<SearchItem[]> {
   return inflight
 }
 
-/** Test helper: clear the module session cache. */
-export function clearSearchIndexCache(): void {
-  cachedItems = null
-  inflight = null
-}

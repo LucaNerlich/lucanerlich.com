@@ -51,10 +51,8 @@ type MermaidEditorProps = {
 }
 
 export type MermaidEditorApi = {
-    focus: () => void
     getSelectionOffsets: () => {from: number; to: number}
     insertAtSelection: (text: string) => void
-    openFind: () => void
 }
 
 const wrapCompartment = new Compartment()
@@ -238,19 +236,12 @@ export default function MermaidEditor({
                     wrapCompartment.of(EditorView.lineWrapping),
                     themeCompartment.of(EditorView.theme(buildTheme())),
                     updateListener,
-                    EditorView.domEventHandlers({
-                        blur: () => {
-                            // commit happens via parent debounce
-                            return false
-                        },
-                    }),
                 ],
             }),
         })
         viewRef.current = view
 
         announceReady({
-            focus: () => view.focus(),
             getSelectionOffsets: () => {
                 const sel = view.state.selection.main
                 return {from: sel.from, to: sel.to}
@@ -264,10 +255,6 @@ export default function MermaidEditor({
                     },
                 })
                 view.focus()
-            },
-            openFind: () => {
-                view.focus()
-                openSearchPanel(view)
             },
         })
 

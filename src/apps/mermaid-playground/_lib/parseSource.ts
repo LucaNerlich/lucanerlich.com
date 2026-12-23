@@ -37,8 +37,6 @@ export type ParsedBuilder =
     | {kind: 'mindmap'; draft: MindmapDraft}
     | null
 
-const FLOW_DIRS = new Set(['TD', 'TB', 'LR', 'BT', 'RL'])
-
 function stripComments(source: string): string {
     return source
         .split('\n')
@@ -91,9 +89,6 @@ function parseFlowchart(source: string): FlowchartDraft {
         if (dirMatch) {
             const dir = dirMatch[1].toUpperCase()
             draft.direction = (dir === 'TB' ? 'TD' : dir) as FlowDirection
-            if (!FLOW_DIRS.has(draft.direction) && draft.direction !== 'TD') {
-                draft.direction = 'LR'
-            }
         }
     }
 
@@ -301,9 +296,6 @@ function parseClass(source: string): ClassDraft {
         if (open) {
             flush()
             current = {id: open[1], members: []}
-            if (!trimmed.endsWith('{') && !lines.includes('{')) {
-                // single-line class without body -- keep empty members
-            }
             continue
         }
         if (trimmed === '{') continue
@@ -392,7 +384,7 @@ function parseMindmap(source: string): MindmapDraft {
 /** Parse Mermaid source into a builder draft when the type is recognized. */
 export function parseSourceIntoBuilder(source: string): ParsedBuilder {
     const kind = detectKind(source)
-    if (!kind || kind === 'layered') return null
+    if (!kind) return null
     try {
         switch (kind) {
             case 'flowchart':
@@ -417,6 +409,4 @@ export function parseSourceIntoBuilder(source: string): ParsedBuilder {
     }
 }
 
-export function detectBuilderKind(source: string): BuilderKind | null {
-    return detectKind(source)
-}
+

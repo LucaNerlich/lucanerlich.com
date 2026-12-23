@@ -59,7 +59,6 @@ export function remarkDemoShortcodes(options: RemarkDemoShortcodesOptions) {
 
     visit(tree, 'text', (node: Text) => {
       const match = DEMO_SHORTCODE_ANY_RE.exec(node.value)
-      DEMO_SHORTCODE_ANY_RE.lastIndex = 0
       if (!match) return
 
       throw new Error(

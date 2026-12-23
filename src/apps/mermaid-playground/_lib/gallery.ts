@@ -2,7 +2,7 @@
  * Curated "start from" gallery entries with tips and cookbook deep links.
  */
 
-import {SNIPPETS, type Snippet, type SnippetCategory} from './snippets'
+import {SNIPPET_CATEGORIES, SNIPPETS, type Snippet, type SnippetCategory} from './snippets'
 
 export type GalleryTip = {
     diagramType: string
@@ -15,7 +15,6 @@ export type GalleryItem = Snippet & {
     tip?: string
     guideHref?: string
     guideLabel?: string
-    previewLines?: number
 }
 
 const TIPS: Partial<
@@ -363,14 +362,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
 export const GALLERY_CATEGORIES: Array<{
     id: SnippetCategory | 'all'
     label: string
-}> = [
-    {id: 'all', label: 'All'},
-    {id: 'flowchart', label: 'Flowcharts'},
-    {id: 'sequence', label: 'Sequences'},
-    {id: 'architecture', label: 'Architecture'},
-    {id: 'c4', label: 'C4'},
-    {id: 'other', label: 'Other'},
-]
+}> = [{id: 'all', label: 'All'}, ...SNIPPET_CATEGORIES]
 
 export function galleryByCategory(
     category: SnippetCategory | 'all',

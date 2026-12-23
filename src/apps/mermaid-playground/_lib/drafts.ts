@@ -110,6 +110,4 @@ export function deleteNamedDraft(id: string): boolean {
     return writeDrafts(listNamedDrafts().filter((draft) => draft.id !== id))
 }
 
-export function getNamedDraft(id: string): NamedDraft | null {
-    return listNamedDrafts().find((draft) => draft.id === id) ?? null
-}
+
