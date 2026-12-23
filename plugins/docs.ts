@@ -156,8 +156,8 @@ interface BuiltDocs {
   search: SearchItem[]
   redirects: FlatRedirect[]
   theme?: ThemeConfig
-  /** Referenced docs images: output file name (`assets/docs/…`) → absolute source path. */
-  assets: ReadonlyMap<string, string>
+  /** Referenced docs images: output file name (`assets/docs/…`) → source path or optimized bytes. */
+  assets: ReadonlyMap<string, string | Buffer>
   /** Lightbox variants to encode: output file name → source and target size. */
   lightboxVariants: ReadonlyMap<string, LightboxVariantSource>
   /** Public route → full Markdown source for `*.md` / Accept negotiation. */
@@ -293,8 +293,11 @@ export function docsPlugin(options: DocsPluginOptions = {}): Plugin {
               next()
               return
             }
-            const body = await fs.readFile(file)
-            res.setHeader('Content-Type', imageContentType(file))
+            const body = typeof file === 'string' ? await fs.readFile(file) : file
+            res.setHeader(
+              'Content-Type',
+              imageContentType(typeof file === 'string' ? file : pathname),
+            )
             res.setHeader('Cache-Control', 'no-cache')
             res.end(body)
           })
@@ -329,7 +332,11 @@ export function docsPlugin(options: DocsPluginOptions = {}): Plugin {
           })
         }
         for (const [fileName, file] of model.assets) {
-          this.emitFile({ type: 'asset', fileName, source: await fs.readFile(file) })
+          this.emitFile({
+            type: 'asset',
+            fileName,
+            source: typeof file === 'string' ? await fs.readFile(file) : file,
+          })
         }
         for (const [fileName, { file, width, height, quality }] of model.lightboxVariants) {
           const source = await renderLightboxVariant(file, { width, height }, quality, logger)
