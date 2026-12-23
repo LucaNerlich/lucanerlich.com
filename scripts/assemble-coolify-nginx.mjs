@@ -145,6 +145,9 @@ ${indent(redirectsBody, 4)}
         # Prefer file, then directory index — omit $uri/ so nginx does not
         # externally redirect clean URLs onto a trailing slash.
         try_files $uri $uri/index.html =404;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Vary "Accept" always;
     }
 
     location @markdown {
