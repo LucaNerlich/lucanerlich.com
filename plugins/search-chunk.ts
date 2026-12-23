@@ -5,7 +5,7 @@ import { unified } from 'unified'
 import type { Heading, Nodes, Root } from 'mdast'
 import { visit } from 'unist-util-visit'
 import type { SearchItem, TocHeading } from '../src/lib/content.ts'
-import { applyHeadingIds, headingDomId } from './heading-ids.ts'
+import { applyHeadingIds, headingDomId, setHeadingId } from './heading-ids.ts'
 
 /** Cap per-section search body; Fuse only needs a short window for snippets. */
 export const SEARCH_TEXT_MAX = 600
@@ -138,6 +138,7 @@ export function extractSearchTree(
     const text = cleanText(mdastToString(node))
     if (!text) return
     const id = headingDomId(node, text, slugger)
+    setHeadingId(node, id)
     headingIds.set(node, id)
     if (node.depth === 2 || node.depth === 3) {
       headings.push({ id, text, depth: node.depth })

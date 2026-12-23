@@ -84,7 +84,6 @@ import {
   type ThemeConfig,
 } from './theme.ts'
 
-export { SEARCH_TEXT_MAX } from './search-chunk.ts'
 
 type DocsLogger = Pick<Logger, 'warn'>
 

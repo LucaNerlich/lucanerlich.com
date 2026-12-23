@@ -20,15 +20,26 @@ export function readHeadingId(node: Heading): string | undefined {
 }
 
 /**
- * Heading id as rehype-slug assigns it: explicit `{#id}` wins, otherwise the
- * text is slugged. rehype-slug never reserves existing ids in its slugger.
+ * Heading id as rehype-slug assigns it: explicit `{#id}` wins and is reserved
+ * in the slugger so a later auto heading gets a distinct id.
  */
 export function headingDomId(
   node: Heading,
   text: string,
   slugger: { slug: (value: string) => string },
 ): string {
-  return readHeadingId(node) ?? slugger.slug(text)
+  const explicit = readHeadingId(node)
+  if (explicit) {
+    slugger.slug(explicit)
+    return explicit
+  }
+  return slugger.slug(text)
+}
+
+/** Store a computed heading id so remark-rehype/rehype-slug keep it verbatim. */
+export function setHeadingId(node: Heading, id: string): void {
+  const data = (node.data ?? {}) as HeadingData
+  node.data = { ...data, hProperties: { ...data.hProperties, id } }
 }
 
 /**
@@ -39,9 +50,7 @@ export function applyHeadingIds(tree: Root): void {
   visit(tree, 'heading', (node: Heading) => {
     const id = takeTrailingHeadingId(node)
     if (!id) return
-    const data = (node.data ?? {}) as HeadingData
-    const hProperties = { ...data.hProperties, id }
-    node.data = { ...data, hProperties }
+    setHeadingId(node, id)
   })
 }
 
