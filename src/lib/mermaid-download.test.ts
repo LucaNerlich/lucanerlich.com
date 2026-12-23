@@ -134,6 +134,47 @@ describe('enhanceMermaidDiagrams', () => {
         assert.equal(root.querySelectorAll('button.mermaid-download').length, 0)
     })
 
+    it('catches synchronous export throws in the menu click handler', async () => {
+        const root = document.createElement('div')
+        root.innerHTML = `
+            <figure class="mermaid-diagram">
+                <svg class="pele" xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20"></svg>
+            </figure>
+        `
+        document.body.append(root)
+        const dispose = enhanceMermaidDiagrams(root)
+        const figure = root.querySelector('figure.mermaid-diagram')
+        assert.ok(figure)
+        figure.querySelector('svg')?.remove()
+        const trigger = figure.querySelector<HTMLButtonElement>(
+            '[data-menu="download"] > button.mermaid-download',
+        )
+        const item = figure.querySelector<HTMLButtonElement>(
+            '[data-menu="download"] .mermaid-export-item[aria-label="Download diagram as SVG"]',
+        )
+        assert.ok(trigger && item)
+
+        const originalError = console.error
+        const originalSetTimeout = window.setTimeout
+        const errors: unknown[][] = []
+        console.error = (...args: unknown[]) => {
+            errors.push(args)
+        }
+        window.setTimeout = (() => 0) as typeof window.setTimeout
+        try {
+            item.click()
+            await Promise.resolve()
+            await Promise.resolve()
+            assert.equal(trigger.getAttribute('aria-invalid'), 'true')
+            assert.ok(errors.length >= 1)
+        } finally {
+            console.error = originalError
+            window.setTimeout = originalSetTimeout
+            dispose()
+            root.remove()
+        }
+    })
+
     it('opens menus with position:fixed so overflow ancestors cannot clip them', () => {
         const root = document.createElement('div')
         root.innerHTML = `
