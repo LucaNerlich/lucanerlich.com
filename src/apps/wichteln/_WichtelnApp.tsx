@@ -257,14 +257,16 @@ export default function WichtelnApp(): ReactNode {
             {error && (
                 <div className={styles.errorBanner} role="alert">
                     {error}
-                    <button
-                        type="button"
-                        className={styles.errorClose}
-                        onClick={clearError}
-                        aria-label={t('errorCloseAria')}
-                    >
-                        ×
-                    </button>
+                    {!duplicateMessage && (
+                        <button
+                            type="button"
+                            className={styles.errorClose}
+                            onClick={clearError}
+                            aria-label={t('errorCloseAria')}
+                        >
+                            ×
+                        </button>
+                    )}
                 </div>
             )}
 
