@@ -91,6 +91,8 @@ export default function MermaidPlayground(): ReactNode {
         const onKeyDown = (event: KeyboardEvent) => {
             const meta = event.metaKey || event.ctrlKey
             if (!meta || event.altKey) return
+            const target = event.target instanceof HTMLElement ? event.target : null
+            if (target?.closest('input, textarea, select, [contenteditable="true"], .cm-editor') || target?.isContentEditable) return
             const key = event.key.toLowerCase()
             if (key === 'z' && !event.shiftKey) {
                 event.preventDefault()
