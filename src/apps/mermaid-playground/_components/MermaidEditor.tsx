@@ -185,7 +185,7 @@ export default function MermaidEditor({
     const hostRef = useRef<HTMLDivElement>(null)
     const viewRef = useRef<EditorView | null>(null)
     const [wrap, setWrap] = useState(true)
-    const skipExternal = useRef(false)
+    const applyingExternal = useRef(false)
 
     const emitChange = useEffectEvent((next: string) => {
         onChange(next)
@@ -200,8 +200,7 @@ export default function MermaidEditor({
         if (!host) return
 
         const updateListener = EditorView.updateListener.of((update) => {
-            if (!update.docChanged) return
-            skipExternal.current = true
+            if (!update.docChanged || applyingExternal.current) return
             emitChange(update.state.doc.toString())
         })
 
@@ -268,15 +267,16 @@ export default function MermaidEditor({
     useEffect(() => {
         const view = viewRef.current
         if (!view) return
-        if (skipExternal.current) {
-            skipExternal.current = false
-            return
-        }
         const current = view.state.doc.toString()
         if (current === value) return
-        view.dispatch({
-            changes: {from: 0, to: current.length, insert: value},
-        })
+        applyingExternal.current = true
+        try {
+            view.dispatch({
+                changes: {from: 0, to: current.length, insert: value},
+            })
+        } finally {
+            applyingExternal.current = false
+        }
     }, [value])
 
     useEffect(() => {
