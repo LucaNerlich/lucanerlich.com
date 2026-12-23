@@ -116,7 +116,7 @@
 
 .primaryButton {
     background: var(--accent-strong);
-    color: #fff;
+    color: var(--bg);
     border: 1px solid var(--accent-strong);
     border-radius: 6px;
     padding: 0.5rem 1rem;
