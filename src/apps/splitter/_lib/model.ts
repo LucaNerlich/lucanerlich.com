@@ -3,7 +3,7 @@
 // reducer is a thin adapter and the rules are testable through one interface.
 
 import type {Action, AppState, Expense, ExpenseInput} from './types';
-import {MAX_EXPENSES, MAX_PEOPLE, equalSplit, newId} from './types';
+import {MAX_CENTS, MAX_EXPENSES, MAX_PEOPLE, equalSplit, newId} from './types';
 import {validateSplit} from './split';
 
 /**
@@ -26,7 +26,7 @@ const normalizeExpenseInput = (
     state: AppState,
     input: ExpenseInput,
 ): ExpenseInput | null => {
-    if (input.cents <= 0 || !Number.isSafeInteger(input.cents)) return null;
+    if (input.cents <= 0 || input.cents > MAX_CENTS || !Number.isSafeInteger(input.cents)) return null;
     if (!state.people.some(p => p.id === input.paidBy)) return null;
 
     const known = new Set(state.people.map(p => p.id));

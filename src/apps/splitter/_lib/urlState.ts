@@ -1,5 +1,6 @@
 import type {AppState, Currency, Expense, Person, Split} from './types';
 import {MAX_EXPENSES, MAX_PEOPLE, equalSplit, isCurrency, isWireSafePersonId, transferKey} from './types';
+import {MAX_CENTS} from './types';
 import {validateSplit} from './split';
 
 // Compact wire formats.
@@ -164,7 +165,7 @@ const toWireV3 = (state: AppState): WireV3 => {
                 const fromIdx = indexOf.get(from);
                 const toIdx = indexOf.get(to);
                 const cents = Number(centsRaw);
-                if (fromIdx === undefined || toIdx === undefined || !Number.isSafeInteger(cents)) {
+                if (fromIdx === undefined || toIdx === undefined || !Number.isSafeInteger(cents) || cents <= 0 || cents > MAX_CENTS) {
                     return null;
                 }
                 return [fromIdx, toIdx, cents] as [number, number, number];
@@ -179,7 +180,7 @@ const fromWireV1 = (w: WireV1): AppState => {
     const allIds = people.map(p => p.id);
     const expenses = dedupeExpenseIds(w.e
         .filter(([, , cents, paidBy]) =>
-            Number.isSafeInteger(cents) && cents > 0 && personIds.has(String(paidBy)),
+            Number.isSafeInteger(cents) && cents > 0 && cents <= MAX_CENTS && personIds.has(String(paidBy)),
         )
         .map(([id, description, cents, paidBy]): Expense => ({
             id: String(id),
@@ -200,7 +201,7 @@ const fromWireV2 = (w: WireV2): AppState => {
         .filter(row => {
             const cents = row[2];
             const paidBy = String(row[3]);
-            return Number.isSafeInteger(cents) && cents > 0 && personIds.has(paidBy);
+            return Number.isSafeInteger(cents) && cents > 0 && cents <= MAX_CENTS && personIds.has(paidBy);
         })
         .map((row): Expense | null => {
             const [id, description, cents, paidBy, participantsRaw, splitRaw] = row;
@@ -243,7 +244,7 @@ const fromWireV3 = (w: WireV3): AppState => {
             if (!Array.isArray(row)) return false;
             const cents = row[2];
             const paidBy = indexToId.get(Number(row[3]));
-            return Number.isSafeInteger(cents) && cents > 0 && paidBy !== undefined && personIds.has(paidBy);
+            return Number.isSafeInteger(cents) && cents > 0 && cents <= MAX_CENTS && paidBy !== undefined && personIds.has(paidBy);
         })
         .map((row): Expense | null => {
             const [id, description, cents, paidByIdx, participantsRaw, splitRaw] = row;
@@ -278,7 +279,7 @@ const fromWireV3 = (w: WireV3): AppState => {
             const from = indexToId.get(Number(row[0]));
             const to = indexToId.get(Number(row[1]));
             const cents = Number(row[2]);
-            if (from === undefined || to === undefined || !Number.isSafeInteger(cents) || cents <= 0) return null;
+            if (from === undefined || to === undefined || !Number.isSafeInteger(cents) || cents <= 0 || cents > MAX_CENTS) return null;
             return transferKey(from, to, cents);
         })
         .filter((key): key is string => !!key);

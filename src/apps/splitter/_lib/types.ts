@@ -80,6 +80,8 @@ export type Action =
 // always one it can read back.
 export const MAX_PEOPLE = 200;
 export const MAX_EXPENSES = 2000;
+/** Keep every expense and sum of MAX_EXPENSES within a safe 2-decimal double. */
+export const MAX_CENTS = Math.floor(Number.MAX_SAFE_INTEGER / MAX_EXPENSES);
 
 export const emptyState = (): AppState => ({
     v: 2,

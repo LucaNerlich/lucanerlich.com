@@ -1,11 +1,11 @@
 import type {AppState, Currency, Expense} from './types';
 import {decodeState, encodeState} from './urlState';
-import {formatMoney, formatSignedMoney} from './money';
+import {formatMoney, formatSignedMoney, centsToInput} from './money';
 import {indexPeople, nameFrom} from './people';
 import type {Transfer} from './settlement';
 import {summarize} from './settlement';
 import {validateSplit} from './split';
-import {isCurrency, isWireSafePersonId, transferKey} from './types';
+import {isCurrency, isWireSafePersonId, transferKey, MAX_CENTS} from './types';
 import type {Messages} from './messages';
 import {triggerDownload} from '../../../lib/download';
 
@@ -51,6 +51,7 @@ const isRestorable = (state: {
         typeof e === 'object' &&
         Number.isSafeInteger(e.cents)
         && e.cents > 0
+        && e.cents <= MAX_CENTS
         && typeof e.description === 'string'
         && typeof e.paidBy === 'string'
         && Array.isArray(e.participants)
@@ -70,6 +71,7 @@ const isRestorable = (state: {
             && ids.has(to)
             && Number.isSafeInteger(cents)
             && cents > 0
+            && cents <= MAX_CENTS
             && key === transferKey(from, to, cents);
     };
     return state.expenses.every(validExpense) && state.paidTransferKeys.every(validKey);
@@ -137,7 +139,7 @@ export const exportCsv = (state: AppState): string => {
     const header = ['description', 'amount', 'currency', 'paid_by', 'participants', 'split_mode'];
     const rows = state.expenses.map(e => {
         const participants = e.participants.map(id => nameFrom(names, id)).join(';');
-        const amount = (e.cents / 100).toFixed(2);
+        const amount = centsToInput(e.cents);
         return [
             csvEscape(e.description),
             amount,

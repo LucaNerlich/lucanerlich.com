@@ -1,4 +1,5 @@
 import type {Currency} from './types';
+import {MAX_CENTS} from './types';
 
 type Formatters = {
     money: Intl.NumberFormat;
@@ -50,7 +51,7 @@ export const toCents = (value: string): number | null => {
     const match = value.trim().match(/^(?=[.,]?\d)(\d*)(?:[.,](\d{0,2}))?$/);
     if (!match) return null;
     const cents = Number(match[1] || '0') * 100 + Number((match[2] ?? '').padEnd(2, '0'));
-    return Number.isSafeInteger(cents) ? cents : null;
+    return Number.isSafeInteger(cents) && cents <= MAX_CENTS ? cents : null;
 };
 
 export const fromCents = (cents: number): number => cents / 100;
@@ -72,4 +73,9 @@ export const amountExample = (currency: Currency = 'EUR'): string =>
     formattersFor(currency).example;
 
 /** Plain decimal string for inputs, always with a dot (form-safe). */
-export const centsToInput = (cents: number): string => (cents / 100).toFixed(2);
+export const centsToInput = (cents: number): string => {
+    const abs = Math.abs(cents);
+    const frac = abs % 100;
+    const whole = (abs - frac) / 100;
+    return `${cents < 0 ? '-' : ''}${whole}.${String(frac).padStart(2, '0')}`;
+};
