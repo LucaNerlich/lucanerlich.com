@@ -39,7 +39,7 @@ export function peleArchitectureIcon(
     name: string,
 ): string | null | undefined {
     if (name === 'blank') return ''
+    if (!Object.prototype.hasOwnProperty.call(PATHS, name)) return null
     const path = PATHS[name]
-    if (path === undefined) return null
     return `<path d="${path}" stroke="var(--_fg)" stroke-width="1.5"/>`
 }
