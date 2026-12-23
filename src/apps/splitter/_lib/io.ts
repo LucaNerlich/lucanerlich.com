@@ -17,10 +17,27 @@ const isRestorable = (state: {
     expenses: Expense[];
     paidTransferKeys: string[];
 }): boolean => {
+    if (
+        !Array.isArray(state.people) ||
+        !Array.isArray(state.expenses) ||
+        !Array.isArray(state.paidTransferKeys)
+    ) {
+        return false;
+    }
+    if (
+        !state.people.every(
+            p =>
+                p &&
+                typeof p === 'object' &&
+                typeof p.id === 'string' &&
+                isWireSafePersonId(p.id) &&
+                typeof p.name === 'string',
+        )
+    ) {
+        return false;
+    }
     const ids = new Set(state.people.map(p => p.id));
     if (ids.size !== state.people.length) return false;
-    // An id the codecs cannot carry would be dropped on the next round-trip.
-    if (!state.people.every(p => isWireSafePersonId(p.id))) return false;
     // A duplicate expense id makes the reducer edit and delete both rows at once.
     // Compare the normalized form: the wire format stringifies ids, so `5` and
     // `'5'` would import as the same row.
@@ -29,19 +46,30 @@ const isRestorable = (state: {
     }
     if (!isCurrency(state.currency)) return false;
     const validExpense = (e: Expense): boolean =>
+        e &&
+        typeof e === 'object' &&
         Number.isSafeInteger(e.cents)
         && e.cents > 0
-        && ids.has(e.paidBy)
+        && typeof e.description === 'string'
+        && typeof e.paidBy === 'string'
+        && Array.isArray(e.participants)
         && e.participants.length > 0
         && new Set(e.participants).size === e.participants.length
-        && e.participants.every(id => ids.has(id))
+        && e.participants.every(id => typeof id === 'string' && ids.has(id))
+        && !!e.split &&
+        typeof e.split === 'object'
         && !validateSplit(e.split, e.participants, e.cents);
     const validKey = (key: string): boolean => {
-        const [from, to, cents] = key.split('|');
+        if (typeof key !== 'string') return false;
+        const parts = key.split('|');
+        if (parts.length !== 3) return false;
+        const [from, to, centsRaw] = parts;
+        const cents = Number(centsRaw);
         return ids.has(from)
             && ids.has(to)
-            && Number.isSafeInteger(Number(cents))
-            && Number(cents) > 0;
+            && Number.isSafeInteger(cents)
+            && cents > 0
+            && key === transferKey(from, to, cents);
     };
     return state.expenses.every(validExpense) && state.paidTransferKeys.every(validKey);
 };
@@ -82,14 +110,14 @@ export const importJson = async (raw: string): Promise<AppState | null> => {
             if (!data.state || !Array.isArray(data.state.people) || !Array.isArray(data.state.expenses)) {
                 return null;
             }
-            return restore({
+            return await restore({
                 ...data.state,
                 v: 2 as const,
                 paidTransferKeys: data.state.paidTransferKeys ?? [],
             });
         }
         if (Array.isArray(data.people) && Array.isArray(data.expenses)) {
-            return restore({
+            return await restore({
                 v: 2 as const,
                 currency: data.currency ?? ('EUR' as const),
                 people: data.people,
