@@ -3,9 +3,9 @@
  * Assemble docker/coolify-nginx.conf for pasting into Coolify
  * (General → Custom Nginx Configuration).
  *
- * Reads dist/nginx-redirects.conf (emitted by `pnpm build` from redirects.ts)
- * and wraps it in a Coolify-friendly static-site server block with SSI enabled
- * for shared chrome fragments under /assets/chrome/.
+ * Reads docker/nginx.conf and dist/nginx-redirects.conf (emitted by `pnpm build`
+ * from redirects.ts), replaces the redirects include with the compiled redirect
+ * block, and prepends the Coolify setup notes.
  *
  * Coolify serves static publish dirs from /usr/share/nginx/html and listens
  * on 80 inside its nginx image. Redeploy after pasting so the config is baked
@@ -19,6 +19,7 @@ import path from 'node:path'
 
 const root = process.cwd()
 const redirectsPath = path.join(root, 'dist', 'nginx-redirects.conf')
+const nginxConfPath = path.join(root, 'docker', 'nginx.conf')
 const outPath = path.join(root, 'docker', 'coolify-nginx.conf')
 
 let redirects
@@ -37,7 +38,20 @@ const redirectsBody = redirects
     .join('\n')
     .trim()
 
-const conf = `# Coolify Custom Nginx Configuration
+let serverConf
+try {
+    serverConf = await fs.readFile(nginxConfPath, 'utf8')
+} catch {
+    console.error('Missing docker/nginx.conf — cannot assemble Coolify config.')
+    process.exit(1)
+}
+const includeLine = /^[ \t]*include \/etc\/nginx\/redirects\.d\/\*\.conf;[ \t]*$/m
+if (!includeLine.test(serverConf)) {
+    console.error('Missing redirects include in docker/nginx.conf')
+    process.exit(1)
+}
+
+const header = `# Coolify Custom Nginx Configuration
 # Paste this entire file into Coolify → Application → General →
 # "Custom Nginx Configuration", then Save and Redeploy (restart is not enough).
 #
@@ -57,116 +71,9 @@ const conf = `# Coolify Custom Nginx Configuration
 # Markdown: path-based \`*.md\` URLs always work; Accept: text/markdown needs the
 # maps below (http context). Redeploy after pasting so both take effect.
 
-# Prefer Markdown only when Accept lists it and does not also list HTML.
-# Path-based \`*.md\` requests always work regardless of Accept.
-map $http_accept $markdown_negotiate {
-    default                     "";
-    "~*text/html"               "";
-    "~*application/xhtml\\+xml"  "";
-    "~*text/markdown"           "md";
-    "~*text/x-markdown"         "md";
-}
-
-map "$markdown_negotiate:$uri" $md_file {
-    default                     "";
-    "~^md:/$"                   "/index.md";
-    "~^md:(?<path>.+?)/?$"      "$path.md";
-}
-
-server {
-    listen 80;
-    server_name _;
-
-    root /usr/share/nginx/html;
-    index index.html;
-
-    absolute_redirect off;
-
-    gzip on;
-    gzip_vary on;
-    gzip_min_length 1024;
-    gzip_types text/plain text/css text/markdown application/javascript application/json image/svg+xml;
-
-    add_header X-Content-Type-Options "nosniff" always;
-    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-
-    # Exact-match 301s from redirects.ts (Coolify production path).
-${indent(redirectsBody, 4)}
-
-    # Shared chrome fragments (topbar/sidebar). Not content-hashed; short cache.
-    location /assets/chrome/ {
-        ssi off;
-        try_files $uri =404;
-        add_header X-Content-Type-Options "nosniff" always;
-        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-        add_header Cache-Control "public, max-age=300";
-    }
-
-    location /assets/ {
-        try_files $uri =404;
-        add_header X-Content-Type-Options "nosniff" always;
-        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-        add_header Cache-Control "public, max-age=31536000, immutable";
-    }
-
-    location = /search-index.json {
-        try_files $uri =404;
-        add_header X-Content-Type-Options "nosniff" always;
-        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-        add_header Cache-Control "no-cache";
-    }
-
-    # Path-based Markdown: /foo/bar.md → emitted artifact next to the HTML route.
-    location ~* \\.md$ {
-        ssi off;
-        default_type "text/markdown; charset=utf-8";
-        try_files $uri =404;
-        add_header X-Content-Type-Options "nosniff" always;
-        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-        add_header Cache-Control "no-cache";
-        add_header Vary "Accept" always;
-    }
-
-    # Canonicalize page URLs: /foo/ → /foo (site root / unchanged).
-    # Exact redirect locations above still win for inventory from paths.
-    location ~ ^(.+)/$ {
-        return 301 $1$is_args$args;
-    }
-
-    location / {
-        # Accept: text/markdown (without text/html) → same artifact as *.md.
-        error_page 418 = @markdown;
-        if ($md_file != "") {
-            return 418;
-        }
-
-        ssi on;
-        ssi_types text/html;
-        # Prefer file, then directory index — omit $uri/ so nginx does not
-        # externally redirect clean URLs onto a trailing slash.
-        try_files $uri $uri/index.html =404;
-        add_header X-Content-Type-Options "nosniff" always;
-        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-        add_header Vary "Accept" always;
-    }
-
-    location @markdown {
-        ssi off;
-        default_type "text/markdown; charset=utf-8";
-        try_files $md_file =404;
-        add_header X-Content-Type-Options "nosniff" always;
-        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-        add_header Cache-Control "no-cache";
-        add_header Vary "Accept" always;
-    }
-
-    error_page 404 /404.html;
-    location = /404.html {
-        ssi on;
-        internal;
-    }
-}
 `
+
+const conf = header + serverConf.replace(includeLine, () => indent(redirectsBody, 4))
 
 await fs.mkdir(path.dirname(outPath), {recursive: true})
 await fs.writeFile(outPath, conf)
