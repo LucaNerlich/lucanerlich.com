@@ -30,6 +30,11 @@ interface RouteState {
 
 export default function App({ initialPath }: AppProps) {
   const [route, setRoute] = useState<RouteState>(() => initialRoute(initialPath))
+  const routeRef = useRef(route)
+  const applyRoute = useCallback((next: RouteState) => {
+    routeRef.current = next
+    setRoute(next)
+  }, [])
   const [searchOpen, setSearchOpen] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [scheme, setScheme] = useState<'light' | 'dark'>('light')
@@ -50,7 +55,7 @@ export default function App({ initialPath }: AppProps) {
     const currentPath = normalizePath(window.location.pathname)
     const finish = (bumpHtml: boolean) => {
       window.history.pushState(null, '', `${pathname}${url.search}${url.hash}`)
-      setRoute({ pathname, hash: url.hash })
+      applyRoute({ pathname, hash: url.hash })
       setSearchOpen(false)
       setSidebarOpen(false)
       if (bumpHtml) setHtmlVersion((value) => value + 1)
@@ -74,7 +79,7 @@ export default function App({ initialPath }: AppProps) {
     }
 
     finish(false)
-  }, [])
+  }, [applyRoute])
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -92,6 +97,12 @@ export default function App({ initialPath }: AppProps) {
   useEffect(() => {
     const onPopState = () => {
       const pathname = normalizePath(window.location.pathname)
+      const hash = window.location.hash
+      if (routeRef.current.pathname === pathname) {
+        if (routeRef.current.hash !== hash) applyRoute({ pathname, hash })
+        setSidebarOpen(false)
+        return
+      }
       if (pageMap[pathname]) {
         void ensurePageHtml(pathname)
           .then(() => setHtmlVersion((value) => value + 1))
@@ -99,21 +110,18 @@ export default function App({ initialPath }: AppProps) {
             // Keep the route update even if content reload fails.
           })
           .finally(() => {
-            setRoute({ pathname, hash: window.location.hash })
+            applyRoute({ pathname, hash })
             setSidebarOpen(false)
           })
         return
       }
 
-      setRoute({
-        pathname,
-        hash: window.location.hash,
-      })
+      applyRoute({ pathname, hash })
       setSidebarOpen(false)
     }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
-  }, [])
+  }, [applyRoute])
 
   useEffect(() => {
     if (typeof window === 'undefined') return
