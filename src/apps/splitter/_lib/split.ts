@@ -60,18 +60,19 @@ export const allocateByWeights = (
     let left = totalCents - assigned;
 
     // Highest fractional part first; ties broken by sorted id (already sorted).
+    // A floating-point floor can leave more than one cent per row, so cycle
+    // until the remainder is fully assigned.
     const order = [...rows].sort((a, b) => b.frac - a.frac || collator.compare(a.id, b.id));
-    for (const row of order) {
-        if (left <= 0) break;
-        row.base += 1;
+    for (let i = 0; left > 0; i += 1) {
+        order[i % order.length].base += 1;
         left -= 1;
     }
 
-    // Floating-point quotes can overshoot by a cent; take it back from the
-    // rows with the smallest fractional part so the sum stays exact.
+    // Floating-point quotes can overshoot; take excess back from the rows
+    // with the smallest fractional part so the sum stays exact.
     if (left < 0) {
-        for (const row of [...order].reverse()) {
-            if (left === 0) break;
+        for (let i = 0; left < 0; i += 1) {
+            const row = order[order.length - 1 - (i % order.length)];
             if (row.base > 0) {
                 row.base -= 1;
                 left += 1;

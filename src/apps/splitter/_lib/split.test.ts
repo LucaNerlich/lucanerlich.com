@@ -88,6 +88,24 @@ describe('allocateByWeights', () => {
         );
         assert.equal([...shares.values()].reduce((a, b) => a + b, 0), total);
     });
+
+    it('assigns every leftover cent when the remainder exceeds the row count', () => {
+        const total = 9007199254740320;
+        const shares = allocateByWeights(
+            total,
+            new Map([
+                ['p0', 0.0001],
+                ['p1', 10],
+                ['p2', 1e9],
+                ['p3', 1e-6],
+                ['p4', 1e-6],
+                ['p5', 1e-6],
+                ['p6', 1e-6],
+                ['p7', 1e7],
+            ]),
+        );
+        assert.equal([...shares.values()].reduce((a, b) => a + b, 0), total);
+    });
 });
 
 describe('allocateExpense modes', () => {
