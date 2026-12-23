@@ -162,6 +162,7 @@ export function useUrlState<S, A>({
     const wroteOnceRef = useRef(false);
     const userActedRef = useRef(false);
     const readyRef = useRef(false);
+    const versionRef = useRef(0);
     const codecRef = useRef(codec);
     codecRef.current = codec;
     const isHydrateRef = useRef(isHydrate);
@@ -180,6 +181,7 @@ export function useUrlState<S, A>({
     const dispatchUser = useCallback<Dispatch<A>>(
         action => {
             if (!readyRef.current) return;
+            versionRef.current += 1;
             userActedRef.current = true;
             if (isHydrateRef.current?.(action)) bumpHydrations();
             dispatch(action);
@@ -189,6 +191,7 @@ export function useUrlState<S, A>({
 
     useEffect(() => {
         let cancelled = false;
+        const version = ++versionRef.current;
         void (async () => {
             try {
                 // A valid shared link always wins; the fallback store only restores
@@ -200,7 +203,7 @@ export function useUrlState<S, A>({
                         bumpHydrations();
                         dispatch(hydrate(decoded));
                     },
-                    isCancelled: () => cancelled,
+                    isCancelled: () => cancelled || versionRef.current !== version,
                     hasUserActed: () => userActedRef.current,
                 });
                 if (hydrated) hadInitialStateRef.current = true;
@@ -223,10 +226,9 @@ export function useUrlState<S, A>({
     useEffect(() => {
         // Writes go through replaceState. Back/forward between shared links
         // fires popstate (query) and, for legacy links, hashchange.
-        let navigationSequence = 0;
         let cancelled = false;
         const onNavigate = () => {
-            const sequence = ++navigationSequence;
+            const version = ++versionRef.current;
             void (async () => {
                 const raw = storeRef.current!.read();
                 // An empty URL payload keeps the current state on purpose: it is
@@ -234,7 +236,7 @@ export function useUrlState<S, A>({
                 // would wipe it.
                 if (!raw) return;
                 const decoded = await Promise.resolve(codecRef.current.decode(raw));
-                if (!cancelled && sequence === navigationSequence && decoded) {
+                if (!cancelled && versionRef.current === version && decoded) {
                     bumpHydrations();
                     dispatch(hydrate(decoded));
                 }
