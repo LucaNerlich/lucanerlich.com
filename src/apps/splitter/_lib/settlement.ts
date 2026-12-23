@@ -33,6 +33,14 @@ export const expenseBreakdowns = (state: AppState): ExpenseBreakdown[] => {
     return out;
 };
 
+const addSafeCents = (a: number, b: number, label: string): number => {
+    const sum = a + b;
+    if (!Number.isSafeInteger(sum)) {
+        throw new RangeError(`${label} exceeds the safe integer cent range`);
+    }
+    return sum;
+};
+
 /**
  * Paid and owed per person, the two quantities `balancesFrom` nets out.
  * Exported for tests; the calculation panel reads paid/owed off `summarize()`.
@@ -49,9 +57,12 @@ export const paidAndOwed = (
     }
 
     for (const {expense, shares} of breakdowns) {
-        paid.set(expense.paidBy, (paid.get(expense.paidBy) ?? 0) + expense.cents);
+        paid.set(
+            expense.paidBy,
+            addSafeCents(paid.get(expense.paidBy) ?? 0, expense.cents, 'Paid total'),
+        );
         for (const [id, share] of shares) {
-            owed.set(id, (owed.get(id) ?? 0) + share);
+            owed.set(id, addSafeCents(owed.get(id) ?? 0, share, 'Owed total'));
         }
     }
 
@@ -110,7 +121,10 @@ export type Summary = {
 
 export const summarize = (state: AppState): Summary => {
     const breakdowns = expenseBreakdowns(state);
-    const totalCents = breakdowns.reduce((acc, b) => acc + b.expense.cents, 0);
+    let totalCents = 0;
+    for (const b of breakdowns) {
+        totalCents = addSafeCents(totalCents, b.expense.cents, 'Session total');
+    }
     const {paid, owed} = paidAndOwed(state, breakdowns);
     const balances = balancesFrom(paid, owed);
     const transfers = computeSettlement(balances);
