@@ -22,7 +22,13 @@ function createSsiMiddleware(distDir: string): Connect.NextHandleFunction {
   return (req, res, next) => {
     void (async () => {
       try {
-        const urlPath = decodeURIComponent((req.url ?? '/').split('?')[0] || '/')
+        let urlPath: string
+        try {
+          urlPath = decodeURIComponent((req.url ?? '/').split('?')[0] || '/')
+        } catch {
+          next()
+          return
+        }
         const filePath = resolveHtmlFile(distDir, urlPath)
         if (!filePath) {
           next()
