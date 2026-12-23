@@ -20,6 +20,18 @@ export function readHeadingId(node: Heading): string | undefined {
 }
 
 /**
+ * Heading id as rehype-slug assigns it: explicit `{#id}` wins, otherwise the
+ * text is slugged. rehype-slug never reserves existing ids in its slugger.
+ */
+export function headingDomId(
+  node: Heading,
+  text: string,
+  slugger: { slug: (value: string) => string },
+): string {
+  return readHeadingId(node) ?? slugger.slug(text)
+}
+
+/**
  * Strip trailing `{#id}` from heading text and set `data.hProperties.id` so
  * remark-rehype + rehype-slug keep that id (rehype-slug leaves existing ids).
  */
