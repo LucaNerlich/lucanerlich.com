@@ -57,4 +57,28 @@ describe('explicit heading ids', () => {
             ['foo', 'foo-1', 'bar', 'bar-1'],
         )
     })
+
+    it('reserves explicit ids on headings with empty text', async () => {
+        let headings: Array<{id: string}> = []
+        const file = await unified()
+            .use(remarkParse)
+            .use(remarkHeadingIds)
+            .use(() => (tree: Root) => {
+                headings = extractSearchTree(tree, {
+                    description: '',
+                    stripLeadingH1: true,
+                }).headings
+            })
+            .use(remarkRehype)
+            .use(rehypeSlug)
+            .use(rehypeStringify)
+            .process('## {#foo}\n\n## Foo\n\n## Bar {#bar}\n\n## Baz {#bar}\n\nBody')
+        const html = String(file)
+        const ids = [...html.matchAll(/<h2 id="([^"]+)"/g)].map((m) => m[1])
+        assert.deepEqual(ids, ['foo', 'foo-1', 'bar', 'bar-1'])
+        assert.deepEqual(
+            headings.map((heading) => heading.id),
+            ['foo-1', 'bar', 'bar-1'],
+        )
+    })
 })
