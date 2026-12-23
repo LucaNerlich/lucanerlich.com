@@ -35,6 +35,11 @@ describe('decodeState expense ids', () => {
         assert.deepEqual(decoded?.expenses.map(e => e.description), ['first']);
     });
 
+    it('falls back to EUR when the v3 currency slot is not a string', async () => {
+        const decoded = await decodeState(legacy([3, ['USD'], people, [], []]));
+        assert.equal(decoded?.currency, 'EUR');
+    });
+
     it('keeps one row per id in a v3 payload', async () => {
         const decoded = await decodeState(legacy([
             3,
