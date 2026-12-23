@@ -33,3 +33,10 @@ export function routeFromFilePath(relNoExt: string, isIndex: boolean): string {
   const segments = isIndex ? parts.slice(0, -1) : parts
   return segments.length > 0 ? `/${segments.join('/')}` : '/'
 }
+
+/** Resolve the public route for a page, validating slug or filesystem path. */
+export function resolvePageRoute(pathRoute: string, rel: string, slug?: string): string {
+  return slug
+    ? normalizeRoute(slug, `${rel} slug`)
+    : normalizeRoute(pathRoute, `${rel} path (set a slug or rename the file)`)
+}
