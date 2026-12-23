@@ -67,13 +67,10 @@ export function listNamedDrafts(): NamedDraft[] {
 import {getStorage, setStorage} from '../../../lib/storage'
 
 function writeDrafts(drafts: NamedDraft[]): boolean {
-    const clipped = drafts
-        .slice()
-        .sort((a, b) => b.updatedAt - a.updatedAt)
-        .slice(0, MAX_NAMED_DRAFTS)
+    const ordered = drafts.slice().sort((a, b) => b.updatedAt - a.updatedAt)
     return setStorage(
         DRAFTS_STORAGE_KEY,
-        JSON.stringify({drafts: clipped}),
+        JSON.stringify({drafts: ordered}),
     )
 }
 
@@ -97,6 +94,7 @@ export function saveNamedDraft(
             return writeDrafts(drafts) ? next : null
         }
     }
+    if (drafts.length >= MAX_NAMED_DRAFTS) return null
     const created: NamedDraft = {
         id: newId(),
         name: clampName(name),
