@@ -69,7 +69,7 @@ import {
   validateRedirects,
   type FlatRedirect,
 } from './redirects.ts'
-import { normalizeRoute, routeFromFilePath } from './routes.ts'
+import { resolvePageRoute, routeFromFilePath } from './routes.ts'
 import {
   buildSearchItems,
   compactSearchItem,
@@ -655,9 +655,7 @@ async function readPage(
   const segments = isIndex ? parts.slice(0, -1) : parts
   const folderSegments = isIndex ? segments : segments.slice(0, -1)
   const pathRoute = routeFromFilePath(relNoExt, isIndex)
-  const route = frontmatter.slug
-    ? normalizeRoute(frontmatter.slug, `${rel} slug`)
-    : pathRoute
+  const route = resolvePageRoute(pathRoute, rel, frontmatter.slug)
 
   const chain = folderChain(rel).map((folder) => folders.get(folder) ?? {})
   const draft = frontmatter.draft === true || chain.some((folder) => folder.draft === true)
