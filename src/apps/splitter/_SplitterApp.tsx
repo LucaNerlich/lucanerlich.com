@@ -47,16 +47,15 @@ const SplitterApp: React.FC = () => {
                 one: Parameters<typeof t>[0],
                 many: Parameters<typeof t>[0],
                 n: number,
-            ): string => n === 1 ? t(one) : t(many, {count: n});
+            ): string => n === 1 ? t(one) : t(many).replace('{count}', String(n));
             const parts = [
                 deleted > 0 ? count('removePersonPaidDeletedOne', 'removePersonPaidDeleted', deleted) : '',
                 resplit > 0 ? count('removePersonJoinedResplitOne', 'removePersonJoinedResplit', resplit) : '',
             ].filter(Boolean);
             const ok = window.confirm(
-                t('removePersonConfirm', {
-                    parts: parts.join(t('listJoin')),
-                    name: person.name,
-                }),
+                t('removePersonConfirm')
+                    .replace('{parts}', () => parts.join(t('listJoin')))
+                    .replace('{name}', () => person.name),
             );
             if (!ok) return false;
         }
