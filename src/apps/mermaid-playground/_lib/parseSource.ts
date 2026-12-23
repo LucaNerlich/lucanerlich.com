@@ -292,10 +292,15 @@ function parseClass(source: string): ClassDraft {
     for (const line of lines) {
         const trimmed = line.trim()
         if (!trimmed || /^classDiagram\b/i.test(trimmed)) continue
-        const open = trimmed.match(/^class\s+([A-Za-z][\w]*)\s*\{?$/)
+        const open = trimmed.match(/^class\s+([A-Za-z][\w]*)\s*(\{)?$/)
         if (open) {
             flush()
-            current = {id: open[1], members: []}
+            if (open[2]) {
+                draft.classes = draft.classes.filter((entry) => entry.id !== open[1])
+                current = {id: open[1], members: []}
+            } else if (!draft.classes.some((entry) => entry.id === open[1])) {
+                draft.classes.push({id: open[1], members: []})
+            }
             continue
         }
         if (trimmed === '{') continue

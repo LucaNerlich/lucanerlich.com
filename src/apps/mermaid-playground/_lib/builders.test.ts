@@ -177,6 +177,22 @@ describe('parseSourceIntoBuilder', () => {
         assert.equal(parsed?.kind, 'er')
     })
 
+    it('parses class declarations without member braces', () => {
+        const parsed = parseSourceIntoBuilder(
+            'classDiagram\nclass Animal\nclass Dog\nAnimal <|-- Dog',
+        )
+        assert.equal(parsed?.kind, 'class')
+        if (parsed?.kind !== 'class') return
+        assert.deepEqual(
+            parsed.draft.classes.map((entry) => entry.id),
+            ['Animal', 'Dog'],
+        )
+        assert.ok(parsed.draft.classes.every((entry) => entry.members.length === 0))
+        assert.equal(parsed.draft.relations.length, 1)
+        assert.equal(parsed.draft.relations[0].from, 'Animal')
+        assert.equal(parsed.draft.relations[0].to, 'Dog')
+    })
+
     it('returns null for unknown syntax', () => {
         assert.equal(parseSourceIntoBuilder('not a diagram'), null)
     })
