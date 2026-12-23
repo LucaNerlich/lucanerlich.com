@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {describe, it} from 'node:test'
 import {normalizeRoute, resolvePageRoute, routeFromFilePath} from './routes.ts'
+import {expandRedirects} from './redirects.ts'
 
 describe('filesystem route validation', () => {
     it('fails invalid filename-derived routes with slug guidance', () => {
@@ -25,5 +26,13 @@ describe('filesystem route validation', () => {
         assert.throws(() => normalizeRoute('/foo/..'), /must not contain/)
         assert.throws(() => normalizeRoute('/a/./b'), /must not contain/)
         assert.throws(() => resolvePageRoute('/', 'x.md', '../escape'), /must not contain/)
+        assert.throws(
+            () => expandRedirects([{from: '/../escape', to: '/'}]),
+            /must not contain/,
+        )
+        assert.throws(
+            () => expandRedirects([{from: '/old', to: '/foo/..'}]),
+            /must not contain/,
+        )
     })
 })
