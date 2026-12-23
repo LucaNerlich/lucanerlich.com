@@ -10,6 +10,7 @@ import {
     settlementSummaryText,
 } from '../_lib/io';
 import styles from '../splitter.module.css';
+import {escapeHtml} from '../../../../scripts/escape-html.mjs';
 
 type Props = {
     state: AppState;
@@ -147,12 +148,5 @@ const SessionBar: React.FC<Props> = ({
         </div>
     );
 };
-
-const escapeHtml = (value: string): string =>
-    value
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
 
 export default SessionBar;
