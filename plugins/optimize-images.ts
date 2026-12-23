@@ -189,7 +189,7 @@ export async function optimizeImageFile(
 
   let pipeline = sharp(file, { failOn: 'none' }).rotate()
   const metadata = await pipeline.metadata()
-  const width = metadata.width ?? 0
+  const width = (metadata.autoOrient ?? metadata).width ?? 0
   if (width > options.maxWidth) {
     pipeline = pipeline.resize({
       width: options.maxWidth,
