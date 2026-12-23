@@ -1,6 +1,7 @@
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import type { Connect } from 'vite'
+import { isInsideDir } from './path-containment.ts'
 import { normalizeRoute } from './routes.ts'
 
 export const MARKDOWN_CONTENT_TYPE = 'text/markdown; charset=utf-8'
@@ -175,8 +176,7 @@ export function createDistMarkdownMiddleware(
     base,
     getMarkdown: async (route) => {
       const file = path.join(distDir, markdownArtifactPath(route))
-      const relative = path.relative(distDir, file)
-      if (relative.startsWith('..') || path.isAbsolute(relative)) return null
+      if (!isInsideDir(distDir, file)) return null
       try {
         return await fs.readFile(file, 'utf8')
       } catch {
