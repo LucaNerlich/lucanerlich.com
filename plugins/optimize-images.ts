@@ -5,6 +5,9 @@ import type { Plugin } from 'vite'
 
 export const RASTER_EXTENSIONS: ReadonlySet<string> = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif'])
 
+/** Output folder for docs images, relative to `dist/`. */
+export const DOCS_ASSET_DIR = 'assets/docs'
+
 /** Lightbox variants are already sized and encoded; the inline optimizer must skip them. */
 export const LIGHTBOX_VARIANT_SUFFIX = '.lightbox.webp'
 
@@ -180,14 +183,14 @@ export async function optimizeImagesInDir(
   return results
 }
 
-export async function optimizeImageFile(
-  file: string,
+export async function optimizeImageBuffer(
+  content: Buffer,
+  extension: string,
   options: { maxWidth: number; quality: number },
-): Promise<ImageOptimizeResult | null> {
-  const before = (await fs.stat(file)).size
-  const extension = path.extname(file).toLowerCase()
-
-  let pipeline = sharp(file, { failOn: 'none' }).rotate()
+): Promise<Buffer | null> {
+  const ext = extension.toLowerCase()
+  if (!RASTER_EXTENSIONS.has(ext)) return null
+  let pipeline = sharp(content, { failOn: 'none' }).rotate()
   const metadata = await pipeline.metadata()
   const width = (metadata.autoOrient ?? metadata).width ?? 0
   if (width > options.maxWidth) {
@@ -197,7 +200,7 @@ export async function optimizeImageFile(
     })
   }
 
-  switch (extension) {
+  switch (ext) {
     case '.jpg':
     case '.jpeg':
       pipeline = pipeline.jpeg({ quality: options.quality, mozjpeg: true })
@@ -216,10 +219,19 @@ export async function optimizeImageFile(
   }
 
   const output = await pipeline.toBuffer()
-  if (output.byteLength >= before) return null
+  return output.byteLength < content.byteLength ? output : null
+}
+
+export async function optimizeImageFile(
+  file: string,
+  options: { maxWidth: number; quality: number },
+): Promise<ImageOptimizeResult | null> {
+  const content = await fs.readFile(file)
+  const output = await optimizeImageBuffer(content, path.extname(file), options)
+  if (!output) return null
 
   await fs.writeFile(file, output)
-  return { file, before, after: output.byteLength }
+  return { file, before: content.byteLength, after: output.byteLength }
 }
 
 async function listRasterFiles(rootDir: string): Promise<string[]> {
@@ -236,6 +248,8 @@ async function listRasterFiles(rootDir: string): Promise<string[]> {
     for (const entry of entries) {
       const abs = path.join(dir, entry.name)
       if (entry.isDirectory()) {
+        const rel = path.relative(rootDir, abs).split(path.sep).join('/')
+        if (rel === DOCS_ASSET_DIR) continue
         await walk(abs)
         continue
       }

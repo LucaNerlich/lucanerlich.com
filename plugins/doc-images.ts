@@ -5,12 +5,16 @@ import sharp from 'sharp'
 import { visit } from 'unist-util-visit'
 import type { Element, Root as HastRoot } from 'hast'
 import {
+  DOCS_ASSET_DIR,
   LIGHTBOX_VARIANT_SUFFIX,
   RASTER_EXTENSIONS,
-  lightboxVariantKey,
   lightboxVariantSize,
+  optimizeImageBuffer,
+  renderLightboxVariant,
   type ImageOptimizeSettings,
 } from './optimize-images.ts'
+
+export { DOCS_ASSET_DIR }
 
 const IMAGE_TYPES: ReadonlyMap<string, string> = new Map([
   ['.apng', 'image/apng'],
@@ -26,9 +30,6 @@ const IMAGE_TYPES: ReadonlyMap<string, string> = new Map([
 
 /** Obsidian's per-note attachment folder (`attachmentFolderPath: ./_attachments`). */
 export const ATTACHMENTS_FOLDER = '_attachments'
-
-/** Output folder for docs images, relative to the Vite base / `dist/`. */
-export const DOCS_ASSET_DIR = 'assets/docs'
 
 export type WarnLogger = { warn(message: string): void }
 
@@ -132,11 +133,8 @@ export interface LightboxVariant {
 }
 
 export interface LightboxVariantSource {
-  /** Absolute source path. */
-  file: string
-  width: number
-  height: number
-  quality: number
+  /** Rendered WebP bytes emitted under the hashed filename. */
+  source: Buffer
 }
 
 export type LightboxVariantSettings = Pick<
@@ -149,8 +147,8 @@ export interface DocsAssets {
   url(rel: string): Promise<string>
   /** Lightbox variant for a public URL returned by `url()`, if the image needs one. */
   lightbox(url: string): LightboxVariant | undefined
-  /** Emitted file name (e.g. `assets/docs/name-hash.png`) → absolute source path. */
-  files: Map<string, string>
+  /** Emitted file name (e.g. `assets/docs/name-hash.png`) → source path or optimized bytes. */
+  files: Map<string, string | Buffer>
   /** Emitted lightbox variant file name → source and target size. */
   variants: Map<string, LightboxVariantSource>
 }
@@ -165,8 +163,9 @@ export function createDocsAssets(
   docsRoot: string,
   base: string,
   lightbox?: LightboxVariantSettings | null,
+  logger?: WarnLogger,
 ): DocsAssets {
-  const files = new Map<string, string>()
+  const files = new Map<string, string | Buffer>()
   const variants = new Map<string, LightboxVariantSource>()
   const lightboxByUrl = new Map<string, LightboxVariant>()
   const urls = new Map<string, Promise<string>>()
@@ -174,8 +173,12 @@ export function createDocsAssets(
   const register = async (rel: string) => {
     const absPath = path.join(docsRoot, ...rel.split('/'))
     const content = await fs.readFile(absPath)
-    const hash = createHash('sha256').update(content).digest('hex').slice(0, 10)
     const extension = path.posix.extname(rel)
+    const optimized = lightbox
+      ? await optimizeImageBuffer(content, extension, lightbox)
+      : null
+    const output = optimized ?? content
+    const hash = createHash('sha256').update(output).digest('hex').slice(0, 10)
     const stem =
       path.posix
         .basename(rel, extension)
@@ -184,19 +187,24 @@ export function createDocsAssets(
         .replace(/^-+|-+$/g, '')
         .toLowerCase() || 'image'
     const fileName = `${DOCS_ASSET_DIR}/${stem}-${hash}${extension.toLowerCase()}`
-    files.set(fileName, absPath)
+    files.set(fileName, optimized ?? absPath)
     const url = `${base}${fileName}`
 
     if (lightbox && RASTER_EXTENSIONS.has(extension.toLowerCase())) {
       const size = await measureLightboxVariant(content, lightbox)
       if (size) {
+        const variantSource = await renderLightboxVariant(
+          absPath,
+          size,
+          lightbox.quality,
+          logger,
+        )
         const variantHash = createHash('sha256')
-          .update(content)
-          .update(lightboxVariantKey(size, lightbox.quality))
+          .update(variantSource)
           .digest('hex')
           .slice(0, 10)
         const variantName = `${DOCS_ASSET_DIR}/${stem}-${variantHash}${LIGHTBOX_VARIANT_SUFFIX}`
-        variants.set(variantName, { file: absPath, ...size, quality: lightbox.quality })
+        variants.set(variantName, { source: variantSource })
         lightboxByUrl.set(url, { url: `${base}${variantName}`, ...size })
       }
     }
