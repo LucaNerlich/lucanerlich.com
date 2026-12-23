@@ -4,7 +4,7 @@ let cachedItems: SearchItem[] | null = null
 let inflight: Promise<SearchItem[]> | null = null
 
 function searchIndexUrl(): string {
-  return `${import.meta.env.BASE_URL}search-index.json`
+  return `${import.meta.env?.BASE_URL ?? '/'}search-index.json`
 }
 
 /**
@@ -12,7 +12,7 @@ function searchIndexUrl(): string {
  * Safe to call repeatedly; shares one in-flight request and session cache.
  */
 export function prefetchSearchIndex(): void {
-  void loadSearchIndex()
+  void loadSearchIndex().catch(() => {})
 }
 
 /** Fetch (or reuse) the search index items for the palette. */
