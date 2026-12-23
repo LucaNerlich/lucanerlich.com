@@ -47,13 +47,9 @@ export default function WichtelnApp(): ReactNode {
     useEffect(() => {
         setLocale(detectLocale())
         const readStoredState = () => {
-            try {
-                const parsed = parseWichtelnStorage(getItem<unknown>(STORAGE_KEY))
-                setParticipants(parsed ? parsed.participants : [])
-                setAssignments(parsed ? parsed.assignments : [])
-            } catch {
-                removeItem(STORAGE_KEY)
-            }
+            const parsed = parseWichtelnStorage(getItem<unknown>(STORAGE_KEY))
+            setParticipants(parsed ? parsed.participants : [])
+            setAssignments(parsed ? parsed.assignments : [])
         }
         readStoredState()
         setHydrated(true)
