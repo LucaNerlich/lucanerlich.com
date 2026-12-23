@@ -12,7 +12,7 @@ function searchIndexUrl(): string {
  * Safe to call repeatedly; shares one in-flight request and session cache.
  */
 export function prefetchSearchIndex(): void {
-  void loadSearchIndex()
+  void loadSearchIndex().catch(() => {})
 }
 
 /** Fetch (or reuse) the search index items for the palette. */

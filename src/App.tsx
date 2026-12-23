@@ -461,12 +461,16 @@ function Article({ page, previous, next, appsLayout = false }: ArticleProps) {
         const name = element.dataset.demo
         if (!name || !isDemoName(name)) continue
 
-        const Component = await demoLoaders[name]()
-        if (cancelled) return
+        try {
+          const Component = await demoLoaders[name]()
+          if (cancelled) return
 
-        const root = createRoot(element)
-        roots.push(root)
-        root.render(<Component />)
+          const root = createRoot(element)
+          roots.push(root)
+          root.render(<Component />)
+        } catch (error) {
+          console.error(`[docs] Failed to mount demo "${name}"`, error)
+        }
       }
     }
 
