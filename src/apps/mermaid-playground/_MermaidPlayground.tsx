@@ -177,15 +177,11 @@ export default function MermaidPlayground(): ReactNode {
             setShareMeta(null)
             return
         }
-        if (result.url) {
-            const url = result.url
-            const encoded = new URL(url).searchParams.get('s') ?? ''
-            setShareMeta(
-                `Link copied · ${url.length} chars (payload ${encoded.length})`,
-            )
-        } else {
-            setShareMeta('Link copied')
-        }
+        const url = result.url
+        const encoded = new URL(url).searchParams.get('s') ?? ''
+        setShareMeta(
+            `Link copied · ${url.length} chars (payload ${encoded.length})`,
+        )
         setCopied(true)
         window.setTimeout(() => setCopied(false), 1800)
         setBanner(null)

@@ -15,7 +15,7 @@ import {
     persistSource,
     resolveInitialSource,
 } from './persist'
-import {buildShareUrl} from './shareCodec'
+import {writeEncodedToUrl} from './shareCodec'
 
 export type PlaygroundSourceApi = {
     source: string
@@ -28,7 +28,7 @@ export type PlaygroundSourceApi = {
     commit: (next: string) => void
     undo: () => void
     redo: () => void
-    copyShareUrl: () => Promise<{ok: boolean; url?: string}>
+    copyShareUrl: () => Promise<{ok: true; url: string} | {ok: false}>
 }
 
 /**
@@ -162,13 +162,17 @@ export function usePlaygroundSource(): PlaygroundSourceApi {
         void persistSource(value)
     }, [clearTimers])
 
-    const copyShareUrl = useCallback(async (): Promise<{ok: boolean; url?: string}> => {
+    const copyShareUrl = useCallback(async (): Promise<{ok: true; url: string} | {ok: false}> => {
         clearTimers()
         const value = sourceRef.current
         setHistory((prev) => pushEntry(prev, value))
         try {
-            await persistSource(value)
-            const shareUrl = await buildShareUrl(window.location.href, value)
+            const encoded = await persistSource(value)
+            if (encoded === null) return {ok: false}
+            const shareUrl = writeEncodedToUrl(
+                new URL(window.location.href),
+                encoded,
+            ).toString()
             await navigator.clipboard.writeText(shareUrl)
             return {ok: true, url: shareUrl}
         } catch {
