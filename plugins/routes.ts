@@ -18,6 +18,12 @@ export function normalizeRoute(value: string, source = 'route'): string {
     route = route.replace(/\/+$/, '')
   }
 
+  if (route.split('/').some((segment) => segment === '.' || segment === '..')) {
+    throw new Error(
+      `[docs] ${source}: route "${value}" must not contain "." or ".." segments`,
+    )
+  }
+
   if (route !== '/' && !/^\/(?:[A-Za-z0-9._~-]+)(?:\/[A-Za-z0-9._~-]+)*$/.test(route)) {
     throw new Error(
       `[docs] ${source}: invalid route "${value}" (use path segments like /foo/bar)`,
