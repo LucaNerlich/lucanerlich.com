@@ -47,6 +47,7 @@ import {
 import {
   applyHeadingIds,
   headingDomId,
+  readHeadingId,
   remarkHeadingIds,
 } from './heading-ids.ts'
 import {
@@ -1059,7 +1060,9 @@ function headingAnchors(tree: Root): HeadingAnchor[] {
   visit(tree, 'heading', (node: Heading) => {
     if (node === leading && node.depth === 1) return
     const text = cleanText(obsidianPlainText(mdastToString(node)))
-    if (text) anchors.push({ text, id: headingDomId(node, text, slugger) })
+    if (!text && !readHeadingId(node)) return
+    const id = headingDomId(node, text, slugger)
+    if (text) anchors.push({ text, id })
   })
   const title = leadingH1(tree)
   if (title) anchors.push({ text: title, id: '' })
