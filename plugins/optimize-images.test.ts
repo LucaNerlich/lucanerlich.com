@@ -128,4 +128,27 @@ describe('optimizeImageFile', () => {
             await rm(dir, {recursive: true, force: true})
         }
     })
+
+    it('skips multi-page animated images to preserve frames', async () => {
+        const frame = async (seed: number) => {
+            const data = Buffer.alloc(32 * 32 * 4)
+            for (let i = 0; i < data.length; i += 1) data[i] = (i * seed) % 256
+            return sharp(data, {raw: {width: 32, height: 32, channels: 4}})
+                .png()
+                .toBuffer()
+        }
+        const frames = [await frame(31), await frame(67)]
+        const animated = await sharp(frames, {join: {animated: true}})
+            .webp({quality: 100})
+            .toBuffer()
+        const metadata = await sharp(animated, {animated: true}).metadata()
+        assert.ok((metadata.pages ?? 1) > 1, 'fixture is multi-page')
+        assert.equal(
+            await optimizeImageBuffer(animated, '.webp', {maxWidth: 16, quality: 80}),
+            null,
+        )
+
+        const still = await rawImage(64, 32).webp({quality: 100}).toBuffer()
+        assert.ok(await optimizeImageBuffer(still, '.webp', {maxWidth: 16, quality: 80}))
+    })
 })
