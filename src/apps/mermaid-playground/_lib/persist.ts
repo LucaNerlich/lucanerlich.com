@@ -69,12 +69,17 @@ export async function resolveInitialSource(): Promise<string> {
     return readLocalSource() ?? DEFAULT_SOURCE
 }
 
+let latestPersist = 0
+
 export async function persistSource(source: string): Promise<void> {
     writeLocalSource(source)
+    const token = ++latestPersist
     try {
         const encoded = await encodeSource(source)
+        if (token !== latestPersist) return
         replaceUrlSource(encoded)
     } catch {
-        // Keep local draft even when the URL payload cannot be written.
+        // Keep local draft and clear any stale share payload so reload uses it.
+        if (token === latestPersist) replaceUrlSource('')
     }
 }
