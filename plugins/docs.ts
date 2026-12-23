@@ -407,6 +407,10 @@ async function buildDocs(
     const key = stripMarkdownExtension(page.rel)
     if (page.draft) {
       draftKeys.add(key)
+      if (page.isIndex) {
+        const folderKey = page.folderSegments.join('/')
+        if (folderKey) draftKeys.add(folderKey)
+      }
       continue
     }
     routeMap.set(key, page.route)
