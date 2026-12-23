@@ -278,5 +278,5 @@ export const formatError = (messages: Messages, error: MessageError): string => 
             ? value.toLocaleString(undefined, {maximumFractionDigits: 3})
             : String(value);
     }
-    return interpolate(messages.t(error.key), params);
+    return messages.t(error.key, params);
 };
