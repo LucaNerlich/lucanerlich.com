@@ -1,4 +1,5 @@
 import { Component, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createElement, type ComponentType } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { nav, pageMap, site } from 'virtual:docs'
 import ContentLightbox from './components/ContentLightbox'
@@ -8,6 +9,7 @@ import Toc from './components/Toc'
 import Topbar from './components/Topbar'
 import { ArrowIcon, HomeIcon } from './components/Icons'
 import { demoLoaders, isDemoName } from './demos/registry'
+import { mountIslands } from './lib/mountIslands'
 import type { DocsPage, NavPage } from './lib/content'
 import { flattenNav } from './lib/nav'
 import { planPopState } from './lib/popstate'
@@ -455,26 +457,24 @@ function Article({ page, previous, next, appsLayout = false }: ArticleProps) {
     const roots: Root[] = []
     const disposeMermaid = enhanceMermaidDiagrams(container)
 
-    const mountIslands = async () => {
-      const nodes = container.querySelectorAll<HTMLElement>('[data-demo]')
-      for (const element of nodes) {
-        const name = element.dataset.demo
-        if (!name || !isDemoName(name)) continue
-
-        try {
-          const Component = await demoLoaders[name]()
-          if (cancelled) return
-
-          const root = createRoot(element)
-          roots.push(root)
-          root.render(<Component />)
-        } catch (error) {
-          console.error(`[docs] Failed to mount demo "${name}"`, error)
-        }
-      }
-    }
-
-    void mountIslands()
+    const items = Array.from(container.querySelectorAll<HTMLElement>('[data-demo]'))
+      .map((element) => ({ element, name: element.dataset.demo }))
+      .filter(
+        (item): item is { element: HTMLElement; name: string } =>
+          Boolean(item.name && isDemoName(item.name)),
+      )
+    void mountIslands(items, {
+      load: (name) => demoLoaders[name as keyof typeof demoLoaders](),
+      shouldCancel: () => cancelled,
+      mount: ({ element }, Component) => {
+        const root = createRoot(element)
+        roots.push(root)
+        root.render(createElement(Component as ComponentType))
+      },
+      onError: (name, error) => {
+        console.error(`[docs] Failed to mount demo "${name}"`, error)
+      },
+    })
 
     return () => {
       cancelled = true
