@@ -97,16 +97,22 @@ ${indent(redirectsBody, 4)}
     location /assets/chrome/ {
         ssi off;
         try_files $uri =404;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
         add_header Cache-Control "public, max-age=300";
     }
 
     location /assets/ {
         try_files $uri =404;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
         add_header Cache-Control "public, max-age=31536000, immutable";
     }
 
     location = /search-index.json {
         try_files $uri =404;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
         add_header Cache-Control "no-cache";
     }
 
@@ -115,6 +121,8 @@ ${indent(redirectsBody, 4)}
         ssi off;
         default_type "text/markdown; charset=utf-8";
         try_files $uri =404;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
         add_header Cache-Control "no-cache";
         add_header Vary "Accept" always;
     }
@@ -122,7 +130,7 @@ ${indent(redirectsBody, 4)}
     # Canonicalize page URLs: /foo/ → /foo (site root / unchanged).
     # Exact redirect locations above still win for inventory from paths.
     location ~ ^(.+)/$ {
-        return 301 $1;
+        return 301 $1$is_args$args;
     }
 
     location / {
@@ -143,6 +151,8 @@ ${indent(redirectsBody, 4)}
         ssi off;
         default_type "text/markdown; charset=utf-8";
         try_files $md_file =404;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
         add_header Cache-Control "no-cache";
         add_header Vary "Accept" always;
     }
