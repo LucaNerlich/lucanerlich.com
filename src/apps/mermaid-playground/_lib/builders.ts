@@ -123,7 +123,7 @@ export type SequenceDraft = {
 function sequenceArrow(kind: SequenceArrow): string {
     switch (kind) {
         case 'async':
-            return '-->>'
+            return '-)'
         case 'reply':
             return '-->>'
         default:

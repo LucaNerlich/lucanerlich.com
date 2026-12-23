@@ -159,14 +159,18 @@ function parseSequence(source: string): SequenceDraft {
         }
 
         const message = trimmed.match(
-            /^([A-Za-z][\w]*)\s*(-->>|->>|--x|-x)\s*([A-Za-z][\w]*)\s*:\s*(.+)$/,
+            /^([A-Za-z][\w]*)\s*(-->>|->>|--x|-x|--\)|-\))\s*([A-Za-z][\w]*)\s*:\s*(.+)$/,
         )
         if (message) {
             const from = message[1]
             const to = message[3]
             const arrowToken = message[2]
             const arrow: SequenceArrow =
-                arrowToken.startsWith('--') ? 'reply' : 'sync'
+                arrowToken === '-)' || arrowToken === '--)'
+                    ? 'async'
+                    : arrowToken.startsWith('--')
+                      ? 'reply'
+                      : 'sync'
             for (const id of [from, to]) {
                 if (!seen.has(id)) {
                     seen.add(id)
