@@ -28,7 +28,7 @@ export type PlaygroundSourceApi = {
     commit: (next: string) => void
     undo: () => void
     redo: () => void
-    copyShareUrl: () => Promise<boolean>
+    copyShareUrl: () => Promise<{ok: boolean; url?: string}>
 }
 
 /**
@@ -162,7 +162,7 @@ export function usePlaygroundSource(): PlaygroundSourceApi {
         void persistSource(value)
     }, [clearTimers])
 
-    const copyShareUrl = useCallback(async (): Promise<boolean> => {
+    const copyShareUrl = useCallback(async (): Promise<{ok: boolean; url?: string}> => {
         clearTimers()
         const value = sourceRef.current
         setHistory((prev) => pushEntry(prev, value))
@@ -170,9 +170,9 @@ export function usePlaygroundSource(): PlaygroundSourceApi {
             await persistSource(value)
             const shareUrl = await buildShareUrl(window.location.href, value)
             await navigator.clipboard.writeText(shareUrl)
-            return true
+            return {ok: true, url: shareUrl}
         } catch {
-            return false
+            return {ok: false}
         }
     }, [clearTimers])
 

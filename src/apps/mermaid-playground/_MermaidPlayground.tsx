@@ -17,7 +17,6 @@ import PreviewPane, {
 } from './_components/PreviewPane'
 import {DEFAULT_SOURCE} from './_lib/defaultSource'
 import type {ParseErrorInfo} from './_lib/parseError'
-import {buildShareUrl} from './_lib/shareCodec'
 import type {Snippet} from './_lib/snippets'
 import {usePlaygroundSource} from './_lib/usePlaygroundSource'
 import styles from './mermaid-playground.module.css'
@@ -172,19 +171,19 @@ export default function MermaidPlayground(): ReactNode {
     )
 
     const handleShare = async () => {
-        const ok = await copyShareUrl()
-        if (!ok) {
+        const result = await copyShareUrl()
+        if (!result.ok) {
             setBanner('Could not copy share link')
             setShareMeta(null)
             return
         }
-        try {
-            const url = await buildShareUrl(window.location.href, source)
+        if (result.url) {
+            const url = result.url
             const encoded = new URL(url).searchParams.get('s') ?? ''
             setShareMeta(
                 `Link copied · ${url.length} chars (payload ${encoded.length})`,
             )
-        } catch {
+        } else {
             setShareMeta('Link copied')
         }
         setCopied(true)
