@@ -12,6 +12,7 @@ import {
 } from './history'
 import {
     PERSIST_DEBOUNCE_MS,
+    markLocalDraft,
     persistSource,
     resolveInitialSource,
 } from './persist'
@@ -92,6 +93,14 @@ export function usePlaygroundSource(): PlaygroundSourceApi {
     }, [])
 
     useEffect(() => {
+        const onPageHide = () => {
+            void persistSource(sourceRef.current)
+        }
+        window.addEventListener('pagehide', onPageHide)
+        return () => window.removeEventListener('pagehide', onPageHide)
+    }, [])
+
+    useEffect(() => {
         let cancelled = false
         void resolveInitialSource().then((initial) => {
             if (cancelled) return
@@ -109,6 +118,7 @@ export function usePlaygroundSource(): PlaygroundSourceApi {
 
     const setDraft = useCallback(
         (next: string) => {
+            markLocalDraft(next)
             setSource(next)
             scheduleHistory(next)
             schedulePersist(next)
