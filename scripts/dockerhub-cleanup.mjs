@@ -95,6 +95,10 @@ export const run = async ({
     if (!Number.isInteger(keepLast) || keepLast < 1) {
         throw new Error('config.keep_last must be a positive integer');
     }
+    const minAgeDays = config.min_age_days ?? 0;
+    if (typeof minAgeDays !== 'number' || !Number.isFinite(minAgeDays) || minAgeDays < 0) {
+        throw new Error('config.min_age_days must be a non-negative number');
+    }
     const token = await login(fetchImpl, username, password);
     const stats = [];
     for (const name of config.repositories) {
@@ -106,7 +110,7 @@ export const run = async ({
             stat.total = tags.length;
             const doomed = selectTagsToDelete(tags, {
                 keepLast,
-                minAgeDays: config.min_age_days ?? 0,
+                minAgeDays,
                 protectedTags,
             });
             if (dryRun) {
