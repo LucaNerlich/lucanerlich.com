@@ -3,7 +3,14 @@
 // fallback for the site's single locale).
 // No i18n framework required.
 
-export type Locale = 'en' | 'de';
+import {
+    detectLocale,
+    interpolate,
+    type Locale,
+    type MessageParams,
+} from '../../../lib/i18n';
+
+export type {Locale};
 
 type Dict = Record<string, string>;
 
@@ -248,35 +255,28 @@ const de: Record<keyof typeof en, string> = {
 
 const catalogs: Record<Locale, Dict> = {en, de};
 
-const detectLocale = (): Locale => {
-    const browserLang = typeof navigator !== 'undefined' ? navigator.language : '';
-    const htmlLang = typeof document !== 'undefined' ? document.documentElement.lang : '';
-    const lang = (browserLang || htmlLang || 'en').toLowerCase();
-    return lang.startsWith('de') ? 'de' : 'en';
-};
-
 export type Messages = {
-    t: (key: keyof typeof en) => string;
+    t: (key: keyof typeof en, params?: MessageParams) => string;
 };
 
 export const createMessages = (locale: Locale = detectLocale()): Messages => {
     const dict = catalogs[locale] ?? en;
     return {
-        t: key => dict[key] ?? en[key] ?? String(key),
+        t: (key, params) =>
+            interpolate(dict[key] ?? en[key] ?? String(key), params),
     };
 };
 
 /** Render a validator error, filling its `{placeholders}` from `params`. */
 export const formatError = (messages: Messages, error: MessageError): string => {
-    let text = messages.t(error.key);
+    const params: Record<string, string> = {};
     for (const [name, value] of Object.entries(error.params ?? {})) {
         // A raw float would print rounding noise (33.34 * 3 = 100.02000000000001).
         // Three digits: the percent validator's tolerance is 0.001, so two would
         // render a rejected 100.002 as "100".
-        const rendered = typeof value === 'number'
+        params[name] = typeof value === 'number'
             ? value.toLocaleString(undefined, {maximumFractionDigits: 3})
             : String(value);
-        text = text.replace(`{${name}}`, () => rendered);
     }
-    return text;
+    return interpolate(messages.t(error.key), params);
 };

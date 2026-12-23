@@ -1,7 +1,15 @@
 // Bilingual UI copy. The docs site is English-first; German is offered when
 // the browser locale starts with `de`. No i18n framework needed.
 
-export type Locale = 'en' | 'de'
+import {
+    detectLocale,
+    interpolate,
+    type Locale,
+    type MessageParams,
+} from '../../../lib/i18n'
+
+export {detectLocale}
+export type {Locale}
 
 type Dict = Record<string, string>
 
@@ -122,26 +130,14 @@ export type MessageKey = keyof typeof en
 
 const catalogs: Record<Locale, Dict> = {en, de}
 
-export const detectLocale = (): Locale => {
-    const browserLang = typeof navigator !== 'undefined' ? navigator.language : ''
-    const htmlLang = typeof document !== 'undefined' ? document.documentElement.lang : ''
-    const lang = (browserLang || htmlLang || 'en').toLowerCase()
-    return lang.startsWith('de') ? 'de' : 'en'
-}
-
 export type Messages = {
-    t: (key: MessageKey, params?: Record<string, string | number>) => string
+    t: (key: MessageKey, params?: MessageParams) => string
 }
 
 export const createMessages = (locale: Locale = detectLocale()): Messages => {
     const dict = catalogs[locale] ?? en
     return {
-        t: (key, params) => {
-            let text = dict[key] ?? en[key] ?? String(key)
-            for (const [name, value] of Object.entries(params ?? {})) {
-                text = text.replace(`{${name}}`, () => String(value))
-            }
-            return text
-        },
+        t: (key, params) =>
+            interpolate(dict[key] ?? en[key] ?? String(key), params),
     }
 }

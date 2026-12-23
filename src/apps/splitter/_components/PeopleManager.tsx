@@ -49,7 +49,7 @@ const PeopleManager: React.FC<Props> = ({
         if (!trimmed) return;
         const lower = trimmed.toLocaleLowerCase();
         if (people.some(p => p.name.toLocaleLowerCase() === lower)) {
-            setError(messages.t('alreadyInList').replace('{name}', () => trimmed));
+            setError(messages.t('alreadyInList', {name: trimmed}));
             return;
         }
         setError(null);
@@ -99,7 +99,7 @@ const PeopleManager: React.FC<Props> = ({
                 p => p.id !== editingId && p.name.toLocaleLowerCase() === lower,
             )
         ) {
-            setError(messages.t('alreadyInList').replace('{name}', () => trimmed));
+            setError(messages.t('alreadyInList', {name: trimmed}));
             return;
         }
         onRename(editingId, trimmed);
@@ -118,7 +118,7 @@ const PeopleManager: React.FC<Props> = ({
                                 value={editName}
                                 autoFocus
                                 disabled={!ready}
-                                aria-label={messages.t('renamePerson').replace('{name}', () => p.name)}
+                                aria-label={messages.t('renamePerson', {name: p.name})}
                                 aria-invalid={error ? true : undefined}
                                 onChange={e => {
                                     setEditName(e.target.value);
@@ -164,8 +164,8 @@ const PeopleManager: React.FC<Props> = ({
                                 className={styles.chipRemove}
                                 onClick={() => removePerson(p)}
                                 disabled={!ready}
-                                aria-label={messages.t('removePerson').replace('{name}', () => p.name)}
-                                title={messages.t('removePerson').replace('{name}', () => p.name)}
+                                aria-label={messages.t('removePerson', {name: p.name})}
+                                title={messages.t('removePerson', {name: p.name})}
                             >
                                 ×
                             </button>

@@ -54,7 +54,7 @@ const ExpenseList: React.FC<Props> = ({
     const remove = (expense: Expense): void => {
         if (!ready) return;
         const label = expense.description || messages.t('untitledExpense');
-        if (!window.confirm(messages.t('removeExpenseConfirm').replace('{name}', () => label))) {
+        if (!window.confirm(messages.t('removeExpenseConfirm', {name: label}))) {
             return;
         }
         const index = expenses.findIndex(e => e.id === expense.id);
@@ -129,9 +129,7 @@ const ExpenseList: React.FC<Props> = ({
                                             }}
                                             aria-expanded={editingId === e.id}
                                             aria-controls={editingId === e.id ? editorId : undefined}
-                                            aria-label={messages
-                                                .t('editExpense')
-                                                .replace('{name}', () => label)}
+                                            aria-label={messages.t('editExpense', {name: label})}
                                         >
                                             {messages.t('edit')}
                                         </button>
@@ -140,9 +138,7 @@ const ExpenseList: React.FC<Props> = ({
                                             className={styles.linkButton}
                                             disabled={!ready}
                                             onClick={() => onDuplicate(e.id)}
-                                            aria-label={messages
-                                                .t('duplicateExpense')
-                                                .replace('{name}', () => label)}
+                                            aria-label={messages.t('duplicateExpense', {name: label})}
                                         >
                                             {messages.t('duplicate')}
                                         </button>
@@ -151,7 +147,7 @@ const ExpenseList: React.FC<Props> = ({
                                             className={styles.chipRemove}
                                             disabled={!ready}
                                             onClick={() => remove(e)}
-                                            aria-label={messages.t('removeExpense').replace('{name}', () => label)}
+                                            aria-label={messages.t('removeExpense', {name: label})}
                                             title={messages.t('remove')}
                                         >
                                             ×
