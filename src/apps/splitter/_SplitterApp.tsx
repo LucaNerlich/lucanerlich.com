@@ -100,7 +100,7 @@ const SplitterApp: React.FC = () => {
     };
 
     return (
-        <main className={styles.app} aria-busy={!ready}>
+        <div className={styles.app} aria-busy={!ready}>
             <header className={styles.header}>
                 <h1 className={styles.title}>{t('title')}</h1>
                 <p className={styles.subtitle}>{t('subtitle')}</p>
@@ -189,7 +189,7 @@ const SplitterApp: React.FC = () => {
                 ready={ready}
                 onTogglePaid={key => dispatch({type: 'TOGGLE_TRANSFER_PAID', key})}
             />
-        </main>
+        </div>
     );
 };
 
