@@ -17,6 +17,16 @@ describe('acceptsMarkdown', () => {
     assert.equal(acceptsMarkdown('text/markdown;q=0.5, text/html;q=0.9'), false)
     assert.equal(acceptsMarkdown('text/markdown;q=0.9, text/html;q=0.5'), true)
   })
+
+  it('applies wildcard ranges with lower specificity than explicit types', () => {
+    assert.equal(acceptsMarkdown('text/markdown;q=0.1, */*;q=0.9'), false)
+    assert.equal(acceptsMarkdown('text/markdown;q=0.9, */*;q=0.5'), true)
+    assert.equal(acceptsMarkdown('text/markdown;q=0.9, text/*;q=0.5'), true)
+    assert.equal(acceptsMarkdown('text/markdown;q=0, */*'), false)
+    assert.equal(acceptsMarkdown('text/html;q=0, text/markdown;q=0.5'), true)
+    assert.equal(acceptsMarkdown('*/*'), false)
+    assert.equal(acceptsMarkdown('text/*'), false)
+  })
 })
 
 describe('createMarkdownMiddleware Vary header', () => {

@@ -54,8 +54,15 @@ export function routeFromRequestPath(pathname: string): string | null {
 export function acceptsMarkdown(acceptHeader: string | undefined): boolean {
   if (!acceptHeader?.trim()) return false
 
-  let markdownQ = -1
-  let htmlQ = -1
+  type WeightedMatch = { specificity: number; q: number }
+  let markdown: WeightedMatch | null = null
+  let html: WeightedMatch | null = null
+  const record = (current: WeightedMatch | null, specificity: number, q: number) =>
+    current === null ||
+    specificity > current.specificity ||
+    (specificity === current.specificity && q > current.q)
+      ? { specificity, q }
+      : current
 
   for (const part of acceptHeader.split(',')) {
     const segments = part.trim().split(';')
@@ -71,11 +78,20 @@ export function acceptsMarkdown(acceptHeader: string | undefined): boolean {
     }
 
     if (media === 'text/markdown' || media === 'text/x-markdown') {
-      markdownQ = Math.max(markdownQ, q)
+      markdown = record(markdown, 2, q)
     } else if (media === 'text/html' || media === 'application/xhtml+xml') {
-      htmlQ = Math.max(htmlQ, q)
+      html = record(html, 2, q)
+    } else if (media === 'text/*') {
+      markdown = record(markdown, 1, q)
+      html = record(html, 1, q)
+    } else if (media === '*/*') {
+      markdown = record(markdown, 0, q)
+      html = record(html, 0, q)
     }
   }
+
+  const markdownQ = markdown?.q ?? -1
+  const htmlQ = html?.q ?? -1
 
   if (markdownQ <= 0) return false
   if (htmlQ <= 0) return true
