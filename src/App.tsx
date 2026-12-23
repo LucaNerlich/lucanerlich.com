@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { nav, pageMap, site } from 'virtual:docs'
 import ContentLightbox from './components/ContentLightbox'
-import Sidebar from './components/Sidebar'
+import Sidebar from './components/Sidebar'; import { createNavSequence } from './lib/navSequence'
 import SiteFooter from './components/SiteFooter'
 import Toc from './components/Toc'
 import Topbar from './components/Topbar'
@@ -32,7 +32,7 @@ interface RouteState {
 export default function App({ initialPath }: AppProps) {
   const [route, setRoute] = useState<RouteState>(() => initialRoute(initialPath))
   const routeRef = useRef(route)
-  const navSeqRef = useRef(0)
+  const navSeq = useRef(createNavSequence())
   const applyRoute = useCallback((next: RouteState) => {
     routeRef.current = next
     setRoute(next)
@@ -55,7 +55,7 @@ export default function App({ initialPath }: AppProps) {
 
     const pathname = normalizePath(url.pathname)
     const currentPath = normalizePath(window.location.pathname)
-    const seq = ++navSeqRef.current
+    const seq = navSeq.current.next()
     const finish = (bumpHtml: boolean) => {
       window.history.pushState(null, '', `${pathname}${url.search}${url.hash}`)
       applyRoute({ pathname, hash: url.hash })
@@ -73,10 +73,10 @@ export default function App({ initialPath }: AppProps) {
     if (pageMap[pathname]) {
       void ensurePageHtml(pathname)
         .then(() => {
-          if (navSeqRef.current === seq) finish(true)
+          if (navSeq.current.isCurrent(seq)) finish(true)
         })
         .catch(() => {
-          if (navSeqRef.current === seq) {
+          if (navSeq.current.isCurrent(seq)) {
             window.location.assign(`${pathname}${url.search}${url.hash}`)
           }
         })
@@ -109,7 +109,7 @@ export default function App({ initialPath }: AppProps) {
         hash,
         Boolean(pageMap[pathname]),
       )
-      const seq = ++navSeqRef.current
+      const seq = navSeq.current.next()
       if (plan.kind === 'same') {
         if (plan.nextHash !== null) applyRoute({ pathname, hash })
         setSidebarOpen(false)
@@ -118,7 +118,7 @@ export default function App({ initialPath }: AppProps) {
       if (plan.kind === 'fetch') {
         void ensurePageHtml(pathname)
           .then(() => {
-            if (navSeqRef.current === seq) {
+            if (navSeq.current.isCurrent(seq)) {
               setHtmlVersion((value) => value + 1)
             }
           })
@@ -126,7 +126,7 @@ export default function App({ initialPath }: AppProps) {
             // Keep the route update even if content reload fails.
           })
           .finally(() => {
-            if (navSeqRef.current !== seq) return
+            if (!navSeq.current.isCurrent(seq)) return
             applyRoute({ pathname, hash })
             setSidebarOpen(false)
           })
