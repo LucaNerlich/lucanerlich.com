@@ -17,6 +17,8 @@ type Props = {
     messages: Messages;
     /** When false, mutations no-op upstream — keep controls disabled. */
     ready: boolean;
+    /** True once the expense cap is reached; Duplicate is disabled. */
+    limitReached: boolean;
     onRemove: (id: string) => void;
     onDuplicate: (id: string) => void;
     onUpdate: (id: string, expense: ExpenseInput) => void;
@@ -30,6 +32,7 @@ const ExpenseList: React.FC<Props> = ({
     currency,
     messages,
     ready,
+    limitReached,
     onRemove,
     onDuplicate,
     onUpdate,
@@ -130,7 +133,7 @@ const ExpenseList: React.FC<Props> = ({
                                         <button
                                             type="button"
                                             className={styles.linkButton}
-                                            disabled={!ready}
+                                            disabled={!ready || limitReached}
                                             onClick={() => onDuplicate(e.id)}
                                             aria-label={messages.t('duplicateExpense', {name: label})}
                                         >

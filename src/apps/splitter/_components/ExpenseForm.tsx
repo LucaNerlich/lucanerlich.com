@@ -16,6 +16,8 @@ type Props = {
     messages: Messages;
     /** When false, mutations no-op upstream — keep controls disabled. */
     ready: boolean;
+    /** True once the expense cap is reached; submit is disabled with a hint. */
+    limitReached: boolean;
     onAdd: (expense: ExpenseInput) => void;
 };
 
@@ -25,6 +27,7 @@ const ExpenseForm: React.FC<Props> = ({
     lastPaidBy,
     messages,
     ready,
+    limitReached,
     onAdd,
 }) => {
     const [description, setDescription] = useState('');
@@ -57,7 +60,7 @@ const ExpenseForm: React.FC<Props> = ({
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!ready) return;
+        if (!ready || limitReached) return;
         setError(null);
         const {input, error: inputError} = buildExpenseInput(
             draft,
@@ -157,12 +160,15 @@ const ExpenseForm: React.FC<Props> = ({
                 <button
                     type="submit"
                     className={styles.primaryButton}
-                    disabled={disabled}
+                    disabled={disabled || limitReached}
                 >
                     {messages.t('addExpense')}
                 </button>
                 {people.length === 0 && (
                     <span className={styles.mutedInline}>{messages.t('addPersonFirst')}</span>
+                )}
+                {people.length > 0 && limitReached && (
+                    <span className={styles.mutedInline}>{messages.t('expensesLimitReached')}</span>
                 )}
             </div>
         </form>
