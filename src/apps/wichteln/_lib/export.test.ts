@@ -76,6 +76,16 @@ describe('generateMarkdown', () => {
         assert.ok(result.includes('Alice \\(Test\\)'))
     })
 
+    it('escapes angle brackets and other inline syntax in names', () => {
+        const participants = makeParticipants([
+            {id: 'a', name: '<img src=x onerror=alert(1)>'},
+            {id: 'b', name: 'Alice | Bob ~ Carol'},
+        ])
+        const result = generateMarkdown(participants, [{giverId: 'a', receiverId: 'b'}])
+        assert.ok(result.includes('\\<img src=x onerror=alert\\(1\\)\\>'))
+        assert.ok(result.includes('Alice \\| Bob \\~ Carol'))
+    })
+
     it('handles empty assignments', () => {
         const participants = makeParticipants([{id: 'a', name: 'Alice'}])
         const result = generateMarkdown(participants, [])
