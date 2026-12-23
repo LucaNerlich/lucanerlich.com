@@ -11,6 +11,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-23
+
 ### Changed
 - Vendored docs-renderer [#36](https://github.com/LucaNerlich/docs-renderer/pull/36) (`7e3fffe`): CSS design tokens live in `src/styles/tokens.css`; chrome / Markdown / lightbox styles reference the short scale (some spacing shifts by 1–4px; `--code-bg` / `--code-border` default to `--bg-muted` / `--border`).
 - Root breadcrumb shows a home icon instead of the site title (vendored docs-renderer [#35](https://github.com/LucaNerlich/docs-renderer/pull/35), pin moved through `794e8a5`).
