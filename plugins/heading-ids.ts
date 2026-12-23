@@ -19,21 +19,43 @@ export function readHeadingId(node: Heading): string | undefined {
   return typeof id === 'string' && id ? id : undefined
 }
 
+const issuedBySlugger = new WeakMap<object, Set<string>>()
+
+function issuedIds(slugger: object): Set<string> {
+  let issued = issuedBySlugger.get(slugger)
+  if (!issued) {
+    issued = new Set()
+    issuedBySlugger.set(slugger, issued)
+  }
+  return issued
+}
+
 /**
  * Heading id as rehype-slug assigns it: explicit `{#id}` wins and is reserved
- * in the slugger so a later auto heading gets a distinct id.
+ * in the slugger so a later auto heading gets a distinct id. A colliding
+ * explicit id gets a numeric suffix instead of duplicating an earlier id.
  */
 export function headingDomId(
   node: Heading,
   text: string,
   slugger: { slug: (value: string) => string },
 ): string {
+  const issued = issuedIds(slugger)
   const explicit = readHeadingId(node)
   if (explicit) {
+    let id = explicit
+    if (issued.has(id)) {
+      let suffix = 1
+      while (issued.has(`${explicit}-${suffix}`)) suffix += 1
+      id = `${explicit}-${suffix}`
+    }
     slugger.slug(explicit)
-    return explicit
+    issued.add(id)
+    return id
   }
-  return slugger.slug(text)
+  const id = slugger.slug(text)
+  issued.add(id)
+  return id
 }
 
 /** Store a computed heading id so remark-rehype/rehype-slug keep it verbatim. */
