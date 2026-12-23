@@ -107,7 +107,7 @@ function parseFlowchart(source: string): FlowchartDraft {
         if (!trimmed || /^(flowchart|graph)\b/i.test(trimmed)) continue
         if (/^subgraph\b|^end\b/i.test(trimmed)) continue
         if (
-            /^(direction|classDef|class|style|linkStyle|click|accTitle|accDescr)\b/i.test(
+            /^(direction|classDef|class|style|linkStyle|click|accTitle|accDescr)\b/.test(
                 trimmed,
             )
         ) {
@@ -129,7 +129,7 @@ function parseFlowchart(source: string): FlowchartDraft {
             continue
         }
 
-        if (detectShape(trimmed) || /^[A-Za-z][\w]*$/.test(trimmed)) {
+        if (detectShape(trimmed)) {
             ensureNode(trimmed)
         }
     }

@@ -21,6 +21,7 @@ import {
 import {moveItem, removeAt, updateAt} from './listOps.ts'
 import {parseErrorInfo} from './parseError.ts'
 import {parseSourceIntoBuilder} from './parseSource.ts'
+import {SNIPPETS} from './snippets.ts'
 import {formatLabel, toMermaidId} from './sanitize.ts'
 
 describe('toMermaidId', () => {
@@ -182,6 +183,36 @@ describe('parseSourceIntoBuilder', () => {
             ['A', 'B'],
         )
         assert.equal(parsed.draft.edges.length, 1)
+    })
+
+    it('keeps node ids that start with directive words', () => {
+        const parsed = parseSourceIntoBuilder(
+            'flowchart TD\n  Click[Click here] --> Next[Next]\n  Style[Style] --> Click',
+        )
+        assert.equal(parsed?.kind, 'flowchart')
+        if (parsed?.kind !== 'flowchart') return
+        assert.deepEqual(
+            parsed.draft.nodes.map((node) => node.id).sort(),
+            ['Click', 'Next', 'Style'],
+        )
+        assert.equal(parsed.draft.edges.length, 2)
+    })
+
+    it('parses the flow-subgraphs snippet without directive nodes', () => {
+        const snippet = SNIPPETS.find((item) => item.id === 'flow-subgraphs')
+        assert.ok(snippet)
+        const parsed = parseSourceIntoBuilder(snippet.source)
+        assert.equal(parsed?.kind, 'flowchart')
+        if (parsed?.kind !== 'flowchart') return
+        assert.deepEqual(
+            parsed.draft.nodes.map((node) => node.id).sort(),
+            ['API', 'CDN', 'Cache', 'DB', 'LB', 'Mobile', 'Web', 'Worker'],
+        )
+        assert.ok(
+            parsed.draft.nodes.every(
+                (node) => !['direction', 'subgraph', 'end'].includes(node.id),
+            ),
+        )
     })
 
     it('parses sequence messages', () => {
