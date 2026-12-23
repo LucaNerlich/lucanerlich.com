@@ -2,6 +2,7 @@ import type {ReactNode} from 'react';
 import {useEffect, useId, useState} from 'react';
 
 import DemoShell, {demoShellStyles as shell} from '../DemoShell';
+import {clearDemoKey, storageStatus} from '../../lib/storage-demo';
 import styles from './StorageDemo.module.css';
 
 const LOCAL_KEY = 'docs-demo:local-note';
@@ -38,8 +39,11 @@ export default function StorageDemo(): ReactNode {
         const sessionStore = getStore('session');
         setLocalNote(readStore(localStore, LOCAL_KEY));
         setSessionNote(readStore(sessionStore, SESSION_KEY));
-        if (!localStore || !sessionStore) {
+        const availability = storageStatus(Boolean(localStore), Boolean(sessionStore));
+        if (availability === 'blocked') {
             setStatus(BLOCKED_STATUS);
+        } else if (availability === 'partial') {
+            setStatus('One storage is unavailable; the other still works.');
         }
     }, []);
 
@@ -65,20 +69,17 @@ export default function StorageDemo(): ReactNode {
     const clearAll = () => {
         const localStore = getStore('local');
         const sessionStore = getStore('session');
-        if (!localStore || !sessionStore) {
+        const localCleared = clearDemoKey(localStore, LOCAL_KEY);
+        const sessionCleared = clearDemoKey(sessionStore, SESSION_KEY);
+        if (localCleared) setLocalNote('');
+        if (sessionCleared) setSessionNote('');
+        if (!localCleared && !sessionCleared) {
             setStatus(BLOCKED_STATUS);
-            return;
+        } else if (localCleared && sessionCleared) {
+            setStatus('Cleared both demo keys.');
+        } else {
+            setStatus('Cleared the available demo key; the other store is unavailable.');
         }
-        try {
-            localStore.removeItem(LOCAL_KEY);
-            sessionStore.removeItem(SESSION_KEY);
-        } catch {
-            setStatus(BLOCKED_STATUS);
-            return;
-        }
-        setLocalNote('');
-        setSessionNote('');
-        setStatus('Cleared both demo keys.');
     };
 
     return (
