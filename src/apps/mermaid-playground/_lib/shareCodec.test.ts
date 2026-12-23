@@ -23,6 +23,28 @@ describe('shareCodec', () => {
         assert.equal(await decodeSource('z.!!!'), null)
     })
 
+    it('round-trips a large non-ASCII diagram within the char cap', async () => {
+        const source = '漢'.repeat(70_000)
+        const encoded = await encodeSource(source)
+        assert.equal(await decodeSource(encoded), source)
+    })
+
+    it('rejects oversized bare and compressed payloads before base64 decoding', async () => {
+        const original = globalThis.atob
+        let calls = 0
+        globalThis.atob = (value: string) => {
+            calls += 1
+            return original(value)
+        }
+        try {
+            assert.equal(await decodeSource('a'.repeat(600_000)), null)
+            assert.equal(await decodeSource(`z.${'a'.repeat(600_000)}`), null)
+            assert.equal(calls, 0)
+        } finally {
+            globalThis.atob = original
+        }
+    })
+
     it('reads and writes the s query param', async () => {
         const encoded = await encodeSource('flowchart TD\n  A --> B\n')
         const url = writeEncodedToUrl(
