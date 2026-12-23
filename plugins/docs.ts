@@ -149,7 +149,7 @@ interface RenderedPage {
   description: string
 }
 
-interface BuiltDocs {
+export interface BuiltDocs {
   site: SiteConfig
   nav: NavNode[]
   pageMap: Record<string, DocsPage>
@@ -365,7 +365,7 @@ function serializeModel(model: BuiltDocs, includePageHtml: boolean): string {
   ].join('\n')
 }
 
-async function buildDocs(
+export async function buildDocs(
   docsRoot: string,
   options: DocsPluginOptions,
   logger: DocsLogger,
