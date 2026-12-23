@@ -1,6 +1,5 @@
 import {
   Component,
-  lazy,
   Suspense,
   useEffect,
   useState,
@@ -13,22 +12,12 @@ import {
   lightboxImages,
   type LightboxSlide,
 } from '../lib/content-images'
+import { createRetryableLazy } from '../lib/retryableLazy'
 
 const LOAD_ERROR_MS = 8000
 
-let lightboxModule: Promise<typeof import('./ImageLightbox')> | null = null
-
-/** Shared by prefetch and render; a failed import is forgotten so the next attempt retries it. */
-function loadImageLightbox() {
-  lightboxModule ??= import('./ImageLightbox').catch((error: unknown) => {
-    lightboxModule = null
-    throw error
-  })
-  return lightboxModule
-}
-
-/** React caches a rejected `lazy()` forever, so each failure gets a fresh one. */
-const createLazyLightbox = () => lazy(loadImageLightbox)
+const lightboxLoader = createRetryableLazy(() => import('./ImageLightbox'))
+const createLazyLightbox = lightboxLoader.create
 
 interface ContentLightboxProps {
   containerRef: RefObject<HTMLElement | null>
@@ -72,7 +61,7 @@ export default function ContentLightbox({ containerRef, html }: ContentLightboxP
     const prefetch = (event: Event) => {
       if (prefetched || !isLightboxImage(event.target, container)) return
       prefetched = true
-      loadImageLightbox().catch(() => {
+      lightboxLoader.load().catch(() => {
         // Opening the image retries and reports the failure.
       })
     }
