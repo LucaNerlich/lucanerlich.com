@@ -2,6 +2,10 @@ import type { DocsPage } from './content'
 import { normalizePath } from './path'
 
 const htmlByRoute = new Map<string, string>()
+const initialRoute =
+  typeof document !== 'undefined'
+    ? normalizePath(document.documentElement.dataset.route ?? window.location.pathname)
+    : null
 
 export function resolvePageHtml(page: DocsPage): string {
   if (page.html) {
@@ -12,15 +16,16 @@ export function resolvePageHtml(page: DocsPage): string {
   const cached = htmlByRoute.get(page.route)
   if (cached !== undefined) return cached
 
-  if (typeof document !== 'undefined') {
-    const current = normalizePath(window.location.pathname)
-    if (current === page.route) {
-      const node = document.querySelector('#main-content .doc-content')
-      if (node) {
-        const html = node.innerHTML
-        htmlByRoute.set(page.route, html)
-        return html
-      }
+  if (
+    typeof document !== 'undefined' &&
+    page.route === initialRoute &&
+    normalizePath(window.location.pathname) === page.route
+  ) {
+    const node = document.querySelector('#main-content .doc-content')
+    if (node) {
+      const html = node.innerHTML
+      htmlByRoute.set(page.route, html)
+      return html
     }
   }
 
@@ -30,23 +35,6 @@ export function resolvePageHtml(page: DocsPage): string {
 export async function ensurePageHtml(route: string): Promise<string> {
   const cached = htmlByRoute.get(route)
   if (cached !== undefined) return cached
-
-  if (typeof document !== 'undefined') {
-    const current = normalizePath(window.location.pathname)
-    if (current === route) {
-      const local = resolvePageHtml({
-        route,
-        title: '',
-        description: '',
-        html: '',
-        headings: [],
-        breadcrumb: [],
-        source: '',
-        hidden: false,
-      })
-      if (local) return local
-    }
-  }
 
   const response = await fetch(route)
   if (!response.ok) {
