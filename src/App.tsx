@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Component, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { nav, pageMap, site } from 'virtual:docs'
 import ContentLightbox from './components/ContentLightbox'
@@ -14,20 +14,11 @@ import { planPopState } from './lib/popstate'
 import { enhanceMermaidDiagrams } from './lib/mermaid-download'
 import { ensurePageHtml, resolvePageHtml } from './lib/page-html'
 import { normalizePath } from './lib/path'
+import { createRetryableLazy } from './lib/retryableLazy'
 import { trackUmamiPageview } from './umami.ts'
 
-let paletteModule: Promise<typeof import('./components/SearchPalette')> | null = null
-
-function loadSearchPalette() {
-  paletteModule ??= import('./components/SearchPalette').catch((error: unknown) => {
-    paletteModule = null
-    throw error
-  })
-  return paletteModule
-}
-
-/** React caches a rejected lazy() forever, so each failure gets a fresh one. */
-const createLazySearchPalette = () => lazy(loadSearchPalette)
+const paletteLoader = createRetryableLazy(() => import('./components/SearchPalette'))
+const createLazySearchPalette = paletteLoader.create
 
 interface PaletteErrorBoundaryProps {
   onError: () => void
@@ -74,6 +65,7 @@ export default function App({ initialPath }: AppProps) {
   const [paletteError, setPaletteError] = useState(false)
   const openSearch = useCallback(() => {
     setPaletteError(false)
+    setSearchPalette(() => createLazySearchPalette())
     setSearchOpen(true)
   }, [])
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -236,21 +228,25 @@ export default function App({ initialPath }: AppProps) {
 
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
-        setPaletteError(false)
-        setSearchOpen((open) => !open)
+        if (searchOpen) setSearchOpen(false)
+        else openSearch()
         return
       }
 
       if (!editable && event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey) {
         event.preventDefault()
-        setPaletteError(false)
-        setSearchOpen(true)
+        openSearch()
+      }
+
+      if (searchOpen && paletteError && event.key === 'Escape') {
+        event.preventDefault()
+        setSearchOpen(false)
       }
     }
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [searchOpen, paletteError, openSearch])
 
   useEffect(() => {
     if (!searchOpen && !sidebarOpen) return
@@ -385,8 +381,15 @@ export default function App({ initialPath }: AppProps) {
               <p className="search-message" role="alert">
                 Search couldn't be loaded. Check your connection and try again.
               </p>
-              <button type="button" onClick={() => setSearchOpen(false)}>
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setSearchOpen(false)}
+              >
                 Close
+              </button>
+              <button type="button" onClick={() => window.location.reload()}>
+                Reload
               </button>
             </div>
           </div>
