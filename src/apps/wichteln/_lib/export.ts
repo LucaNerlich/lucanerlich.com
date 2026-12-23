@@ -89,16 +89,11 @@ export function generateMarkdown(
 
 // One owner for the Blob/anchor/revoke dance shared by both downloads; callers
 // keep their own content generation and filename derivation.
+import {triggerDownload as downloadBlob} from '../../../lib/download'
+
 function downloadMarkdownFile(markdown: string, filename: string): void {
     const blob = new Blob([markdown], {type: 'text/markdown;charset=utf-8'})
-    const url = URL.createObjectURL(blob)
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = filename
-    document.body.appendChild(anchor)
-    anchor.click()
-    document.body.removeChild(anchor)
-    URL.revokeObjectURL(url)
+    downloadBlob(blob, filename)
 }
 
 export function downloadMarkdown(

@@ -7,6 +7,7 @@ import {summarize} from './settlement';
 import {validateSplit} from './split';
 import {isCurrency, isWireSafePersonId, transferKey} from './types';
 import type {Messages} from './messages';
+import {triggerDownload} from '../../../lib/download';
 
 // Normalization drops anything it cannot resolve, so a file must be valid
 // before it is encoded: otherwise a restore reports success after losing rows
@@ -205,13 +206,5 @@ export const settlementSummaryText = (state: AppState, messages: Messages): stri
 };
 
 export const downloadText = (filename: string, text: string, mime: string): void => {
-    const blob = new Blob([text], {type: mime});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
-    // Revoking in the same task can cancel a download the browser has not
-    // started yet (Chromium 41380177, Mozilla 1282407).
-    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    triggerDownload(new Blob([text], {type: mime}), filename);
 };
