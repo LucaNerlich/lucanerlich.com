@@ -64,7 +64,6 @@ import {
 } from './markdown-negotiate.ts'
 import {
   OPTIMIZE_IMAGES_PLUGIN_NAME,
-  renderLightboxVariant,
   type ImageOptimizeSettings,
   type OptimizeImagesApi,
 } from './optimize-images.ts'
@@ -338,8 +337,7 @@ export function docsPlugin(options: DocsPluginOptions = {}): Plugin {
             source: typeof file === 'string' ? await fs.readFile(file) : file,
           })
         }
-        for (const [fileName, { file, width, height, quality }] of model.lightboxVariants) {
-          const source = await renderLightboxVariant(file, { width, height }, quality, logger)
+        for (const [fileName, { source }] of model.lightboxVariants) {
           this.emitFile({ type: 'asset', fileName, source })
         }
       }
@@ -421,7 +419,7 @@ async function buildDocs(
   }
 
   const imageIndex = createImageIndex(images, draftFolders)
-  const assets = createDocsAssets(docsRoot, base, imageSettings)
+  const assets = createDocsAssets(docsRoot, base, imageSettings, logger)
   const pageIndex = createPageIndex(
     rawPages.map((page) => ({
       rel: page.rel,

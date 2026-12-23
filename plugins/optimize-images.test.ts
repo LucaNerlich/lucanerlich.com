@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict'
 import {describe, it} from 'node:test'
-import {mkdtemp, rm} from 'node:fs/promises'
+import {mkdtemp, mkdir, readFile, rm} from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import sharp from 'sharp'
 import {createHash} from 'node:crypto'
 import {createDocsAssets} from './doc-images.ts'
-import {optimizeImageBuffer, optimizeImageFile} from './optimize-images.ts'
+import {
+    optimizeImageBuffer,
+    optimizeImageFile,
+    optimizeImagesInDir,
+} from './optimize-images.ts'
 
 const rawImage = (width: number, height: number) => {
     const data = Buffer.alloc(width * height * 3)
@@ -68,6 +72,58 @@ describe('optimizeImageFile', () => {
                 quality: 60,
             })
             assert.equal(encoded, null, 'emitted bytes are already optimized')
+
+            const variant = [...assets.variants.entries()][0]
+            assert.ok(variant, 'lightbox variant registered')
+            const [variantName, variantSource] = variant
+            const variantHash = createHash('sha256')
+                .update(variantSource.source)
+                .digest('hex')
+                .slice(0, 10)
+            assert.ok(variantName.includes(`-${variantHash}.lightbox.webp`))
+            assert.ok(variantName.endsWith('.lightbox.webp'))
+        } finally {
+            await rm(dir, {recursive: true, force: true})
+        }
+    })
+
+    it('skips non-raster extensions without invoking sharp', async () => {
+        assert.equal(
+            await optimizeImageBuffer(Buffer.from('<svg/>'), '.svg', {
+                maxWidth: 400,
+                quality: 60,
+            }),
+            null,
+        )
+        assert.equal(
+            await optimizeImageBuffer(Buffer.alloc(0), '.gif', {
+                maxWidth: 400,
+                quality: 60,
+            }),
+            null,
+        )
+    })
+
+    it('does not rewrite docs assets during the post-build optimizer pass', async () => {
+        const dir = await mkdtemp(path.join(os.tmpdir(), 'optimize-skip-'))
+        try {
+            const docsDir = path.join(dir, 'assets', 'docs')
+            const publicDir = path.join(dir, 'public')
+            await mkdir(docsDir, {recursive: true})
+            await mkdir(publicDir, {recursive: true})
+            const docsFile = path.join(docsDir, 'wide.png')
+            const publicFile = path.join(publicDir, 'wide.png')
+            await rawImage(1600, 400).png({compressionLevel: 0}).toFile(docsFile)
+            await rawImage(1600, 400).png({compressionLevel: 0}).toFile(publicFile)
+            const beforeDocs = await readFile(docsFile)
+
+            const results = await optimizeImagesInDir(dir, {maxWidth: 400, quality: 60})
+            assert.deepEqual(
+                results.map((item) => item.file),
+                [publicFile],
+            )
+            assert.ok(beforeDocs.equals(await readFile(docsFile)))
+            assert.ok((await displayWidth(publicFile)) <= 400)
         } finally {
             await rm(dir, {recursive: true, force: true})
         }

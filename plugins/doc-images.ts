@@ -8,9 +8,9 @@ import {
   DOCS_ASSET_DIR,
   LIGHTBOX_VARIANT_SUFFIX,
   RASTER_EXTENSIONS,
-  lightboxVariantKey,
   lightboxVariantSize,
   optimizeImageBuffer,
+  renderLightboxVariant,
   type ImageOptimizeSettings,
 } from './optimize-images.ts'
 
@@ -133,11 +133,8 @@ export interface LightboxVariant {
 }
 
 export interface LightboxVariantSource {
-  /** Absolute source path. */
-  file: string
-  width: number
-  height: number
-  quality: number
+  /** Rendered WebP bytes emitted under the hashed filename. */
+  source: Buffer
 }
 
 export type LightboxVariantSettings = Pick<
@@ -166,6 +163,7 @@ export function createDocsAssets(
   docsRoot: string,
   base: string,
   lightbox?: LightboxVariantSettings | null,
+  logger?: WarnLogger,
 ): DocsAssets {
   const files = new Map<string, string | Buffer>()
   const variants = new Map<string, LightboxVariantSource>()
@@ -195,13 +193,18 @@ export function createDocsAssets(
     if (lightbox && RASTER_EXTENSIONS.has(extension.toLowerCase())) {
       const size = await measureLightboxVariant(content, lightbox)
       if (size) {
+        const variantSource = await renderLightboxVariant(
+          absPath,
+          size,
+          lightbox.quality,
+          logger,
+        )
         const variantHash = createHash('sha256')
-          .update(content)
-          .update(lightboxVariantKey(size, lightbox.quality))
+          .update(variantSource)
           .digest('hex')
           .slice(0, 10)
         const variantName = `${DOCS_ASSET_DIR}/${stem}-${variantHash}${LIGHTBOX_VARIANT_SUFFIX}`
-        variants.set(variantName, { file: absPath, ...size, quality: lightbox.quality })
+        variants.set(variantName, { source: variantSource })
         lightboxByUrl.set(url, { url: `${base}${variantName}`, ...size })
       }
     }

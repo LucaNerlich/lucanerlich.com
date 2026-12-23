@@ -188,6 +188,8 @@ export async function optimizeImageBuffer(
   extension: string,
   options: { maxWidth: number; quality: number },
 ): Promise<Buffer | null> {
+  const ext = extension.toLowerCase()
+  if (!RASTER_EXTENSIONS.has(ext)) return null
   let pipeline = sharp(content, { failOn: 'none' }).rotate()
   const metadata = await pipeline.metadata()
   const width = (metadata.autoOrient ?? metadata).width ?? 0
@@ -198,7 +200,7 @@ export async function optimizeImageBuffer(
     })
   }
 
-  switch (extension.toLowerCase()) {
+  switch (ext) {
     case '.jpg':
     case '.jpeg':
       pipeline = pipeline.jpeg({ quality: options.quality, mozjpeg: true })
