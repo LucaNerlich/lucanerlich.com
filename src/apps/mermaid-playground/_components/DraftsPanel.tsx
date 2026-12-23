@@ -1,5 +1,6 @@
 import {useEffect, useState, type ReactNode} from 'react'
 import {
+    MAX_NAMED_DRAFTS,
     deleteNamedDraft,
     listNamedDrafts,
     saveNamedDraft,
@@ -43,6 +44,10 @@ export default function DraftsPanel({
     }, [source])
 
     const handleSave = () => {
+        if (drafts.length >= MAX_NAMED_DRAFTS) {
+            setNote(`Named draft limit reached (${MAX_NAMED_DRAFTS}). Delete one first.`)
+            return
+        }
         const saved = saveNamedDraft(name || 'Untitled draft', source)
         if (!saved) {
             setNote('Could not save draft (storage unavailable).')
