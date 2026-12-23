@@ -11,7 +11,7 @@ export const COMPRESSED_PREFIX = 'z.'
 
 const MAX_SOURCE_CHARS = 100_000
 const MAX_INFLATED_BYTES = MAX_SOURCE_CHARS * 4
-const MAX_BARE_PAYLOAD_CHARS = Math.ceil((MAX_INFLATED_BYTES * 4) / 3) + 16
+const MAX_PAYLOAD_CHARS = Math.ceil((MAX_INFLATED_BYTES * 4) / 3) + 16
 
 function toBase64Url(bytes: Uint8Array): string {
     let binary = ''
@@ -89,6 +89,7 @@ export async function encodeSource(source: string): Promise<string> {
 /** Decode a `?s=` payload back to Mermaid source, or null if invalid. */
 export async function decodeSource(encoded: string): Promise<string | null> {
     if (!encoded) return null
+    if (encoded.length > MAX_PAYLOAD_CHARS) return null
     try {
         if (encoded.startsWith(COMPRESSED_PREFIX)) {
             const compressed = fromBase64Url(encoded.slice(COMPRESSED_PREFIX.length))
@@ -96,7 +97,6 @@ export async function decodeSource(encoded: string): Promise<string | null> {
             if (!inflated) return null
             return clampSource(new TextDecoder().decode(inflated))
         }
-        if (encoded.length > MAX_BARE_PAYLOAD_CHARS) return null
         const bytes = fromBase64Url(encoded)
         return clampSource(new TextDecoder().decode(bytes))
     } catch {
