@@ -149,7 +149,7 @@ interface RenderedPage {
   description: string
 }
 
-interface BuiltDocs {
+export interface BuiltDocs {
   site: SiteConfig
   nav: NavNode[]
   pageMap: Record<string, DocsPage>
@@ -371,7 +371,7 @@ function serializeModel(model: BuiltDocs, includePageHtml: boolean): string {
   ].join('\n')
 }
 
-async function buildDocs(
+export async function buildDocs(
   docsRoot: string,
   options: DocsPluginOptions,
   logger: DocsLogger,
@@ -413,6 +413,10 @@ async function buildDocs(
     const key = stripMarkdownExtension(page.rel)
     if (page.draft) {
       draftKeys.add(key)
+      if (page.isIndex) {
+        const folderKey = page.folderSegments.join('/')
+        if (folderKey) draftKeys.add(folderKey)
+      }
       continue
     }
     routeMap.set(key, page.route)
