@@ -64,8 +64,6 @@ type WireV3 = [
     Array<[number, number, number]>,
 ];
 
-/** Prefix marking deflate-raw + base64url payloads. */
-
 const splitFromWire = (wire: WireSplit): Split => {
     if (wire === 'eq' || wire == null) return equalSplit();
     if (!Array.isArray(wire)) return equalSplit();

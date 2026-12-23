@@ -35,10 +35,6 @@ export function writeLocalSource(source: string): void {
     )
 }
 
-export function replaceUrlSource(encoded: string): void {
-    replaceEncodedUrl(encoded)
-}
-
 /** Prefer `?s=`, then localStorage, then the default starter diagram. */
 export async function resolveInitialSource(): Promise<string> {
     const fromUrl = readEncodedFromUrl(new URL(window.location.href))
@@ -57,9 +53,9 @@ export async function persistSource(source: string): Promise<void> {
     try {
         const encoded = await encodeSource(source)
         if (token !== latestPersist) return
-        replaceUrlSource(encoded)
+        replaceEncodedUrl(encoded)
     } catch {
         // Keep local draft and clear any stale share payload so reload uses it.
-        if (token === latestPersist) replaceUrlSource('')
+        if (token === latestPersist) replaceEncodedUrl('')
     }
 }
