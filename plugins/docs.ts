@@ -38,7 +38,9 @@ import {
   createImageIndex,
   imageContentType,
   isImageFile,
+  isInDraftFolder,
   rehypeDocImages,
+  safeDecode,
   type LightboxVariantSource,
 } from './doc-images.ts'
 import {
@@ -812,12 +814,7 @@ function rehypeDocLinks(context: RenderContext) {
       if (!pathname) return
 
       const isMarkdownLink = /\.md$/i.test(pathname)
-      let decoded = pathname
-      try {
-        decoded = decodeURIComponent(pathname)
-      } catch {
-        // Keep the original value when it is not valid percent-encoding.
-      }
+      const decoded = safeDecode(pathname)
 
       let key = path.posix.normalize(
         path.posix.join(path.posix.dirname(context.sourceRel), decoded),
@@ -834,9 +831,7 @@ function rehypeDocLinks(context: RenderContext) {
 
       if (
         context.draftKeys.has(key) ||
-        [...context.draftFolders].some((folder) =>
-          folder === '' || key === folder || key.startsWith(`${folder}/`),
-        )
+        isInDraftFolder(key, context.draftFolders)
       ) {
         context.logger.warn(
           `[docs] ${context.sourceRel}: link points to a draft page (${pathname})`,
