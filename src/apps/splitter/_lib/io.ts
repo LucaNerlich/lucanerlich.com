@@ -20,7 +20,13 @@ const isRestorable = (state: {
     const ids = new Set(state.people.map(p => p.id));
     if (ids.size !== state.people.length) return false;
     // An id the codecs cannot carry would be dropped on the next round-trip.
-    if (!state.people.every(p => isWireSafePersonId(p.id))) return false;
+    if (
+        !state.people.every(
+            p => isWireSafePersonId(p.id) && typeof p.name === 'string',
+        )
+    ) {
+        return false;
+    }
     // A duplicate expense id makes the reducer edit and delete both rows at once.
     // Compare the normalized form: the wire format stringifies ids, so `5` and
     // `'5'` would import as the same row.
@@ -31,17 +37,22 @@ const isRestorable = (state: {
     const validExpense = (e: Expense): boolean =>
         Number.isSafeInteger(e.cents)
         && e.cents > 0
+        && typeof e.description === 'string'
         && ids.has(e.paidBy)
         && e.participants.length > 0
         && new Set(e.participants).size === e.participants.length
         && e.participants.every(id => ids.has(id))
         && !validateSplit(e.split, e.participants, e.cents);
     const validKey = (key: string): boolean => {
-        const [from, to, cents] = key.split('|');
+        const parts = key.split('|');
+        if (parts.length !== 3) return false;
+        const [from, to, centsRaw] = parts;
+        const cents = Number(centsRaw);
         return ids.has(from)
             && ids.has(to)
-            && Number.isSafeInteger(Number(cents))
-            && Number(cents) > 0;
+            && Number.isSafeInteger(cents)
+            && cents > 0
+            && key === transferKey(from, to, cents);
     };
     return state.expenses.every(validExpense) && state.paidTransferKeys.every(validKey);
 };
