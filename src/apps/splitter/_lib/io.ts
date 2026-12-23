@@ -5,7 +5,7 @@ import {indexPeople, nameFrom} from './people';
 import type {Transfer} from './settlement';
 import {summarize} from './settlement';
 import {validateSplit} from './split';
-import {isCurrency, isWireSafePersonId, transferKey, MAX_CENTS} from './types';
+import {isCurrency, isWireSafePersonId, transferKey, MAX_CENTS, MAX_TOTAL_CENTS} from './types';
 import type {Messages} from './messages';
 import {triggerDownload} from '../../../lib/download';
 
@@ -71,7 +71,7 @@ const isRestorable = (state: {
             && ids.has(to)
             && Number.isSafeInteger(cents)
             && cents > 0
-            && cents <= MAX_CENTS
+            && cents <= MAX_TOTAL_CENTS
             && key === transferKey(from, to, cents);
     };
     return state.expenses.every(validExpense) && state.paidTransferKeys.every(validKey);

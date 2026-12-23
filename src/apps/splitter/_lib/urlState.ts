@@ -1,6 +1,6 @@
 import type {AppState, Currency, Expense, Person, Split} from './types';
 import {MAX_EXPENSES, MAX_PEOPLE, equalSplit, isCurrency, isWireSafePersonId, transferKey} from './types';
-import {MAX_CENTS} from './types';
+import {MAX_CENTS, MAX_TOTAL_CENTS} from './types';
 import {validateSplit} from './split';
 
 // Compact wire formats.
@@ -165,7 +165,7 @@ const toWireV3 = (state: AppState): WireV3 => {
                 const fromIdx = indexOf.get(from);
                 const toIdx = indexOf.get(to);
                 const cents = Number(centsRaw);
-                if (fromIdx === undefined || toIdx === undefined || !Number.isSafeInteger(cents) || cents <= 0 || cents > MAX_CENTS) {
+                if (fromIdx === undefined || toIdx === undefined || !Number.isSafeInteger(cents) || cents <= 0 || cents > MAX_TOTAL_CENTS) {
                     return null;
                 }
                 return [fromIdx, toIdx, cents] as [number, number, number];
@@ -279,7 +279,7 @@ const fromWireV3 = (w: WireV3): AppState => {
             const from = indexToId.get(Number(row[0]));
             const to = indexToId.get(Number(row[1]));
             const cents = Number(row[2]);
-            if (from === undefined || to === undefined || !Number.isSafeInteger(cents) || cents <= 0 || cents > MAX_CENTS) return null;
+            if (from === undefined || to === undefined || !Number.isSafeInteger(cents) || cents <= 0 || cents > MAX_TOTAL_CENTS) return null;
             return transferKey(from, to, cents);
         })
         .filter((key): key is string => !!key);
