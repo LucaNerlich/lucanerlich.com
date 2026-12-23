@@ -76,14 +76,14 @@ function inject(template, { body, title, description, route }) {
   const safeDescription = escapeHtml(description)
   const safeRoute = escapeHtml(route)
 
-  let html = template.replace(/<title>[\s\S]*?<\/title>/, `<title>${safeTitle}</title>`)
-  html = html.replace(/<html([^>]*)>/, `<html$1 data-route="${safeRoute}">`)
+  let html = template.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${safeTitle}</title>`)
+  html = html.replace(/<html([^>]*)>/, (_, attrs) => `<html${attrs} data-route="${safeRoute}">`)
 
   const descriptionTag = `<meta name="description" content="${safeDescription}" />`
   if (/<meta[^>]*name="description"[^>]*>/.test(html)) {
-    html = html.replace(/<meta[^>]*name="description"[^>]*>/, descriptionTag)
+    html = html.replace(/<meta[^>]*name="description"[^>]*>/, () => descriptionTag)
   } else {
-    html = html.replace('</head>', `    ${descriptionTag}\n  </head>`)
+    html = html.replace('</head>', () => `    ${descriptionTag}\n  </head>`)
   }
 
   const meta = [
@@ -92,8 +92,8 @@ function inject(template, { body, title, description, route }) {
     `<meta property="og:type" content="website" />`,
   ].join('\n    ')
 
-  html = html.replace('</head>', `    ${meta}\n  </head>`)
-  html = html.replace('<div id="root"></div>', `<div id="root">${body}</div>`)
+  html = html.replace('</head>', () => `    ${meta}\n  </head>`)
+  html = html.replace('<div id="root"></div>', () => `<div id="root">${body}</div>`)
 
   return html
 }
