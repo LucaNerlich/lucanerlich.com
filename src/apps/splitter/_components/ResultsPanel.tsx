@@ -18,13 +18,30 @@ type Props = {
 };
 
 const ResultsPanel: React.FC<Props> = ({state, messages, ready, onTogglePaid}) => {
-    const {balances, transfers, totalCents, perPersonCents, breakdowns, paid, owed} = useMemo(
-        () => summarize(state),
-        [state],
-    );
+    const summary = useMemo(() => {
+        try {
+            return summarize(state)
+        } catch (error) {
+            if (error instanceof RangeError) return null
+            throw error
+        }
+    }, [state]);
     const peopleIndex = useMemo(() => indexPeople(state.people), [state.people]);
     const [copied, setCopied] = useState(false);
     const {t} = messages;
+
+    if (!summary) {
+        return (
+            <section className={styles.card}>
+                <h2 className={styles.sectionTitle}>{t('settlement')}</h2>
+                <p className={styles.muted} role="alert">
+                    This session's total is too large to calculate safely. Remove or reduce an expense.
+                </p>
+            </section>
+        );
+    }
+
+    const {balances, transfers, totalCents, perPersonCents, breakdowns, paid, owed} = summary;
 
     if (state.people.length < 2 || state.expenses.length === 0) {
         return (
