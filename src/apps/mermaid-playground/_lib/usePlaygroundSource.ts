@@ -130,17 +130,9 @@ export function usePlaygroundSource(): PlaygroundSourceApi {
 
     const undo = useCallback(() => {
         clearTimers()
-        const hist = historyRef.current
-        const committed = currentEntry(hist)
-        // Pending keystrokes have not been pushed yet -- first Undo restores
-        // the last committed snapshot instead of no-oping.
-        if (sourceRef.current !== committed) {
-            setSource(committed)
-            void persistSource(committed)
-            return
-        }
-        const nextHistory = historyUndo(hist)
-        if (nextHistory.index === hist.index) return
+        const snap = pushEntry(historyRef.current, sourceRef.current)
+        const nextHistory = historyUndo(snap)
+        if (nextHistory.index === snap.index) return
         const value = currentEntry(nextHistory)
         setHistory(nextHistory)
         setSource(value)
@@ -150,14 +142,16 @@ export function usePlaygroundSource(): PlaygroundSourceApi {
     const redo = useCallback(() => {
         clearTimers()
         const hist = historyRef.current
-        // Discard an uncommitted draft before walking the redo branch.
-        if (sourceRef.current !== currentEntry(hist)) {
-            setSource(currentEntry(hist))
-            void persistSource(currentEntry(hist))
+        const snap = pushEntry(hist, sourceRef.current)
+        const nextHistory = historyRedo(snap)
+        if (nextHistory.index === snap.index) {
+            if (snap !== hist) {
+                setHistory(snap)
+                setSource(sourceRef.current)
+                void persistSource(sourceRef.current)
+            }
             return
         }
-        const nextHistory = historyRedo(hist)
-        if (nextHistory.index === hist.index) return
         const value = currentEntry(nextHistory)
         setHistory(nextHistory)
         setSource(value)
