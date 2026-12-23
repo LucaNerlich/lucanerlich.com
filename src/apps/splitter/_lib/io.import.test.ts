@@ -87,4 +87,42 @@ describe('import validation', () => {
         assert.equal(imported?.expenses.length, state.expenses.length);
         assert.equal(imported?.currency, state.currency);
     });
-});
+
+    it('rejects non-string names/descriptions and non-canonical paid keys', async () => {
+        const state = demoState();
+        const [person] = state.people;
+        const [expense] = state.expenses;
+        assert.equal(
+            await importJson(fileWith({...state, people: [{...person, name: {x: 1}}, ...state.people.slice(1)]})),
+            null,
+        );
+        assert.equal(
+            await importJson(fileWith({...state, expenses: [{...expense, description: 12345}, ...state.expenses.slice(1)]})),
+            null,
+        )
+        assert.equal(
+            await importJson(fileWith({...state, paidTransferKeys: [`${state.people[0].id}|${state.people[1].id}|0100`]})),
+            null,
+        )
+        assert.equal(
+            await importJson(fileWith({...state, paidTransferKeys: [`${state.people[0].id}|${state.people[1].id}|100|extra`]})),
+            null,
+        )
+    })
+
+    it('returns null instead of rejecting for malformed entry shapes', async () => {
+        const state = demoState();
+        assert.equal(
+            await importJson(fileWith({...state, paidTransferKeys: [123]})),
+            null,
+        )
+        assert.equal(
+            await importJson(fileWith({...state, people: [null, ...state.people.slice(1)]})),
+            null,
+        )
+        assert.equal(
+            await importJson(fileWith({...state, expenses: [{...state.expenses[0], split: null}, ...state.expenses.slice(1)]})),
+            null,
+        )
+    })
+})
