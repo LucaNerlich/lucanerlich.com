@@ -37,6 +37,8 @@ describe('peleArchitectureIcon', () => {
             assert.match(markup!, /stroke="var\(--_fg\)"/)
         }
         assert.equal(peleArchitectureIcon('fa:fa-car'), null)
+        assert.equal(peleArchitectureIcon('constructor'), null)
+        assert.equal(peleArchitectureIcon('__proto__'), null)
     })
 
     it('renders architecture-beta icons with path glyphs via Pele', () => {
