@@ -44,13 +44,20 @@ export default function DraftsPanel({
 
     const handleSave = () => {
         const saved = saveNamedDraft(name || 'Untitled draft', source)
+        if (!saved) {
+            setNote('Could not save draft (storage unavailable).')
+            return
+        }
         setName('')
         setNote(`Saved “${saved.name}”.`)
         refresh()
     }
 
     const handleDelete = (id: string) => {
-        deleteNamedDraft(id)
+        if (!deleteNamedDraft(id)) {
+            setNote('Could not delete draft (storage unavailable).')
+            return
+        }
         setNote('Draft deleted.')
         refresh()
     }

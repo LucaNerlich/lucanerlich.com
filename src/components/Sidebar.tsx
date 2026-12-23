@@ -6,6 +6,7 @@ import {
   folderIdsForRoute,
   initialCollapsedFolders,
 } from '../lib/nav'
+import { getStorage, setStorage } from '../lib/storage'
 import { ChevronIcon, CloseIcon } from './Icons'
 
 /** v2: all nesting levels default collapsed; ignore pre-collapse-default prefs. */
@@ -32,7 +33,7 @@ export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarPro
   useEffect(() => {
     let next = initialCollapsedFolders(nav, currentRoute)
     try {
-      const raw = localStorage.getItem(STORAGE_KEY)
+      const raw = getStorage(STORAGE_KEY)
       if (raw) {
         const parsed: unknown = JSON.parse(raw)
         if (Array.isArray(parsed)) {
@@ -44,7 +45,7 @@ export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarPro
         }
       }
     } catch {
-      // Ignore malformed or unavailable storage.
+      // Ignore malformed storage.
     }
 
     for (const id of [
@@ -62,11 +63,7 @@ export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarPro
       const next = new Set(previous)
       if (next.has(id)) next.delete(id)
       else next.add(id)
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify([...next]))
-      } catch {
-        // Ignore unavailable storage.
-      }
+      setStorage(STORAGE_KEY, JSON.stringify([...next]))
       return next
     })
   }
