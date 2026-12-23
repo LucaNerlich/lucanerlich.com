@@ -69,7 +69,7 @@ const EDGE_OPTIONS: Array<{value: EdgeStyle; label: string}> = [
 const ARROW_OPTIONS: Array<{value: SequenceArrow; label: string}> = [
     {value: 'sync', label: 'Request →'},
     {value: 'reply', label: 'Reply -->>'},
-    {value: 'async', label: 'Async -->>'},
+    {value: 'async', label: 'Async -)'},
 ]
 
 const ER_CARDINALITY: Array<{value: ErCardinality; label: string}> = [

@@ -84,6 +84,17 @@ describe('buildSequence', () => {
         assert.match(source, /Client->>API: Request \+ token/)
         assert.match(source, /Auth-->>API: Claims/)
     })
+
+    it('emits and round-trips the async arrow', () => {
+        const draft = emptySequence()
+        draft.messages[0].arrow = 'async'
+        const source = buildSequence(draft)
+        assert.match(source, /Client-\)API: Request \+ token/)
+        const parsed = parseSourceIntoBuilder(source)
+        assert.equal(parsed?.kind, 'sequence')
+        if (parsed?.kind !== 'sequence') return
+        assert.equal(parsed.draft.messages[0].arrow, 'async')
+    })
 })
 
 describe('buildLayeredArchitecture', () => {
