@@ -193,6 +193,22 @@ describe('parseSourceIntoBuilder', () => {
         assert.equal(parsed.draft.relations[0].to, 'Dog')
     })
 
+    it('parses braced class declarations and dedupes repeated ids', () => {
+        const parsed = parseSourceIntoBuilder(
+            'classDiagram\nclass Animal {\n+String name\n}\nclass Dog\nclass Animal\nAnimal <|-- Dog',
+        )
+        assert.equal(parsed?.kind, 'class')
+        if (parsed?.kind !== 'class') return
+        assert.deepEqual(
+            parsed.draft.classes.map((entry) => entry.id),
+            ['Animal', 'Dog'],
+        )
+        assert.deepEqual(parsed.draft.classes[0].members, [
+            {name: 'String name', kind: 'field'},
+        ])
+        assert.equal(parsed.draft.relations.length, 1)
+    })
+
     it('returns null for unknown syntax', () => {
         assert.equal(parseSourceIntoBuilder('not a diagram'), null)
     })
