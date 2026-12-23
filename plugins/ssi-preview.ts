@@ -2,6 +2,7 @@ import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import type { Connect, Plugin } from 'vite'
 import { expandSsiIncludes } from '../scripts/chrome-ssi.mjs'
+import { isInsideDir } from './path-containment.ts'
 
 /**
  * Expand nginx-style SSI includes when serving prerendered HTML via `vite preview`
@@ -50,8 +51,7 @@ function createSsiMiddleware(distDir: string): Connect.NextHandleFunction {
 
         const expanded = await expandSsiIncludes(raw, async (virtual: string) => {
           const target = path.join(distDir, ...virtual.split('/').filter(Boolean))
-          const relative = path.relative(distDir, target)
-          if (relative.startsWith('..') || path.isAbsolute(relative)) {
+          if (!isInsideDir(distDir, target)) {
             throw new Error(`SSI include escapes dist: ${virtual}`)
           }
           return fs.readFile(target, 'utf8')
@@ -83,8 +83,7 @@ function resolveHtmlFile(distDir: string, urlPath: string): string | null {
   }
 
   for (const candidate of candidates) {
-    const relative = path.relative(distDir, candidate)
-    if (relative.startsWith('..') || path.isAbsolute(relative)) continue
+    if (!isInsideDir(distDir, candidate)) continue
     if (candidate.endsWith('.html')) return candidate
   }
   return null

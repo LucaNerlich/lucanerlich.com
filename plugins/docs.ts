@@ -1,6 +1,7 @@
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { escapeHtml } from '../scripts/escape-html.mjs'
+import { isInsideDir } from './path-containment.ts'
 import matter from 'gray-matter'
 import GithubSlugger from 'github-slugger'
 import { toString as mdastToString } from 'mdast-util-to-string'
@@ -228,7 +229,7 @@ export function docsPlugin(options: DocsPluginOptions = {}): Plugin {
 
       let reloadTimer: NodeJS.Timeout | undefined
       const scheduleReload = (file: string) => {
-        if (!isInside(docsRoot, file)) return
+        if (!isInsideDir(docsRoot, file)) return
         modelPromise = null
         clearTimeout(reloadTimer)
         reloadTimer = setTimeout(() => {
@@ -1075,11 +1076,6 @@ function cleanText(value: string): string {
 
 function toPosix(value: string): string {
   return value.split(path.sep).join('/')
-}
-
-function isInside(root: string, file: string): boolean {
-  const rel = path.relative(root, file)
-  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel))
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
