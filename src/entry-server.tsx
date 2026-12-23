@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { renderToString } from 'react-dom/server'
 import { nav, pageMap, site } from 'virtual:docs'
 import App from './App'
+import { normalizePath } from './lib/path'
 import Sidebar from './components/Sidebar'
 import Topbar from './components/Topbar'
 
@@ -47,7 +48,7 @@ export function renderChrome(): ChromeFragments {
 }
 
 export function render(route: string): RenderedPage {
-  const pathname = route === '/' ? '/' : route.replace(/\/+$/, '') || '/'
+  const pathname = normalizePath(route)
   const page = pageMap[pathname]
   const html = renderToString(
     <StrictMode>
