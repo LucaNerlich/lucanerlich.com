@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { NavNode } from '../lib/content'
 import {
@@ -7,6 +7,7 @@ import {
   initialCollapsedFolders,
 } from '../lib/nav'
 import { getStorage, setStorage } from '../lib/storage'
+import { useModalFocus } from '../lib/useModalFocus'
 import { ChevronIcon, CloseIcon } from './Icons'
 
 /** v2: all nesting levels default collapsed; ignore pre-collapse-default prefs. */
@@ -29,6 +30,8 @@ export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarPro
   const [collapsed, setCollapsed] = useState<Set<string>>(() =>
     initialCollapsedFolders(nav, ''),
   )
+  const asideRef = useRef<HTMLElement>(null)
+  useModalFocus(open, asideRef, onClose)
 
   useEffect(() => {
     let next = initialCollapsedFolders(nav, currentRoute)
@@ -86,7 +89,7 @@ export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarPro
         tabIndex={-1}
         onClick={onClose}
       />
-      <aside className={`sidebar${open ? ' is-open' : ''}`} aria-label="Documentation navigation">
+      <aside ref={asideRef} className={`sidebar${open ? ' is-open' : ''}`} aria-label="Documentation navigation">
         <div className="sidebar-mobile-header">
           <span>Navigation</span>
           <button type="button" className="icon-button" aria-label="Close navigation" onClick={onClose}>

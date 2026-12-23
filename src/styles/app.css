@@ -1050,11 +1050,13 @@
     box-shadow: var(--shadow-lg);
     overflow: hidden;
     transform: translateX(-102%);
-    transition: transform var(--duration-slow) ease;
+    visibility: hidden;
+    transition: transform var(--duration-slow) ease, visibility var(--duration-slow) ease;
   }
 
   .sidebar.is-open {
     transform: translateX(0);
+    visibility: visible;
   }
 
   .sidebar-mobile-header {

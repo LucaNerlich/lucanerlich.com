@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import type { TocHeading } from '../lib/content'
+import { useModalFocus } from '../lib/useModalFocus'
 import { CloseIcon, ListIcon } from './Icons'
 
 interface TocProps {
@@ -71,11 +72,10 @@ export default function Toc({ headings }: TocProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [mobileViewport, setMobileViewport] = useState(false)
   const panelId = useId()
-  const triggerRef = useRef<HTMLButtonElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const dockRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
-  const restoreTriggerFocusRef = useRef(false)
+  useModalFocus(mobileOpen, panelRef, () => setMobileOpen(false))
 
   useEffect(() => {
     const media = window.matchMedia(MOBILE_TOC_QUERY)
@@ -137,34 +137,15 @@ export default function Toc({ headings }: TocProps) {
   }, [headings])
 
   useEffect(() => {
-    if (!mobileOpen) {
-      if (restoreTriggerFocusRef.current) {
-        restoreTriggerFocusRef.current = false
-        triggerRef.current?.focus()
-      }
-      return
-    }
+    if (!mobileOpen) return
 
-    closeRef.current?.focus()
     const activeLink = panelRef.current?.querySelector<HTMLElement>(
       '.toc-item a.is-active',
     )
     activeLink?.scrollIntoView({ block: 'nearest' })
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        restoreTriggerFocusRef.current = true
-        setMobileOpen(false)
-      }
-    }
-
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
   }, [mobileOpen])
 
-  const closeMobile = (restoreTriggerFocus: boolean) => {
-    restoreTriggerFocusRef.current = restoreTriggerFocus
+  const closeMobile = (_restoreTriggerFocus: boolean) => {
     setMobileOpen(false)
   }
 
@@ -197,7 +178,6 @@ export default function Toc({ headings }: TocProps) {
       <div className={`toc-mobile${mobileOpen ? ' is-open' : ''}`}>
         <div ref={dockRef} className="toc-mobile-dock">
           <button
-            ref={triggerRef}
             type="button"
             className="toc-mobile-trigger"
             aria-expanded={mobileOpen}
