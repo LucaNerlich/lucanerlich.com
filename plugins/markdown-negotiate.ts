@@ -130,6 +130,7 @@ export function createMarkdownMiddleware(options: {
       try {
         const rawPath = (req.url ?? '/').split('?')[0] || '/'
         const pathname = stripBasePath(rawPath, base)
+        res.setHeader('Vary', 'Accept')
         const wantsPath = /\.md$/i.test(pathname)
         const wantsAccept = !wantsPath && acceptsMarkdown(req.headers.accept)
         if (!wantsPath && !wantsAccept) {
@@ -158,7 +159,6 @@ export function createMarkdownMiddleware(options: {
         res.statusCode = 200
         res.setHeader('Content-Type', MARKDOWN_CONTENT_TYPE)
         res.setHeader('Cache-Control', 'no-cache')
-        res.setHeader('Vary', 'Accept')
         res.end(markdown)
       } catch (error) {
         next(error)
