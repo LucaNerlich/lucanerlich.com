@@ -10,7 +10,8 @@ export const SHARE_PARAM = 's'
 export const COMPRESSED_PREFIX = 'z.'
 
 const MAX_SOURCE_CHARS = 100_000
-const MAX_INFLATED_BYTES = 200_000
+const MAX_INFLATED_BYTES = MAX_SOURCE_CHARS * 4
+const MAX_BARE_PAYLOAD_CHARS = Math.ceil((MAX_INFLATED_BYTES * 4) / 3) + 16
 
 function toBase64Url(bytes: Uint8Array): string {
     let binary = ''
@@ -95,6 +96,7 @@ export async function decodeSource(encoded: string): Promise<string | null> {
             if (!inflated) return null
             return clampSource(new TextDecoder().decode(inflated))
         }
+        if (encoded.length > MAX_BARE_PAYLOAD_CHARS) return null
         const bytes = fromBase64Url(encoded)
         return clampSource(new TextDecoder().decode(bytes))
     } catch {
