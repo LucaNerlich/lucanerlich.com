@@ -14,7 +14,7 @@ const localStorage = {
 const globals = globalThis as unknown as Record<string, unknown>
 globals.window = {localStorage}
 
-const {saveNamedDraft, listNamedDrafts, deleteNamedDraft} = await import('./drafts.ts')
+const {DRAFTS_STORAGE_KEY, saveNamedDraft, listNamedDrafts, deleteNamedDraft} = await import('./drafts.ts')
 const {setStorage, getStorage} = await import('../../../lib/storage.ts')
 
 describe('named drafts and fail-soft storage', () => {
@@ -48,5 +48,21 @@ describe('named drafts and fail-soft storage', () => {
         assert.equal(names.length, 12)
         assert.ok(names.includes('Draft 0'))
         assert.ok(!names.includes('Overflow'))
+    })
+
+    it('replaces out-of-range timestamps when normalizing stored drafts', () => {
+        data.clear()
+        data.set(
+            DRAFTS_STORAGE_KEY,
+            JSON.stringify({
+                drafts: [
+                    {id: 'bad', name: 'Bad date', source: 'flowchart LR', updatedAt: 1e20},
+                ],
+            }),
+        )
+        const [draft] = listNamedDrafts()
+        assert.ok(draft)
+        assert.ok(Number.isFinite(draft.updatedAt))
+        assert.ok(Math.abs(draft.updatedAt) <= 8.64e15)
     })
 })

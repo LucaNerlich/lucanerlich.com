@@ -37,7 +37,9 @@ function normalizeDraft(value: unknown): NamedDraft | null {
     if (typeof record.source !== 'string') return null
     if (typeof record.name !== 'string') return null
     const updatedAt =
-        typeof record.updatedAt === 'number' && Number.isFinite(record.updatedAt)
+        typeof record.updatedAt === 'number' &&
+        Number.isFinite(record.updatedAt) &&
+        Math.abs(record.updatedAt) <= 8.64e15
             ? record.updatedAt
             : Date.now()
     return {
