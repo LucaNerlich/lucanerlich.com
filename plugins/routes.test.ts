@@ -19,4 +19,11 @@ describe('filesystem route validation', () => {
         )
         assert.equal(normalizeRoute('/foo//bar/'), '/foo/bar')
     })
+
+    it('rejects dot and dot-dot segments', () => {
+        assert.throws(() => normalizeRoute('../escape'), /must not contain/)
+        assert.throws(() => normalizeRoute('/foo/..'), /must not contain/)
+        assert.throws(() => normalizeRoute('/a/./b'), /must not contain/)
+        assert.throws(() => resolvePageRoute('/', 'x.md', '../escape'), /must not contain/)
+    })
 })
