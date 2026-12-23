@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Component, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { nav, pageMap, site } from 'virtual:docs'
 import ContentLightbox from './components/ContentLightbox'
@@ -14,9 +14,32 @@ import { planPopState } from './lib/popstate'
 import { enhanceMermaidDiagrams } from './lib/mermaid-download'
 import { ensurePageHtml, resolvePageHtml } from './lib/page-html'
 import { normalizePath } from './lib/path'
+import { createRetryableLazy } from './lib/retryableLazy'
 import { trackUmamiPageview } from './umami.ts'
 
-const SearchPalette = lazy(() => import('./components/SearchPalette'))
+const paletteLoader = createRetryableLazy(() => import('./components/SearchPalette'))
+const createLazySearchPalette = paletteLoader.create
+
+interface PaletteErrorBoundaryProps {
+  onError: () => void
+  children: ReactNode
+}
+
+class PaletteErrorBoundary extends Component<PaletteErrorBoundaryProps, { failed: boolean }> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  componentDidCatch() {
+    this.props.onError()
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
 
 const flatPages = flattenNav(nav)
 
@@ -38,6 +61,13 @@ export default function App({ initialPath }: AppProps) {
     setRoute(next)
   }, [])
   const [searchOpen, setSearchOpen] = useState(false)
+  const [SearchPalette, setSearchPalette] = useState(createLazySearchPalette)
+  const [paletteError, setPaletteError] = useState(false)
+  const openSearch = useCallback(() => {
+    setPaletteError(false)
+    setSearchPalette(() => createLazySearchPalette())
+    setSearchOpen(true)
+  }, [])
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [scheme, setScheme] = useState<'light' | 'dark'>('light')
   const [htmlVersion, setHtmlVersion] = useState(0)
@@ -198,19 +228,25 @@ export default function App({ initialPath }: AppProps) {
 
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
-        setSearchOpen((open) => !open)
+        if (searchOpen) setSearchOpen(false)
+        else openSearch()
         return
       }
 
       if (!editable && event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey) {
         event.preventDefault()
-        setSearchOpen(true)
+        openSearch()
+      }
+
+      if (searchOpen && paletteError && event.key === 'Escape') {
+        event.preventDefault()
+        setSearchOpen(false)
       }
     }
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [searchOpen, paletteError, openSearch])
 
   useEffect(() => {
     if (!searchOpen && !sidebarOpen) return
@@ -302,7 +338,7 @@ export default function App({ initialPath }: AppProps) {
         siteTitle={site.title}
         scheme={scheme}
         onOpenSidebar={() => setSidebarOpen(true)}
-        onOpenSearch={() => setSearchOpen(true)}
+        onOpenSearch={openSearch}
         onToggleScheme={toggleScheme}
       />
 
@@ -333,17 +369,49 @@ export default function App({ initialPath }: AppProps) {
 
       <SiteFooter />
 
-      {searchOpen && (
-        <Suspense fallback={null}>
-          <SearchPalette
-            open={searchOpen}
-            nav={nav}
-            hasToc={showToc}
-            onClose={() => setSearchOpen(false)}
-            navigate={navigate}
-          />
-        </Suspense>
-      )}
+      {searchOpen && paletteError ? (
+        <div className={`search-overlay${showToc ? ' has-toc' : ''}`}>
+          <div
+            className="search-palette"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search documentation"
+          >
+            <div className="search-palette-body">
+              <p className="search-message" role="alert">
+                Search couldn't be loaded. Check your connection and try again.
+              </p>
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setSearchOpen(false)}
+              >
+                Close
+              </button>
+              <button type="button" onClick={() => window.location.reload()}>
+                Reload
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : searchOpen ? (
+        <PaletteErrorBoundary
+          onError={() => {
+            setPaletteError(true)
+            setSearchPalette(() => createLazySearchPalette())
+          }}
+        >
+          <Suspense fallback={null}>
+            <SearchPalette
+              open={searchOpen}
+              nav={nav}
+              hasToc={showToc}
+              onClose={() => setSearchOpen(false)}
+              navigate={navigate}
+            />
+          </Suspense>
+        </PaletteErrorBoundary>
+      ) : null}
     </div>
   )
 }
