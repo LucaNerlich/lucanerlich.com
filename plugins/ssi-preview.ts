@@ -26,7 +26,8 @@ function createSsiMiddleware(distDir: string): Connect.NextHandleFunction {
         try {
           urlPath = decodeURIComponent((req.url ?? '/').split('?')[0] || '/')
         } catch {
-          next()
+          res.statusCode = 404
+          res.end()
           return
         }
         const filePath = resolveHtmlFile(distDir, urlPath)
