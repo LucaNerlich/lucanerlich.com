@@ -76,8 +76,8 @@ export function acceptsMarkdown(acceptHeader: string | undefined): boolean {
     }
   }
 
-  if (markdownQ < 0) return false
-  if (htmlQ < 0) return true
+  if (markdownQ <= 0) return false
+  if (htmlQ <= 0) return true
   return markdownQ > htmlQ
 }
 
