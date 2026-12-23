@@ -9,6 +9,7 @@ describe('acceptsMarkdown', () => {
 
   it('treats q=0 as not acceptable', () => {
     assert.equal(acceptsMarkdown('text/markdown;q=0'), false)
+    assert.equal(acceptsMarkdown('text/markdown;q=0.'), false)
     assert.equal(acceptsMarkdown('text/markdown;q=0, */*'), false)
   })
 

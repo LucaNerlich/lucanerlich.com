@@ -63,7 +63,7 @@ export function acceptsMarkdown(acceptHeader: string | undefined): boolean {
 
     let q = 1
     for (const param of segments.slice(1)) {
-      const match = /^\s*q\s*=\s*([0-9]*\.?[0-9]+)\s*$/i.exec(param)
+      const match = /^\s*q\s*=\s*([0-9]+(?:\.[0-9]*)?|\.[0-9]+)\s*$/i.exec(param)
       if (!match) continue
       const parsed = Number(match[1])
       q = Number.isFinite(parsed) ? parsed : 0
