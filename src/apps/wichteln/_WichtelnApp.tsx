@@ -201,10 +201,11 @@ export default function WichtelnApp(): ReactNode {
             setActionError('errorMinParticipants')
             return
         }
+        if (assignments.length > 0 && !window.confirm(t('confirmAddResets'))) return
         const result = shuffleAndAssign(participants)
         setAssignments(result)
         persist(participants, result)
-    }, [hasDuplicateNames, participants, persist])
+    }, [assignments.length, hasDuplicateNames, participants, persist, t])
 
     const handleExport = useCallback(() => {
         downloadMarkdown(participants, assignments, locale)
