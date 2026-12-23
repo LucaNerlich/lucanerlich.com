@@ -1,4 +1,5 @@
 import {DEFAULT_SOURCE} from './defaultSource'
+import {getStorage, setStorage} from '../../../lib/storage'
 import {
     decodeSource,
     encodeSource,
@@ -15,7 +16,7 @@ type StoredDraft = {
 
 export function readLocalSource(): string | null {
     try {
-        const raw = window.localStorage.getItem(STORAGE_KEY)
+        const raw = getStorage(STORAGE_KEY)
         if (!raw) return null
         const parsed = JSON.parse(raw) as StoredDraft
         return typeof parsed.source === 'string' && parsed.source.trim()
@@ -27,14 +28,11 @@ export function readLocalSource(): string | null {
 }
 
 export function writeLocalSource(source: string): void {
-    try {
-        window.localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify({source, updatedAt: Date.now()}),
-        )
-    } catch {
-        // Private mode / quota -- keep the session usable in memory.
-    }
+    // Private mode / quota -- keep the session usable in memory.
+    setStorage(
+        STORAGE_KEY,
+        JSON.stringify({source, updatedAt: Date.now()}),
+    )
 }
 
 export function replaceUrlSource(encoded: string): void {

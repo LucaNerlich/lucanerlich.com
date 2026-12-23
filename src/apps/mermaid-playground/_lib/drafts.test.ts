@@ -1,0 +1,39 @@
+import {describe, it} from 'node:test'
+import assert from 'node:assert/strict'
+
+const data = new Map<string, string>()
+let failWrites = false
+const localStorage = {
+    getItem: (key: string) => (data.has(key) ? data.get(key)! : null),
+    setItem: (key: string, value: string) => {
+        if (failWrites) throw new Error('quota exceeded')
+        data.set(key, value)
+    },
+    removeItem: (key: string) => data.delete(key),
+}
+const globals = globalThis as unknown as Record<string, unknown>
+globals.window = {localStorage}
+
+const {saveNamedDraft, listNamedDrafts, deleteNamedDraft} = await import('./drafts.ts')
+const {setStorage, getStorage} = await import('../../../lib/storage.ts')
+
+describe('named drafts and fail-soft storage', () => {
+    it('saves, lists and deletes drafts normally', () => {
+        data.clear()
+        failWrites = false
+        const saved = saveNamedDraft('Trip', 'flowchart LR\n  A --> B')
+        assert.ok(saved)
+        assert.equal(listNamedDrafts().length, 1)
+        assert.equal(deleteNamedDraft(saved!.id), true)
+        assert.equal(listNamedDrafts().length, 0)
+    })
+
+    it('returns failure instead of throwing when writes are blocked', () => {
+        failWrites = true
+        assert.equal(setStorage('k', 'v'), false)
+        assert.equal(getStorage('k'), null)
+        assert.equal(saveNamedDraft('Blocked', 'flowchart LR'), null)
+        assert.equal(deleteNamedDraft('missing'), false)
+        failWrites = false
+    })
+})

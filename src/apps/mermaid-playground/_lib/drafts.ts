@@ -50,7 +50,7 @@ function normalizeDraft(value: unknown): NamedDraft | null {
 
 export function listNamedDrafts(): NamedDraft[] {
     try {
-        const raw = window.localStorage.getItem(DRAFTS_STORAGE_KEY)
+        const raw = getStorage(DRAFTS_STORAGE_KEY)
         if (!raw) return []
         const parsed = JSON.parse(raw) as StoredDrafts
         if (!Array.isArray(parsed.drafts)) return []
@@ -64,12 +64,14 @@ export function listNamedDrafts(): NamedDraft[] {
     }
 }
 
-function writeDrafts(drafts: NamedDraft[]): void {
+import {getStorage, setStorage} from '../../../lib/storage'
+
+function writeDrafts(drafts: NamedDraft[]): boolean {
     const clipped = drafts
         .slice()
         .sort((a, b) => b.updatedAt - a.updatedAt)
         .slice(0, MAX_NAMED_DRAFTS)
-    window.localStorage.setItem(
+    return setStorage(
         DRAFTS_STORAGE_KEY,
         JSON.stringify({drafts: clipped}),
     )
@@ -79,7 +81,7 @@ export function saveNamedDraft(
     name: string,
     source: string,
     existingId?: string,
-): NamedDraft {
+): NamedDraft | null {
     const drafts = listNamedDrafts()
     const now = Date.now()
     if (existingId) {
@@ -92,8 +94,7 @@ export function saveNamedDraft(
                 updatedAt: now,
             }
             drafts[index] = next
-            writeDrafts(drafts)
-            return next
+            return writeDrafts(drafts) ? next : null
         }
     }
     const created: NamedDraft = {
@@ -102,12 +103,11 @@ export function saveNamedDraft(
         source,
         updatedAt: now,
     }
-    writeDrafts([created, ...drafts])
-    return created
+    return writeDrafts([created, ...drafts]) ? created : null
 }
 
-export function deleteNamedDraft(id: string): void {
-    writeDrafts(listNamedDrafts().filter((draft) => draft.id !== id))
+export function deleteNamedDraft(id: string): boolean {
+    return writeDrafts(listNamedDrafts().filter((draft) => draft.id !== id))
 }
 
 export function getNamedDraft(id: string): NamedDraft | null {

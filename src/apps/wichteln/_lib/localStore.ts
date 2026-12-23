@@ -1,3 +1,5 @@
+import {getStorage, removeStorage, setStorage} from '../../../lib/storage'
+
 const inMemoryStore = new Map<string, string>()
 
 // Keys whose latest write never reached the durable store (quota exceeded, or no
@@ -17,19 +19,13 @@ export function getItem<T>(key: string): T | null {
         }
     }
 
-    if (typeof window === 'undefined') return null
-
-    try {
-        const item = window.localStorage.getItem(key)
-        if (item !== null) {
-            try {
-                return JSON.parse(item) as T
-            } catch {
-                return null
-            }
+    const item = getStorage(key)
+    if (item !== null) {
+        try {
+            return JSON.parse(item) as T
+        } catch {
+            return null
         }
-    } catch {
-        // localStorage unavailable, no in-memory value either
     }
 
     return null
@@ -46,33 +42,19 @@ export function setItem<T>(key: string, value: T): boolean {
     const serialized = JSON.stringify(value)
     inMemoryStore.set(key, serialized)
 
-    if (typeof window === 'undefined') {
-        unsyncedKeys.add(key)
-        return false
-    }
-
-    try {
-        window.localStorage.setItem(key, serialized)
+    if (setStorage(key, serialized)) {
         unsyncedKeys.delete(key)
         return true
-    } catch {
-        // The mirror is the only place this write landed.
-        unsyncedKeys.add(key)
-        return false
     }
+    // The mirror is the only place this write landed.
+    unsyncedKeys.add(key)
+    return false
 }
 
 export function removeItem(key: string): void {
     inMemoryStore.delete(key)
     unsyncedKeys.delete(key)
-
-    if (typeof window === 'undefined') return
-
-    try {
-        window.localStorage.removeItem(key)
-    } catch {
-        // ignore
-    }
+    removeStorage(key)
 }
 
 if (typeof window !== 'undefined') {

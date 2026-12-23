@@ -15,6 +15,7 @@
 import {useCallback, useEffect, useReducer, useRef, useState} from 'react';
 import type {Dispatch, Reducer} from 'react';
 import {readEncodedFromUrl, writeEncodedToUrl} from './urlState';
+import {getStorage, setStorage} from '../../../lib/storage';
 
 export type Codec<S> = {
     encode: (state: S) => string | Promise<string>;
@@ -65,19 +66,9 @@ export const queryStore = (): StateStore => ({
  * fall back to an empty string and failed writes are dropped.
  */
 export const localStore = (key: string): StateStore => ({
-    read: () => {
-        try {
-            return window.localStorage.getItem(key) ?? '';
-        } catch {
-            return '';
-        }
-    },
+    read: () => getStorage(key) ?? '',
     write: encoded => {
-        try {
-            window.localStorage.setItem(key, encoded);
-        } catch {
-            // storage unavailable or full - the URL still holds the state
-        }
+        setStorage(key, encoded)
     },
 });
 

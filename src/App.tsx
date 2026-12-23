@@ -15,6 +15,7 @@ import { enhanceMermaidDiagrams } from './lib/mermaid-download'
 import { ensurePageHtml, resolvePageHtml } from './lib/page-html'
 import { normalizePath } from './lib/path'
 import { createRetryableLazy } from './lib/retryableLazy'
+import { getStorage, setStorage } from './lib/storage'
 import { trackUmamiPageview } from './umami.ts'
 
 const paletteLoader = createRetryableLazy(() => import('./components/SearchPalette'))
@@ -265,12 +266,7 @@ export default function App({ initialPath }: AppProps) {
   }, [searchOpen, sidebarOpen])
 
   useEffect(() => {
-    let stored: string | null = null
-    try {
-      stored = localStorage.getItem('docs-color-scheme')
-    } catch {
-      // Ignore unavailable storage.
-    }
+    const stored = getStorage('docs-color-scheme')
 
     const next =
       stored === 'dark' || stored === 'light'
@@ -310,11 +306,7 @@ export default function App({ initialPath }: AppProps) {
       const next = current === 'dark' ? 'light' : 'dark'
       document.documentElement.dataset.theme = next
       document.documentElement.dataset.colorScheme = next
-      try {
-        localStorage.setItem('docs-color-scheme', next)
-      } catch {
-        // Ignore unavailable storage.
-      }
+      setStorage('docs-color-scheme', next)
       return next
     })
   }
