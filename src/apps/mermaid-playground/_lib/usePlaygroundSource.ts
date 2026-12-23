@@ -83,16 +83,11 @@ export function usePlaygroundSource(): PlaygroundSourceApi {
 
     const step = (move: (history: SourceHistory) => SourceHistory) => {
         window.clearTimeout(timerRef.current)
-        const committed = currentEntry(history)
-        // Pending keystrokes have not been pushed yet -- first Undo/Redo
-        // restores the last committed snapshot.
-        if (source !== committed) {
-            setSource(committed)
-            void persistSource(committed)
-            return
-        }
-        const nextHistory = move(history)
-        if (nextHistory.index === history.index) return
+        // Snapshot a pending draft first so undo/redo never drops typed text
+        // and redo cannot walk a stale branch.
+        const snap = pushEntry(history, source)
+        const nextHistory = move(snap)
+        if (nextHistory === history) return
         const value = currentEntry(nextHistory)
         setHistory(nextHistory)
         setSource(value)
