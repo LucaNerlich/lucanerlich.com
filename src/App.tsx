@@ -5,6 +5,7 @@ import { nav, pageMap, site } from 'virtual:docs'
 import ContentLightbox from './components/ContentLightbox'
 import Sidebar from './components/Sidebar'; import { createNavSequence } from './lib/navSequence'
 import SiteFooter from './components/SiteFooter'
+import SearchLoading from './components/SearchLoading'
 import Toc from './components/Toc'
 import Topbar from './components/Topbar'
 import { ArrowIcon, HomeIcon } from './components/Icons'
@@ -73,8 +74,10 @@ export default function App({ initialPath }: AppProps) {
   )
   const openSearch = useCallback(() => {
     setPaletteError(false)
-    setSearchPalette(() => createLazySearchPalette())
     setSearchOpen(true)
+  }, [])
+  const prefetchSearchPalette = useCallback(() => {
+    void paletteLoader.load().catch(() => {})
   }, [])
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [scheme, setScheme] = useState<'light' | 'dark'>('light')
@@ -333,6 +336,7 @@ export default function App({ initialPath }: AppProps) {
         scheme={scheme}
         onOpenSidebar={() => setSidebarOpen(true)}
         onOpenSearch={openSearch}
+        onPrefetchSearch={prefetchSearchPalette}
         onToggleScheme={toggleScheme}
       />
 
@@ -396,7 +400,14 @@ export default function App({ initialPath }: AppProps) {
             setSearchPalette(() => createLazySearchPalette())
           }}
         >
-          <Suspense fallback={null}>
+          <Suspense
+            fallback={
+              <SearchLoading
+                showToc={showToc}
+                onClose={() => setSearchOpen(false)}
+              />
+            }
+          >
             <SearchPalette
               open={searchOpen}
               nav={nav}

@@ -7,6 +7,7 @@ interface TopbarProps {
   scheme: 'light' | 'dark'
   onOpenSidebar: () => void
   onOpenSearch: () => void
+  onPrefetchSearch: () => void
   onToggleScheme: () => void
 }
 
@@ -23,6 +24,7 @@ export default function Topbar({
   scheme,
   onOpenSidebar,
   onOpenSearch,
+  onPrefetchSearch,
   onToggleScheme,
 }: TopbarProps) {
   // Neutral until mount so SSR HTML matches the first client paint.
@@ -57,8 +59,14 @@ export default function Topbar({
         type="button"
         className="search-trigger"
         onClick={onOpenSearch}
-        onMouseEnter={prefetchSearchIndex}
-        onFocus={prefetchSearchIndex}
+        onMouseEnter={() => {
+          prefetchSearchIndex()
+          onPrefetchSearch()
+        }}
+        onFocus={() => {
+          prefetchSearchIndex()
+          onPrefetchSearch()
+        }}
         aria-label="Search documentation"
       >
         <SearchIcon className="search-trigger-icon" />
