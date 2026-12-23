@@ -27,7 +27,7 @@ declare global {
 }
 
 let initialized = false
-let pendingPageview: {pathname: string; title?: string} | null = null
+let pendingPageviews: Array<{pathname: string; title?: string}> = []
 
 function isProductionHost(hostname: string): boolean {
     return hostname === 'lucanerlich.com' || hostname === 'www.lucanerlich.com'
@@ -67,9 +67,11 @@ export function initUmami(): void {
     umamiScript.setAttribute('data-exclude-search', 'true')
     umamiScript.setAttribute('data-exclude-hash', 'true')
     umamiScript.addEventListener('load', () => {
-        const pageview = pendingPageview
-        pendingPageview = null
-        if (pageview) sendPageview(pageview.pathname, pageview.title)
+        const pageviews = pendingPageviews
+        pendingPageviews = []
+        for (const pageview of pageviews) {
+            sendPageview(pageview.pathname, pageview.title)
+        }
     })
     document.head.appendChild(umamiScript)
 }
@@ -95,7 +97,7 @@ export function trackUmamiPageview(pathname: string, title?: string): void {
     if (!isProductionHost(window.location.hostname) || isPrivacyOptedOut()) return
 
     if (typeof window.umami?.track !== 'function') {
-        pendingPageview = {pathname, title}
+        pendingPageviews.push({pathname, title})
         return
     }
     sendPageview(pathname, title)
