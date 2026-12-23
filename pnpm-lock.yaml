@@ -203,9 +203,6 @@ importers:
       '@codemirror/view':
         specifier: ^6.44.2
         version: 6.44.2
-      '@lezer/common':
-        specifier: ^1.5.7
-        version: 1.5.7
       '@lezer/highlight':
         specifier: ^1.2.5
         version: 1.2.5
