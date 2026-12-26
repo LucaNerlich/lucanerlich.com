@@ -81,7 +81,6 @@ export default function App({ initialPath }: AppProps) {
   }, [])
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [scheme, setScheme] = useState<'light' | 'dark'>('light')
-  const [htmlVersion, setHtmlVersion] = useState(0)
 
   const page = pageMap[route.pathname]
 
@@ -97,24 +96,23 @@ export default function App({ initialPath }: AppProps) {
     const pathname = normalizePath(url.pathname)
     const currentPath = normalizePath(window.location.pathname)
     const seq = navSeq.current.next()
-    const finish = (bumpHtml: boolean) => {
+    const finish = () => {
       window.history.pushState(null, '', `${pathname}${url.search}${url.hash}`)
       applyRoute({ pathname, hash: url.hash })
       setSearchOpen(false)
       setSidebarOpen(false)
-      if (bumpHtml) setHtmlVersion((value) => value + 1)
     }
 
     // Same-page hash jumps must not remount article HTML (TOC scroll spy + demos).
     if (pathname === currentPath && pageMap[pathname]) {
-      finish(false)
+      finish()
       return
     }
 
     if (pageMap[pathname]) {
       void ensurePageHtml(pathname)
         .then(() => {
-          if (navSeq.current.isCurrent(seq)) finish(true)
+          if (navSeq.current.isCurrent(seq)) finish()
         })
         .catch(() => {
           if (navSeq.current.isCurrent(seq)) {
@@ -124,7 +122,7 @@ export default function App({ initialPath }: AppProps) {
       return
     }
 
-    finish(false)
+    finish()
   }, [applyRoute])
 
   useEffect(() => {
@@ -158,11 +156,6 @@ export default function App({ initialPath }: AppProps) {
       }
       if (plan.kind === 'fetch') {
         void ensurePageHtml(pathname)
-          .then(() => {
-            if (navSeq.current.isCurrent(seq)) {
-              setHtmlVersion((value) => value + 1)
-            }
-          })
           .catch(() => {
             // Keep the route update even if content reload fails.
           })
@@ -351,7 +344,7 @@ export default function App({ initialPath }: AppProps) {
         <main className="docs-main" id="main-content">
           {page ? (
             <Article
-              key={`${page.route}:${htmlVersion}`}
+              key={page.route}
               page={page}
               previous={previousPage}
               next={nextPage}
