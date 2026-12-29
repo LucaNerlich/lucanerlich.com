@@ -2,7 +2,7 @@ import {Window} from 'happy-dom'
 
 const DOM_GLOBALS = [
     'document', 'HTMLElement', 'HTMLInputElement', 'SVGSVGElement', 'Node', 'Element',
-    'ParentNode', 'Event', 'KeyboardEvent', 'DOMParser', 'XMLSerializer', 'Image',
+    'Event', 'KeyboardEvent', 'DOMParser', 'XMLSerializer', 'Image',
 ] as const
 
 /** Install a happy-dom window as the global DOM for a test file. */

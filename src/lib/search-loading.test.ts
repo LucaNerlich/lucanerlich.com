@@ -8,7 +8,7 @@ const {act, createElement} = await import('react')
 const {createRoot} = await import('react-dom/client')
 const {default: SearchDialog, SearchStatus} = await import('../components/SearchDialog.tsx')
 
-describe('SearchLoading dialog', () => {
+describe('SearchStatus dialog', () => {
     it('renders a visible loading dialog and closes from the Close button and Escape', async () => {
         const container = window.document.createElement('div')
         window.document.body.appendChild(container)

@@ -193,6 +193,7 @@ describe('enhanceMermaidDiagrams', async () => {
         await act(async () => {
             toggle('beforetoggle', 'open')
             toggle('toggle', 'open')
+            await new Promise((resolve) => window.requestAnimationFrame(resolve))
         })
         assert.equal(trigger.getAttribute('aria-expanded'), 'true')
         assert.ok(panel.style.top)

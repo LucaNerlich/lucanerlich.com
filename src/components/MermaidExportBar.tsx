@@ -151,8 +151,8 @@ function ExportMenu({ id, label, icon, items, disabled, diagramDisabled, sourceD
         onBeforeToggle={(event) => {
           const panel = event.currentTarget
           if (event.newState === 'open') {
-            // The popover is shown right after this event, before the next paint.
-            queueMicrotask(() => {
+            // The popover is laid out before the next frame paints.
+            window.requestAnimationFrame(() => {
               if (triggerRef.current) placeMermaidExportPanel(triggerRef.current, panel)
             })
           }
