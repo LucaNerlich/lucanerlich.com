@@ -11,6 +11,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.3.3] - 2026-12-29
+
+### Fixed
+- Mermaid playground undo/redo snapshots a pending draft before moving through history, so typed text is not lost and redo cannot walk a stale branch ([#1198](https://github.com/LucaNerlich/lucanerlich.com/pull/1198)).
+- Named Mermaid draft saves refuse a new slot at the 12-draft cap instead of slicing existing drafts, and show a capacity message ([#1199](https://github.com/LucaNerlich/lucanerlich.com/pull/1199)).
+- Draft timestamps outside the Date range no longer break formatting; `DraftsPanel` falls back to an "Unknown date" label ([#1200](https://github.com/LucaNerlich/lucanerlich.com/pull/1200)).
+- Removed the unused update-by-id branch from `saveNamedDraft` ([#1201](https://github.com/LucaNerlich/lucanerlich.com/pull/1201)).
+
+### Changed
+- Bumped `pullfrog/pullfrog` GitHub Action from 0.1.168 to 0.1.192 ([#1068](https://github.com/LucaNerlich/lucanerlich.com/pull/1068)).
+
 ## [2.3.2] - 2026-12-29
 
 ### Changed
