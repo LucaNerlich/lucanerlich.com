@@ -1,14 +1,8 @@
 import {describe, it} from 'node:test'
 import assert from 'node:assert/strict'
-import {Window} from 'happy-dom'
+import {installDom} from '../../scripts/test-dom.ts'
 
-const window = new Window({url: 'https://example.com/'})
-const globals = globalThis as unknown as Record<string, unknown>
-globals.window = window
-globals.document = window.document
-globals.HTMLElement = window.HTMLElement
-globals.Node = window.Node
-globals.IS_REACT_ACT_ENVIRONMENT = true
+const window = installDom('https://example.com/')
 
 const {act, createElement, useRef} = await import('react')
 const {createRoot} = await import('react-dom/client')
@@ -21,12 +15,13 @@ const close = () => {
 
 const Harness = ({open}: {open: boolean}) => {
     const panelRef = useRef<HTMLDivElement>(null)
-    useModalFocus(open, panelRef, close)
+    const triggerRef = useRef<HTMLButtonElement>(null)
+    useModalFocus(open, panelRef, close, triggerRef)
     return createElement(
         'div',
         null,
         createElement('div', {id: 'background'}, 'background'),
-        createElement('button', {id: 'trigger', type: 'button'}, 'trigger'),
+        createElement('button', {id: 'trigger', type: 'button', ref: triggerRef}, 'trigger'),
         open
             ? createElement(
                   'div',
@@ -53,9 +48,6 @@ describe('useModalFocus', () => {
         window.document.body.appendChild(container)
         const root = createRoot(container)
         await act(async () => root.render(createElement(Harness, {open: false})))
-
-        const trigger = window.document.getElementById('trigger') as HTMLButtonElement
-        trigger.focus()
 
         await act(async () => root.render(createElement(Harness, {open: true})))
         const background = window.document.getElementById('background')!

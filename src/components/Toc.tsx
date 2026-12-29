@@ -72,6 +72,7 @@ export default function Toc({ headings }: TocProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [mobileViewport, setMobileViewport] = useState(false)
   const panelId = useId()
+  const triggerRef = useRef<HTMLButtonElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const dockRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -83,6 +84,7 @@ export default function Toc({ headings }: TocProps) {
       restoreFocusRef.current = true
       setMobileOpen(false)
     },
+    triggerRef,
     restoreFocusRef,
   )
 
@@ -191,6 +193,7 @@ export default function Toc({ headings }: TocProps) {
       <div className={`toc-mobile${mobileOpen ? ' is-open' : ''}`}>
         <div ref={dockRef} className="toc-mobile-dock">
           <button
+            ref={triggerRef}
             type="button"
             className="toc-mobile-trigger"
             aria-expanded={mobileOpen}

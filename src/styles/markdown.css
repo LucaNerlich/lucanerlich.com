@@ -342,10 +342,6 @@
   box-shadow: var(--shadow-sm);
 }
 
-.mermaid-export-menu {
-  position: relative;
-}
-
 .mermaid-download,
 .mermaid-export-item {
   appearance: none;
@@ -360,9 +356,9 @@
   cursor: pointer;
 }
 
-.mermaid-download:hover,
-.mermaid-export-menu.is-open > .mermaid-download,
-.mermaid-export-item:hover {
+.mermaid-download:hover:not(:disabled),
+.mermaid-download[aria-expanded='true'],
+.mermaid-export-item:hover:not(:disabled) {
   background: var(--bg-muted);
   color: var(--text-strong);
 }
@@ -389,26 +385,28 @@
   max-width: none;
 }
 
+.mermaid-download:disabled,
+.mermaid-export-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .mermaid-export-chevron {
   opacity: 0.75;
+  transform: rotate(90deg);
   transition: transform var(--duration-fast) ease;
 }
 
-.mermaid-export-menu.is-open .mermaid-export-chevron {
-  transform: rotate(180deg);
+.mermaid-download[aria-expanded='true'] .mermaid-export-chevron {
+  transform: rotate(-90deg);
 }
 
-/*
- * Default absolute placement is a no-JS / SSR fallback. Once opened,
- * `placeMermaidExportPanel` switches to `position: fixed` so figure
- * `overflow-x: auto` (and other clipping ancestors) cannot hide the menu.
- */
+/* Native popover in the top layer; `placeMermaidExportPanel` sets top and left. */
 .mermaid-export-panel {
-  position: absolute;
-  top: calc(100% + var(--space-xs));
-  right: 0;
-  z-index: var(--z-overlay);
-  display: flex;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  color: inherit;
   flex-direction: column;
   gap: var(--space-2xs);
   min-width: 9.5rem;
@@ -419,8 +417,8 @@
   box-shadow: var(--shadow-lg);
 }
 
-.mermaid-export-panel[hidden] {
-  display: none;
+.mermaid-export-panel:popover-open {
+  display: flex;
 }
 
 .mermaid-export-item {
@@ -455,35 +453,6 @@
 .demo-island-fallback {
   color: var(--text-muted);
   font-size: var(--font-size-base);
-}
-
-.counter-demo-label {
-  margin: 0 0 0.85em;
-  color: var(--text);
-}
-
-.counter-demo-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-}
-
-.counter-demo-actions button {
-  appearance: none;
-  margin: 0;
-  padding: 0.45em 0.85em;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--bg-elevated);
-  color: var(--text-strong);
-  font: inherit;
-  font-size: var(--font-size-base);
-  cursor: pointer;
-}
-
-.counter-demo-actions button:hover {
-  border-color: var(--accent-border);
-  color: var(--accent-strong);
 }
 
 /* Syntax highlighting (rehype-highlight / highlight.js classes; colours in tokens.css) */

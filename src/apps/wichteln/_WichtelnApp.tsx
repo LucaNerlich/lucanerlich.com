@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useState} from 'react'
+import {useEffect, useState} from 'react'
 import type {ReactNode} from 'react'
 import {
     createMessages,
@@ -24,6 +24,13 @@ import styles from './wichteln.module.css'
 
 const STORAGE_KEY = 'lucanerlich-wichteln-state'
 
+type WichtelnState = {
+    participants: Participant[]
+    assignments: Assignment[]
+}
+
+const EMPTY_STATE: WichtelnState = {participants: [], assignments: []}
+
 type FormErrors = {
     name?: MessageKey | null
     profileUrl?: MessageKey | null
@@ -32,11 +39,10 @@ type FormErrors = {
 export default function WichtelnApp(): ReactNode {
     const [hydrated, setHydrated] = useState(false)
     const [locale, setLocale] = useState<Locale>('en')
-    const messages = useMemo(() => createMessages(locale), [locale])
-    const {t} = messages
+    const {t} = createMessages(locale)
 
-    const [participants, setParticipants] = useState<Participant[]>([])
-    const [assignments, setAssignments] = useState<Assignment[]>([])
+    const [state, setState] = useState<WichtelnState>(EMPTY_STATE)
+    const {participants, assignments} = state
     const [newName, setNewName] = useState('')
     const [newProfileUrl, setNewProfileUrl] = useState('')
     const [editingId, setEditingId] = useState<string | null>(null)
@@ -47,9 +53,7 @@ export default function WichtelnApp(): ReactNode {
     useEffect(() => {
         setLocale(detectLocale())
         const readStoredState = () => {
-            const parsed = parseWichtelnStorage(getItem<unknown>(STORAGE_KEY))
-            setParticipants(parsed ? parsed.participants : [])
-            setAssignments(parsed ? parsed.assignments : [])
+            setState(parseWichtelnStorage(getItem<unknown>(STORAGE_KEY)) ?? EMPTY_STATE)
         }
         readStoredState()
         setHydrated(true)
@@ -63,20 +67,14 @@ export default function WichtelnApp(): ReactNode {
         return () => window.removeEventListener('storage', onStorage)
     }, [])
 
-    const persist = useCallback(
-        (newParticipants: Participant[], newAssignments: Assignment[]) => {
-            const saved = setItem(STORAGE_KEY, {
-                participants: newParticipants,
-                assignments: newAssignments,
-                timestamp: Date.now(),
-            })
-            // Keep the session usable, but never let the user believe a list that
-            // only lives in memory is persisted.
-            setPersistFailed(!saved)
-            setActionError(null)
-        },
-        [],
-    )
+    const update = (next: WichtelnState) => {
+        setState(next)
+        const saved = setItem(STORAGE_KEY, {...next, timestamp: Date.now()})
+        // Keep the session usable, but never let the user believe a list that
+        // only lives in memory is persisted.
+        setPersistFailed(!saved)
+        setActionError(null)
+    }
 
     const duplicateNames = findDuplicateNames(participants.map((p) => p.name))
     const hasDuplicateNames = duplicateNames.length > 0
@@ -93,138 +91,86 @@ export default function WichtelnApp(): ReactNode {
               ? t(actionError)
               : null)
 
-    const clearError = useCallback(() => {
+    const clearError = () => {
         setPersistFailed(false)
         setActionError(null)
-    }, [])
+    }
 
-    const addParticipant = useCallback(() => {
+    const fillForm = (participant?: Participant) => {
+        setEditingId(participant?.id ?? null)
+        setNewName(participant?.name ?? '')
+        setNewProfileUrl(participant?.profileUrl ?? '')
+        setFormErrors({})
+    }
+
+    const saveParticipant = () => {
         const nameError =
             validateName(newName) ??
-            validateUniqueName(participants.map((p) => p.name), newName)
+            validateUniqueName(
+                participants
+                    .filter((p) => !editingId || p.id !== editingId)
+                    .map((p) => p.name),
+                newName,
+            )
         const profileError = validateProfileUrl(newProfileUrl)
         setFormErrors({name: nameError, profileUrl: profileError})
         if (nameError || profileError) return
 
-        if (
-            assignments.length > 0 &&
-            !window.confirm(t('confirmAddResets'))
-        ) {
-            return
-        }
-
-        const participant: Participant = {
-            id: crypto.randomUUID(),
-            name: newName.trim(),
-            profileUrl: newProfileUrl.trim(),
-        }
-        const updated = [...participants, participant]
-        setParticipants(updated)
-        setAssignments([])
-        persist(updated, [])
-        setNewName('')
-        setNewProfileUrl('')
-        setEditingId(null)
-    }, [newName, newProfileUrl, participants, assignments, persist, t])
-
-    const updateParticipant = useCallback(
-        (id: string) => {
-            const nameError =
-                validateName(newName) ??
-                validateUniqueName(
-                    participants.filter((p) => p.id !== id).map((p) => p.name),
-                    newName,
-                )
-            const profileError = validateProfileUrl(newProfileUrl)
-            setFormErrors({name: nameError, profileUrl: profileError})
-            if (nameError || profileError) return
-
-            const updated = participants.map((p) =>
-                p.id === id
-                    ? {...p, name: newName.trim(), profileUrl: newProfileUrl.trim()}
-                    : p,
-            )
-            setParticipants(updated)
-            persist(updated, assignments)
-            setNewName('')
-            setNewProfileUrl('')
-            setEditingId(null)
-        },
-        [newName, newProfileUrl, participants, assignments, persist],
-    )
-
-    const deleteParticipant = useCallback(
-        (id: string) => {
-            const participant = participants.find((p) => p.id === id)
-            const name = participant?.name ?? t('fallbackParticipant')
-            const message =
-                assignments.length > 0
-                    ? t('confirmDeleteWithAssignments', {name})
-                    : t('confirmDelete', {name})
-            if (!window.confirm(message)) return
-
-            const updated = participants.filter((p) => p.id !== id)
-            setParticipants(updated)
-            setAssignments([])
-            persist(updated, [])
-            if (editingId === id) {
-                setEditingId(null)
-                setNewName('')
-                setNewProfileUrl('')
-                setFormErrors({})
+        const fields = {name: newName.trim(), profileUrl: newProfileUrl.trim()}
+        if (editingId) {
+            update({
+                participants: participants.map((p) =>
+                    p.id === editingId ? {...p, ...fields} : p,
+                ),
+                assignments,
+            })
+        } else {
+            if (assignments.length > 0 && !window.confirm(t('confirmAddResets'))) {
+                return
             }
-        },
-        [participants, assignments, persist, editingId, t],
-    )
+            update({
+                participants: [...participants, {id: crypto.randomUUID(), ...fields}],
+                assignments: [],
+            })
+        }
+        fillForm()
+    }
 
-    const startEdit = useCallback((participant: Participant) => {
-        setEditingId(participant.id)
-        setNewName(participant.name)
-        setNewProfileUrl(participant.profileUrl)
-        setFormErrors({})
-    }, [])
+    const deleteParticipant = (id: string) => {
+        const participant = participants.find((p) => p.id === id)
+        const name = participant?.name ?? t('fallbackParticipant')
+        const message =
+            assignments.length > 0
+                ? t('confirmDeleteWithAssignments', {name})
+                : t('confirmDelete', {name})
+        if (!window.confirm(message)) return
 
-    const cancelEdit = useCallback(() => {
-        setEditingId(null)
-        setNewName('')
-        setNewProfileUrl('')
-        setFormErrors({})
-    }, [])
+        update({participants: participants.filter((p) => p.id !== id), assignments: []})
+        if (editingId === id) fillForm()
+    }
 
-    const handleShuffle = useCallback(() => {
+    const handleShuffle = () => {
         if (hasDuplicateNames) return
         if (participants.length < 2) {
             setActionError('errorMinParticipants')
             return
         }
         if (assignments.length > 0 && !window.confirm(t('confirmAddResets'))) return
-        const result = shuffleAndAssign(participants)
-        setAssignments(result)
-        persist(participants, result)
-    }, [assignments.length, hasDuplicateNames, participants, persist, t])
+        update({participants, assignments: shuffleAndAssign(participants)})
+    }
 
-    const handleExport = useCallback(() => {
-        downloadMarkdown(participants, assignments, locale)
-    }, [participants, assignments, locale])
-
-    const handleResetAssignments = useCallback(() => {
+    const handleResetAssignments = () => {
         if (!window.confirm(t('confirmResetAssignments'))) return
-        setAssignments([])
-        persist(participants, [])
-    }, [participants, persist, t])
+        update({participants, assignments: []})
+    }
 
-    const handleClearAll = useCallback(() => {
+    const handleClearAll = () => {
         if (!window.confirm(t('confirmClearAll'))) return
-        setParticipants([])
-        setAssignments([])
-        setEditingId(null)
-        setNewName('')
-        setNewProfileUrl('')
-        setFormErrors({})
-        setPersistFailed(false)
-        setActionError(null)
+        setState(EMPTY_STATE)
+        fillForm()
+        clearError()
         removeItem(STORAGE_KEY)
-    }, [t])
+    }
 
     const header = (
         <header className={styles.header}>
@@ -275,8 +221,7 @@ export default function WichtelnApp(): ReactNode {
                     className={styles.form}
                     onSubmit={(event) => {
                         event.preventDefault()
-                        if (editingId) updateParticipant(editingId)
-                        else addParticipant()
+                        saveParticipant()
                     }}
                 >
                     <div className={styles.field}>
@@ -354,7 +299,7 @@ export default function WichtelnApp(): ReactNode {
                             <button
                                 type="button"
                                 className={styles.secondaryButton}
-                                onClick={cancelEdit}
+                                onClick={() => fillForm()}
                             >
                                 {t('cancelButton')}
                             </button>
@@ -392,7 +337,7 @@ export default function WichtelnApp(): ReactNode {
                                     <button
                                         type="button"
                                         className={styles.actionButton}
-                                        onClick={() => startEdit(participant)}
+                                        onClick={() => fillForm(participant)}
                                         aria-label={t('editAria', {
                                             name: participant.name,
                                         })}
@@ -430,7 +375,7 @@ export default function WichtelnApp(): ReactNode {
                     <button
                         type="button"
                         className={styles.secondaryButton}
-                        onClick={handleExport}
+                        onClick={() => downloadMarkdown(participants, assignments, locale)}
                         disabled={assignments.length === 0 || hasDuplicateNames}
                     >
                         {t('exportButton')}

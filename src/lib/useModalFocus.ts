@@ -3,6 +3,8 @@ import { useEffect, useRef, type RefObject } from 'react'
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]'
 
+const activeModals: symbol[] = []
+
 /**
  * Shared modal focus contract: inert the rest of the page, trap Tab inside
  * the panel, close on Escape, and restore focus to the trigger on close.
@@ -11,6 +13,7 @@ export function useModalFocus(
   open: boolean,
   panelRef: RefObject<HTMLElement | null>,
   onClose?: () => void,
+  triggerRef?: RefObject<HTMLElement | null>,
   restoreFocusRef?: RefObject<boolean>,
 ): void {
   const onCloseRef = useRef(onClose)
@@ -21,8 +24,11 @@ export function useModalFocus(
     const panel = panelRef.current
     if (!panel) return
 
+    const modal = Symbol()
+    activeModals.push(modal)
     const trigger =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null
+      triggerRef?.current ??
+      (document.activeElement instanceof HTMLElement ? document.activeElement : null)
     const changed: HTMLElement[] = []
     let current: HTMLElement | null = panel
     while (current !== null && current !== document.body) {
@@ -44,6 +50,7 @@ export function useModalFocus(
     }
 
     const onKeyDown = (event: KeyboardEvent) => {
+      if (activeModals[activeModals.length - 1] !== modal) return
       if (event.key === 'Escape') {
         if (!onCloseRef.current) return
         event.preventDefault()
@@ -75,8 +82,10 @@ export function useModalFocus(
     document.addEventListener('keydown', onKeyDown)
     return () => {
       document.removeEventListener('keydown', onKeyDown)
+      const index = activeModals.indexOf(modal)
+      if (index !== -1) activeModals.splice(index, 1)
       for (const element of changed) element.inert = false
       if (restoreFocusRef?.current !== false && trigger?.isConnected) trigger.focus()
     }
-  }, [open, panelRef])
+  }, [open, panelRef, triggerRef])
 }

@@ -3,13 +3,13 @@
 export const SHARE_PARAM = 's'
 export const COMPRESSED_PREFIX = 'z.'
 
-export function toBase64Url(bytes: Uint8Array): string {
+function toBase64Url(bytes: Uint8Array): string {
     let binary = ''
     for (const byte of bytes) binary += String.fromCharCode(byte)
     return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
-export function fromBase64Url(encoded: string): Uint8Array {
+function fromBase64Url(encoded: string): Uint8Array {
     const padded = encoded.replace(/-/g, '+').replace(/_/g, '/')
     const pad = padded.length % 4 === 0 ? '' : '='.repeat(4 - (padded.length % 4))
     const binary = atob(padded + pad)
@@ -18,14 +18,14 @@ export function fromBase64Url(encoded: string): Uint8Array {
     return bytes
 }
 
-export async function deflateRaw(bytes: Uint8Array): Promise<Uint8Array> {
+async function deflateRaw(bytes: Uint8Array): Promise<Uint8Array> {
     const stream = new Blob([bytes as BlobPart])
         .stream()
         .pipeThrough(new CompressionStream('deflate-raw'))
     return new Uint8Array(await new Response(stream).arrayBuffer())
 }
 
-export async function inflateRaw(
+async function inflateRaw(
     bytes: Uint8Array,
     maxBytes: number,
 ): Promise<Uint8Array | null> {
@@ -52,6 +52,37 @@ export async function inflateRaw(
         offset += chunk.byteLength
     }
     return out
+}
+
+/**
+ * Encode text for a share payload: `z.` + base64url(deflate-raw(utf8)), or
+ * bare base64url(utf8) when compression is unavailable (Safari < 16.4,
+ * Firefox < 113, or no `deflate-raw` format in Chrome/Edge < 103).
+ * With `preferShorter`, the bare form also wins when it is shorter.
+ */
+export async function encodePayload(text: string, preferShorter = false): Promise<string> {
+    const bytes = new TextEncoder().encode(text)
+    try {
+        const compressed = COMPRESSED_PREFIX + toBase64Url(await deflateRaw(bytes))
+        if (!preferShorter) return compressed
+        const bare = toBase64Url(bytes)
+        return compressed.length <= bare.length ? compressed : bare
+    } catch {
+        return toBase64Url(bytes)
+    }
+}
+
+/** Decode either payload form back to text, or null if invalid or oversized. */
+export async function decodePayload(encoded: string, maxBytes: number): Promise<string | null> {
+    if (!encoded) return null
+    try {
+        const bytes = encoded.startsWith(COMPRESSED_PREFIX)
+            ? await inflateRaw(fromBase64Url(encoded.slice(COMPRESSED_PREFIX.length)), maxBytes)
+            : fromBase64Url(encoded)
+        return bytes && new TextDecoder().decode(bytes)
+    } catch {
+        return null
+    }
 }
 
 /** Read an encoded payload from `?s=` (optionally falling back to `#…`). */

@@ -4,7 +4,7 @@
 
 import type {ReactNode} from 'react';
 
-import ResizableDemoShell from './ResizableDemoShell';
+import {ResizableDemoShell} from '../DemoShell';
 import styles from './ContainerVsMediaDemo.module.css';
 
 // ------------------------------------------------------------------

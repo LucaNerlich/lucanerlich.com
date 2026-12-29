@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import Fuse from 'fuse.js'
-import {
-  SEARCH_TEXT_MAX,
-  buildSearchItems,
-  compactSearchItem,
-  extractSearchChunks,
-  windowSearchText,
-} from './search-chunk.ts'
+import remarkParse from 'remark-parse'
+import { unified } from 'unified'
+import { SEARCH_TEXT_MAX, buildSearchItems, extractSearchTree, windowSearchText } from './search-chunk.ts'
+
+const extractSearchChunks = (source: string, description = '') =>
+  extractSearchTree(unified().use(remarkParse).parse(source), description).chunks
 
 describe('windowSearchText', () => {
   it('returns the body under the cap', () => {
@@ -91,15 +90,14 @@ describe('buildSearchItems', () => {
     assert.ok(!items.some((item) => item.route.startsWith('/secret/')))
   })
 
-  it('omits empty section and breadcrumb fields via compactSearchItem', () => {
-    const item = compactSearchItem({
-      id: '1',
+  it('omits empty section and breadcrumb fields', () => {
+    const [item] = buildSearchItems([{
+      searchable: true,
       route: '/',
       title: 'Home',
-      section: '',
-      text: 'hello',
-      breadcrumb: '',
-    })
+      breadcrumbTitles: [],
+      chunks: [{ section: '', text: 'hello' }],
+    }])
     assert.equal(item.section, undefined)
     assert.equal(item.breadcrumb, undefined)
     assert.equal(item.text, 'hello')

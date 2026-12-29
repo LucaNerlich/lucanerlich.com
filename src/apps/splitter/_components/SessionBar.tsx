@@ -10,7 +10,7 @@ import {
     settlementSummaryText,
 } from '../_lib/io';
 import styles from '../splitter.module.css';
-import {escapeHtml} from '../../../../scripts/escape-html.mjs';
+import {escapeHtml} from '../../../../scripts/escape-html.ts';
 
 type Props = {
     state: AppState;

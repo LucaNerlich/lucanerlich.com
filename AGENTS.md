@@ -10,7 +10,7 @@ The build engine is vendored from [docs-renderer](https://github.com/LucaNerlich
 (`docs-renderer.VENDOR.md`). Content is Markdown under `docs/`; interactive demos
 use `{{demo:Name}}` islands (closed registry in `src/demos/`).
 
-- **Framework:** Vite 8 + React 19 + React Spectrum 2 (docs-renderer)
+- **Framework:** Vite 8 + React 19 (docs-renderer)
 - **Package manager:** pnpm 10.x (see `packageManager` in `package.json`)
 - **Node version:** ^24
 - **TypeScript:** ~7 (`tsc -b` is part of `pnpm build`)
@@ -89,7 +89,7 @@ Styles: Microsoft, write-good, Vale built-ins. Applied to `*.md`.
   `hidden`, `search`
 - **File extension:** `.md` only (no MDX)
 - **Interactive demos:** sole-paragraph `{{demo:Name}}` — register names in
-  `src/demos/names.ts` + `src/demos/registry.ts`
+  `src/demos/registry.ts`
 - **Diagrams:** Mermaid fenced blocks (` ```mermaid `); Pele renders SVG at build time
 - **Links:** prefer relative `.md` paths or absolute site paths without a trailing slash
 - **Em dashes:** Use `--` (double hyphen), not the Unicode em dash character
@@ -112,7 +112,7 @@ Styles: Microsoft, write-good, Vale built-ins. Applied to `*.md`.
 vite.config.ts           # Vite + docsPlugin
 redirects.ts             # Redirect inventory → dist/nginx-redirects.conf
 plugins/                 # docs-renderer build plugins (docs, redirects, routes, demos)
-scripts/prerender.mjs    # Static HTML prerender
+scripts/prerender.ts    # Static HTML prerender
 docker/coolify-nginx.conf  # Paste into Coolify Custom Nginx (301s + static)
 docs/                    # Markdown content (one top-level dir per category)
 src/                     # React app shell, demos registry, apps (splitter)
@@ -150,7 +150,7 @@ docs-renderer.VENDOR.md  # Engine provenance
 ### Adding an interactive demo
 
 1. Add the React component under `src/demos/`
-2. Register the name in `src/demos/names.ts` and loader in `src/demos/registry.ts`
+2. Register the name and its file path in `src/demos/registry.ts`
 3. Embed with a sole paragraph: `{{demo:YourDemoName}}`
 4. Run `pnpm build`
 

@@ -1,5 +1,5 @@
 import type {CSSProperties, ReactNode} from 'react';
-import {useId, useState} from 'react';
+import {useState} from 'react';
 
 import DemoShell, {demoShellStyles as shell, RangeControl, SelectControl} from '../DemoShell';
 import styles from './TransitionDemo.module.css';
@@ -7,10 +7,6 @@ import styles from './TransitionDemo.module.css';
 const EASINGS = ['ease', 'linear', 'ease-in', 'ease-out', 'ease-in-out'] as const;
 
 export default function TransitionDemo(): ReactNode {
-    const ids = {
-        duration: useId(),
-        easing: useId(),
-    };
     const [duration, setDuration] = useState(300);
     const [easing, setEasing] = useState<(typeof EASINGS)[number]>('ease');
     const [active, setActive] = useState(false);
@@ -28,7 +24,6 @@ export default function TransitionDemo(): ReactNode {
             controls={
                 <>
                     <RangeControl
-                            id={ids.duration}
                             label="duration"
                             min={50}
                             max={1200}
@@ -38,11 +33,10 @@ export default function TransitionDemo(): ReactNode {
                             onChange={setDuration}
                         />
                     <SelectControl
-                            id={ids.easing}
                             label="easing"
                             value={easing}
-                            options={EASINGS.map((option) => ({value: option, label: option}))}
-                            onChange={(next) => setEasing(next as typeof easing)}
+                            options={EASINGS}
+                            onChange={setEasing}
                         />
                     <div className={shell.buttonRow}>
                         <button

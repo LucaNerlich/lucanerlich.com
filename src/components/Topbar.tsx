@@ -5,8 +5,8 @@ import { BookIcon, MenuIcon, MoonIcon, SearchIcon, SunIcon } from './Icons'
 interface TopbarProps {
   siteTitle: string
   scheme: 'light' | 'dark'
-  onOpenSidebar: () => void
-  onOpenSearch: () => void
+  onOpenSidebar: (trigger: HTMLElement) => void
+  onOpenSearch: (trigger: HTMLElement) => void
   onPrefetchSearch: () => void
   onToggleScheme: () => void
 }
@@ -42,7 +42,7 @@ export default function Topbar({
             type="button"
             className="icon-button"
             aria-label="Open navigation"
-            onClick={onOpenSidebar}
+            onClick={(event) => onOpenSidebar(event.currentTarget)}
           >
             <MenuIcon />
           </button>
@@ -58,7 +58,7 @@ export default function Topbar({
       <button
         type="button"
         className="search-trigger"
-        onClick={onOpenSearch}
+        onClick={(event) => onOpenSearch(event.currentTarget)}
         onMouseEnter={() => {
           prefetchSearchIndex()
           onPrefetchSearch()

@@ -6,7 +6,6 @@ import rehypeStringify from 'rehype-stringify'
 import remarkParse from 'remark-parse'
 import remarkRehype from 'remark-rehype'
 import {unified} from 'unified'
-import {remarkHeadingIds} from './heading-ids.ts'
 import {extractSearchTree} from './search-chunk.ts'
 
 describe('explicit heading ids', () => {
@@ -14,12 +13,8 @@ describe('explicit heading ids', () => {
         let headings: Array<{id: string}> = []
         const file = await unified()
             .use(remarkParse)
-            .use(remarkHeadingIds)
             .use(() => (tree: Root) => {
-                headings = extractSearchTree(tree, {
-                    description: '',
-                    stripLeadingH1: true,
-                }).headings
+                headings = extractSearchTree(tree, '').headings
             })
             .use(remarkRehype)
             .use(rehypeSlug)
@@ -38,12 +33,8 @@ describe('explicit heading ids', () => {
         let headings: Array<{id: string}> = []
         const file = await unified()
             .use(remarkParse)
-            .use(remarkHeadingIds)
             .use(() => (tree: Root) => {
-                headings = extractSearchTree(tree, {
-                    description: '',
-                    stripLeadingH1: true,
-                }).headings
+                headings = extractSearchTree(tree, '').headings
             })
             .use(remarkRehype)
             .use(rehypeSlug)
@@ -62,12 +53,8 @@ describe('explicit heading ids', () => {
         let headings: Array<{id: string}> = []
         const file = await unified()
             .use(remarkParse)
-            .use(remarkHeadingIds)
             .use(() => (tree: Root) => {
-                headings = extractSearchTree(tree, {
-                    description: '',
-                    stripLeadingH1: true,
-                }).headings
+                headings = extractSearchTree(tree, '').headings
             })
             .use(remarkRehype)
             .use(rehypeSlug)

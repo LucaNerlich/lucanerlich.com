@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useEffectEvent, useRef, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {DEFAULT_SOURCE} from './defaultSource'
 import {
     canRedo as historyCanRedo,
@@ -18,6 +18,8 @@ import {
 } from './persist'
 import {writeEncodedToUrl} from './shareCodec'
 
+type ShareResult = {ok: true; url: string} | {ok: false}
+
 export type PlaygroundSourceApi = {
     source: string
     hydrated: boolean
@@ -29,7 +31,7 @@ export type PlaygroundSourceApi = {
     commit: (next: string) => void
     undo: () => void
     redo: () => void
-    copyShareUrl: () => Promise<{ok: true; url: string} | {ok: false}>
+    copyShareUrl: () => Promise<ShareResult>
 }
 
 /**
@@ -44,53 +46,7 @@ export function usePlaygroundSource(): PlaygroundSourceApi {
     const [history, setHistory] = useState<SourceHistory>(() =>
         createHistory(DEFAULT_SOURCE),
     )
-    const historyRef = useRef(history)
-    const sourceRef = useRef(source)
-    const persistTimerRef = useRef<number | null>(null)
-    const historyTimerRef = useRef<number | null>(null)
-
-    useEffect(() => {
-        historyRef.current = history
-    }, [history])
-
-    useEffect(() => {
-        sourceRef.current = source
-    }, [source])
-
-    const clearTimers = useCallback(() => {
-        if (persistTimerRef.current !== null) {
-            window.clearTimeout(persistTimerRef.current)
-            persistTimerRef.current = null
-        }
-        if (historyTimerRef.current !== null) {
-            window.clearTimeout(historyTimerRef.current)
-            historyTimerRef.current = null
-        }
-    }, [])
-
-    const flushPersist = useEffectEvent((value: string) => {
-        void persistSource(value)
-    })
-
-    const schedulePersist = useCallback((value: string) => {
-        if (persistTimerRef.current !== null) {
-            window.clearTimeout(persistTimerRef.current)
-        }
-        persistTimerRef.current = window.setTimeout(() => {
-            persistTimerRef.current = null
-            flushPersist(value)
-        }, PERSIST_DEBOUNCE_MS)
-    }, [])
-
-    const scheduleHistory = useCallback((value: string) => {
-        if (historyTimerRef.current !== null) {
-            window.clearTimeout(historyTimerRef.current)
-        }
-        historyTimerRef.current = window.setTimeout(() => {
-            historyTimerRef.current = null
-            setHistory((prev) => pushEntry(prev, value))
-        }, PERSIST_DEBOUNCE_MS)
-    }, [])
+    const timerRef = useRef<number | undefined>(undefined)
 
     useEffect(() => {
         let cancelled = false
@@ -104,72 +60,50 @@ export function usePlaygroundSource(): PlaygroundSourceApi {
         })
         return () => {
             cancelled = true
-            clearTimers()
+            window.clearTimeout(timerRef.current)
         }
-    }, [clearTimers])
+    }, [])
 
-    const setDraft = useCallback(
-        (next: string) => {
-            markLocalDraft(next)
-            setSource(next)
-            scheduleHistory(next)
-            schedulePersist(next)
-        },
-        [scheduleHistory, schedulePersist],
-    )
-
-    const commit = useCallback(
-        (next: string) => {
-            clearTimers()
-            setSource(next)
+    const setDraft = (next: string) => {
+        markLocalDraft(next)
+        setSource(next)
+        window.clearTimeout(timerRef.current)
+        timerRef.current = window.setTimeout(() => {
             setHistory((prev) => pushEntry(prev, next))
             void persistSource(next)
-        },
-        [clearTimers],
-    )
+        }, PERSIST_DEBOUNCE_MS)
+    }
 
-    const undo = useCallback(() => {
-        clearTimers()
-        const hist = historyRef.current
-        const committed = currentEntry(hist)
-        // Pending keystrokes have not been pushed yet -- first Undo restores
-        // the last committed snapshot instead of no-oping.
-        if (sourceRef.current !== committed) {
+    const commit = (next: string) => {
+        window.clearTimeout(timerRef.current)
+        setSource(next)
+        setHistory((prev) => pushEntry(prev, next))
+        void persistSource(next)
+    }
+
+    const step = (move: (history: SourceHistory) => SourceHistory) => {
+        window.clearTimeout(timerRef.current)
+        const committed = currentEntry(history)
+        // Pending keystrokes have not been pushed yet -- first Undo/Redo
+        // restores the last committed snapshot.
+        if (source !== committed) {
             setSource(committed)
             void persistSource(committed)
             return
         }
-        const nextHistory = historyUndo(hist)
-        if (nextHistory.index === hist.index) return
+        const nextHistory = move(history)
+        if (nextHistory.index === history.index) return
         const value = currentEntry(nextHistory)
         setHistory(nextHistory)
         setSource(value)
         void persistSource(value)
-    }, [clearTimers])
+    }
 
-    const redo = useCallback(() => {
-        clearTimers()
-        const hist = historyRef.current
-        // Discard an uncommitted draft before walking the redo branch.
-        if (sourceRef.current !== currentEntry(hist)) {
-            setSource(currentEntry(hist))
-            void persistSource(currentEntry(hist))
-            return
-        }
-        const nextHistory = historyRedo(hist)
-        if (nextHistory.index === hist.index) return
-        const value = currentEntry(nextHistory)
-        setHistory(nextHistory)
-        setSource(value)
-        void persistSource(value)
-    }, [clearTimers])
-
-    const copyShareUrl = useCallback(async (): Promise<{ok: true; url: string} | {ok: false}> => {
-        clearTimers()
-        const value = sourceRef.current
-        setHistory((prev) => pushEntry(prev, value))
+    const copyShareUrl = async (): Promise<ShareResult> => {
+        window.clearTimeout(timerRef.current)
+        setHistory((prev) => pushEntry(prev, source))
         try {
-            const encoded = await persistSource(value)
+            const encoded = await persistSource(source)
             if (encoded === null) return {ok: false}
             const shareUrl = writeEncodedToUrl(
                 new URL(window.location.href),
@@ -180,7 +114,7 @@ export function usePlaygroundSource(): PlaygroundSourceApi {
         } catch {
             return {ok: false}
         }
-    }, [clearTimers])
+    }
 
     const hasPendingDraft = source !== currentEntry(history)
 
@@ -191,8 +125,8 @@ export function usePlaygroundSource(): PlaygroundSourceApi {
         canRedo: !hasPendingDraft && historyCanRedo(history),
         setDraft,
         commit,
-        undo,
-        redo,
+        undo: () => step(historyUndo),
+        redo: () => step(historyRedo),
         copyShareUrl,
     }
 }

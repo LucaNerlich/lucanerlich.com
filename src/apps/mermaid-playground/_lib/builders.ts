@@ -37,28 +37,27 @@ export type FlowchartDraft = {
     edges: FlowEdge[]
 }
 
-const SHAPE_WRAP: Record<NodeShape, (id: string, label: string) => string> = {
-    rect: (id, label) => `${id}[${label}]`,
-    rounded: (id, label) => `${id}(${label})`,
-    stadium: (id, label) => `${id}([${label}])`,
-    diamond: (id, label) => `${id}{${label}}`,
-    cylinder: (id, label) => `${id}[(${label})]`,
-    subroutine: (id, label) => `${id}[[${label}]]`,
-    hexagon: (id, label) => `${id}{{${label}}}`,
-    parallelogram: (id, label) => `${id}[/${label}/]`,
+export const SHAPE_WRAP: Record<NodeShape, [open: string, close: string]> = {
+    rect: ['[', ']'],
+    rounded: ['(', ')'],
+    stadium: ['([', '])'],
+    diamond: ['{', '}'],
+    cylinder: ['[(', ')]'],
+    subroutine: ['[[', ']]'],
+    hexagon: ['{{', '}}'],
+    parallelogram: ['[/', '/]'],
+}
+
+export const EDGE_ARROWS: Record<EdgeStyle, string> = {
+    solid: '-->',
+    dotted: '-.->',
+    thick: '==>',
 }
 
 function edgeArrow(style: EdgeStyle, label: string): string {
     const text = label.trim().replace(/\|/g, '/')
     const tagged = text ? `|${text}|` : ''
-    switch (style) {
-        case 'dotted':
-            return `-.->${tagged}`
-        case 'thick':
-            return `==>${tagged}`
-        default:
-            return `-->${tagged}`
-    }
+    return `${EDGE_ARROWS[style] ?? EDGE_ARROWS.solid}${tagged}`
 }
 
 export function buildFlowchart(draft: FlowchartDraft): string {
@@ -69,7 +68,8 @@ export function buildFlowchart(draft: FlowchartDraft): string {
         const id = toMermaidId(node.id || node.label, `N${index + 1}`)
         if (seen.has(id)) continue
         seen.add(id)
-        lines.push(`    ${SHAPE_WRAP[node.shape](id, formatLabel(node.label || id))}`)
+        const [open, close] = SHAPE_WRAP[node.shape]
+        lines.push(`    ${id}${open}${formatLabel(node.label || id)}${close}`)
     }
 
     for (const edge of draft.edges) {
@@ -120,15 +120,10 @@ export type SequenceDraft = {
     messages: SequenceMessage[]
 }
 
-function sequenceArrow(kind: SequenceArrow): string {
-    switch (kind) {
-        case 'async':
-            return '-)'
-        case 'reply':
-            return '-->>'
-        default:
-            return '->>'
-    }
+export const SEQUENCE_ARROWS: Record<SequenceArrow, string> = {
+    reply: '-->>',
+    sync: '->>',
+    async: '-)',
 }
 
 export function buildSequence(draft: SequenceDraft): string {
@@ -148,7 +143,7 @@ export function buildSequence(draft: SequenceDraft): string {
         const to = toMermaidId(message.to, '')
         if (!from || !to) continue
         lines.push(
-            `    ${from}${sequenceArrow(message.arrow)}${to}: ${formatMessage(message.text)}`,
+            `    ${from}${SEQUENCE_ARROWS[message.arrow] ?? SEQUENCE_ARROWS.sync}${to}: ${formatMessage(message.text)}`,
         )
     }
 
@@ -218,13 +213,16 @@ export function emptyLayeredTemplate(): LayeredTemplate {
 // ER builder
 // ------------------------------------------------------------------
 
-export type ErCardinality =
-    | '||--||'
-    | '||--o{'
-    | '}o--||'
-    | '}o--o{'
-    | '||--o|'
-    | '}|--||'
+export const ER_CARDINALITIES = [
+    '||--||',
+    '||--o{',
+    '}o--||',
+    '}o--o{',
+    '||--o|',
+    '}|--||',
+] as const
+
+export type ErCardinality = (typeof ER_CARDINALITIES)[number]
 
 export type ErAttribute = {
     name: string
@@ -370,7 +368,9 @@ export type ClassNode = {
     members: ClassMember[]
 }
 
-export type ClassRelationKind = '<|--' | '*--' | 'o--' | '-->' | '..>' | '..|>'
+export const CLASS_RELATION_KINDS = ['<|--', '*--', 'o--', '-->', '..>', '..|>'] as const
+
+export type ClassRelationKind = (typeof CLASS_RELATION_KINDS)[number]
 
 export type ClassRelation = {
     from: string
@@ -527,15 +527,18 @@ export function emptyMindmap(): MindmapDraft {
     }
 }
 
-export type BuilderKind =
-    | 'flowchart'
-    | 'sequence'
-    | 'layered'
-    | 'er'
-    | 'state'
-    | 'class'
-    | 'gantt'
-    | 'mindmap'
+export type BuilderDrafts = {
+    flowchart: FlowchartDraft
+    sequence: SequenceDraft
+    layered: LayeredTemplate
+    er: ErDraft
+    state: StateDraft
+    class: ClassDraft
+    gantt: GanttDraft
+    mindmap: MindmapDraft
+}
+
+export type BuilderKind = keyof BuilderDrafts
 
 export const BUILDER_KINDS: Array<{id: BuilderKind; label: string}> = [
     {id: 'flowchart', label: 'Flowchart'},

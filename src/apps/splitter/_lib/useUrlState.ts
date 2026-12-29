@@ -1,88 +1,50 @@
-// Reusable URL-persisted reducer.
+// URL-persisted Splitter session.
 //
 // Owns the persistence lifecycle that was previously hand-wired into the view:
-//   - hydrate from the store once on mount (falling back to an optional
-//     secondary store such as localStorage) and on browser navigation
-//   - debounce writes back to the store(s) on every state change
+//   - hydrate from the URL once on mount (falling back to localStorage) and
+//     on browser navigation
+//   - debounce writes back to the URL and localStorage on every state change
 //   - guard against writing before the first hydrate has run
 //   - skip the initial write when no valid state was read from the URL, so
 //     fresh visits don't gain a junk query/hash and foreign URLs survive
-//
-// The codec (encode/decode) and the store (read/write) are adapters, so the
-// same interface drives the live URL in production and an in-memory store
-// in tests or future apps. Encode/decode may be async (compressed payloads).
 
-import {useCallback, useEffect, useReducer, useRef, useState} from 'react';
-import type {Dispatch, Reducer} from 'react';
+import {useEffect, useReducer, useRef, useState} from 'react';
+import type {Dispatch} from 'react';
 import {replaceEncodedUrl} from '../../../lib/payload-codec';
-import {readEncodedFromUrl} from './urlState';
+import {decodeState, encodeState, readEncodedFromUrl} from './urlState';
 import {getStorage, setStorage} from '../../../lib/storage';
+import {applyAction} from './model';
+import type {Action, AppState} from './types';
+import {emptyState} from './types';
 
-export type Codec<S> = {
-    encode: (state: S) => string | Promise<string>;
-    decode: (raw: string) => S | null | Promise<S | null>;
-};
-
-export type StateStore = {
-    read: () => string;
-    write: (encoded: string) => void;
-};
+const STORAGE_KEY = 'splitter:v1';
+const DEBOUNCE_MS = 150;
 
 /**
- * Store backed by the `?s=` query param (see `SHARE_PARAM`). Reads fall back
- * to a legacy `#…` hash so older shared links still open. Writes always use
- * the query param and clear the hash.
+ * Reads the `?s=` query param (see `SHARE_PARAM`), falling back to a legacy
+ * `#…` hash so older shared links still open. Writes always use the query
+ * param and clear the hash.
  */
-export const queryStore = (): StateStore => ({
-    read: () => readEncodedFromUrl(new URL(window.location.href)),
-    write: encoded => replaceEncodedUrl(encoded),
-});
+const readUrl = (): string => readEncodedFromUrl(new URL(window.location.href));
+
+const bump = (n: number): number => n + 1;
 
 /**
- * Store backed by `localStorage` under `key`. Storage can be unavailable
- * (private mode, disabled cookies, quota), so every access fails soft: reads
- * fall back to an empty string and failed writes are dropped.
+ * Mount hydrate: read the first decodable payload from the URL, then
+ * localStorage, and apply it unless the effect was cancelled or superseded.
+ * Returns true only when a payload was applied.
  */
-export const localStore = (key: string): StateStore => ({
-    read: () => getStorage(key) ?? '',
-    write: encoded => {
-        setStorage(key, encoded)
-    },
-});
-
-type MountHydrateArgs<S> = {
-    /** Stores in priority order; the first decodable payload wins. */
-    stores: Array<StateStore | undefined>;
-    decode: (raw: string) => S | null | Promise<S | null>;
-    hydrate: (decoded: S) => void;
-    /** True when the mount effect has been torn down. */
-    isCancelled: () => boolean;
-    /** True once the user dispatched an action of their own. */
-    hasUserActed: () => boolean;
-};
-
-/**
- * Mount hydrate: read the first decodable payload from the stores and apply
- * it, unless the effect was cancelled or the user already acted while a slow
- * decode was pending - a late hydrate must not clobber user input. Returns
- * true only when a payload was applied (found-but-skipped is false so the
- * write gate does not treat a partial in-memory session as hydrated).
- */
-export const hydrateFromStores = async <S>({
-    stores,
-    decode,
-    hydrate,
-    isCancelled,
-    hasUserActed,
-}: MountHydrateArgs<S>): Promise<boolean> => {
-    for (const source of stores) {
+export const hydrateSession = async (
+    hydrate: (decoded: AppState) => void,
+    isCancelled: () => boolean,
+): Promise<boolean> => {
+    for (const read of [readUrl, () => getStorage(STORAGE_KEY)]) {
         try {
-            const raw = source?.read();
+            const raw = read();
             if (!raw) continue;
-            const decoded = await Promise.resolve(decode(raw));
+            const decoded = await decodeState(raw);
             if (isCancelled()) return false;
             if (decoded) {
-                if (hasUserActed()) return false;
                 hydrate(decoded);
                 return true;
             }
@@ -96,131 +58,73 @@ export const hydrateFromStores = async <S>({
 };
 
 /** Encodes without rejecting, so a throwing codec cannot abort persistence. */
-export const encodeQuietly = async <S>(codec: Codec<S>, state: S): Promise<string | null> => {
+export const encodeQuietly = async (state: AppState): Promise<string | null> => {
     try {
-        return await Promise.resolve(codec.encode(state));
+        return await encodeState(state);
     } catch {
         return null;
     }
 };
 
 /**
- * Writes one payload to every store. One store throwing (quota, blocked
- * storage, oversized URL) must not stop the others: the fallback store exists
- * for exactly the case where the primary is unusable.
+ * Writes one payload to the URL and localStorage. A throwing URL write must
+ * not stop the fallback, which exists for exactly the case where the URL is
+ * unusable.
  */
-export const writeToStores = (
-    stores: Array<StateStore | undefined>,
-    encoded: string,
-): void => {
-    for (const store of stores) {
-        try {
-            store?.write(encoded);
-        } catch {
-            // Store unavailable; the remaining stores still get the payload.
-        }
+export const writeSession = (encoded: string): void => {
+    try {
+        replaceEncodedUrl(encoded);
+    } catch {
+        // URL unavailable; localStorage still gets the payload.
     }
+    setStorage(STORAGE_KEY, encoded);
 };
 
-type UseUrlStateArgs<S, A> = {
-    reducer: Reducer<S, A>;
-    init: () => S;
-    codec: Codec<S>;
-    /** Builds the action that loads a decoded state into the reducer. */
-    hydrate: (decoded: S) => A;
-    store?: StateStore;
-    /**
-     * Optional secondary store (e.g. localStorage). Read on mount only when
-     * the primary store holds no valid state; written alongside the primary.
-     */
-    fallbackStore?: StateStore;
-    debounceMs?: number;
-    /**
-     * Detects the action that replaces the whole session. Every such action,
-     * including the hook's own mount and `popstate` hydrates, bumps the
-     * returned generation so local form state can be remounted.
-     */
-    isHydrate?: (action: A) => boolean;
-};
-
-export function useUrlState<S, A>({
-    reducer,
-    init,
-    codec,
-    hydrate,
-    store,
-    fallbackStore,
-    debounceMs = 150,
-    isHydrate,
-}: UseUrlStateArgs<S, A>): [S, Dispatch<A>, boolean, number] {
-    const [state, dispatch] = useReducer(reducer, undefined, init);
+export function useUrlState(): [AppState, Dispatch<Action>, boolean, number] {
+    const [state, dispatch] = useReducer(applyAction, undefined, emptyState);
     const [ready, setReady] = useState(false);
+    // Bumped by every HYDRATE, including the hook's own mount and `popstate`
+    // hydrates, so local form state can be remounted.
     const [hydrations, setHydrations] = useState(0);
-    const storeRef = useRef<StateStore | null>(null);
-    const fallbackRef = useRef<StateStore | undefined>(fallbackStore);
     const hadInitialStateRef = useRef(false);
     const wroteOnceRef = useRef(false);
     const userActedRef = useRef(false);
     const readyRef = useRef(false);
     const versionRef = useRef(0);
-    const codecRef = useRef(codec);
-    codecRef.current = codec;
-    const isHydrateRef = useRef(isHydrate);
-    isHydrateRef.current = isHydrate;
-    const bumpHydrations = useCallback(() => setHydrations(n => n + 1), []);
-
-    if (storeRef.current === null) {
-        // Default to query-param persistence so freshly shared links survive
-        // chat-app URL truncation at `#`.
-        storeRef.current = store ?? queryStore();
-    }
 
     // Drop UI actions until mount hydrate finishes. Otherwise a click during
-    // a slow decode marks userActed, skips applying the share payload, and
-    // the write effect persists the empty/partial state over `?s=`.
-    const dispatchUser = useCallback<Dispatch<A>>(
-        action => {
-            if (!readyRef.current) return;
-            versionRef.current += 1;
-            userActedRef.current = true;
-            if (isHydrateRef.current?.(action)) bumpHydrations();
-            dispatch(action);
-        },
-        [dispatch, bumpHydrations],
-    );
+    // a slow decode would be overwritten, or the write effect would persist
+    // the empty/partial state over `?s=`.
+    const dispatchUser: Dispatch<Action> = action => {
+        if (!readyRef.current) return;
+        versionRef.current += 1;
+        userActedRef.current = true;
+        if (action.type === 'HYDRATE') setHydrations(bump);
+        dispatch(action);
+    };
 
     useEffect(() => {
         let cancelled = false;
         const version = ++versionRef.current;
         void (async () => {
-            try {
-                // A valid shared link always wins; the fallback store only restores
-                // the last session when the URL carries no usable state.
-                const hydrated = await hydrateFromStores({
-                    stores: [storeRef.current!, fallbackRef.current],
-                    decode: raw => codecRef.current.decode(raw),
-                    hydrate: decoded => {
-                        bumpHydrations();
-                        dispatch(hydrate(decoded));
-                    },
-                    isCancelled: () => cancelled || versionRef.current !== version,
-                    hasUserActed: () => userActedRef.current,
-                });
-                if (hydrated) hadInitialStateRef.current = true;
-            } catch {
-                // A failing store or decode leaves the app usable, not un-ready.
-            } finally {
-                if (!cancelled) {
-                    readyRef.current = true;
-                    setReady(true);
-                }
+            // A valid shared link always wins; the fallback store only restores
+            // the last session when the URL carries no usable state.
+            const hydrated = await hydrateSession(
+                decoded => {
+                    setHydrations(bump);
+                    dispatch({type: 'HYDRATE', state: decoded});
+                },
+                () => cancelled || versionRef.current !== version,
+            );
+            if (hydrated) hadInitialStateRef.current = true;
+            if (!cancelled) {
+                readyRef.current = true;
+                setReady(true);
             }
         })();
         return () => {
             cancelled = true;
         };
-        // Mount-only hydrate; adapters are captured in refs.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {
@@ -230,15 +134,15 @@ export function useUrlState<S, A>({
         const onNavigate = () => {
             const version = ++versionRef.current;
             void (async () => {
-                const raw = storeRef.current!.read();
+                const raw = readUrl();
                 // An empty URL payload keeps the current state on purpose: it is
                 // also the last session in the fallback store, so resetting here
                 // would wipe it.
                 if (!raw) return;
-                const decoded = await Promise.resolve(codecRef.current.decode(raw));
+                const decoded = await decodeState(raw);
                 if (!cancelled && versionRef.current === version && decoded) {
-                    bumpHydrations();
-                    dispatch(hydrate(decoded));
+                    setHydrations(bump);
+                    dispatch({type: 'HYDRATE', state: decoded});
                 }
             })();
         };
@@ -249,7 +153,6 @@ export function useUrlState<S, A>({
             window.removeEventListener('popstate', onNavigate);
             window.removeEventListener('hashchange', onNavigate);
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {
@@ -267,24 +170,17 @@ export function useUrlState<S, A>({
         let cancelled = false;
         const handle = window.setTimeout(() => {
             void (async () => {
-                const encoded = await encodeQuietly(codecRef.current, state);
+                const encoded = await encodeQuietly(state);
                 if (!encoded) return;
                 if (cancelled || window.location.href !== scheduledUrl) return;
-                writeToStores(
-                    [
-                        storeRef.current ?? undefined,
-                        fallbackRef.current ?? undefined,
-                    ],
-                    encoded,
-                );
+                writeSession(encoded);
             })();
-        }, debounceMs);
+        }, DEBOUNCE_MS);
         return () => {
             cancelled = true;
             window.clearTimeout(handle);
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [state, debounceMs, ready]);
+    }, [state, ready]);
 
     return [state, dispatchUser, ready, hydrations];
 }

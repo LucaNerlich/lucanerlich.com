@@ -168,12 +168,6 @@
     outline-offset: 2px;
 }
 
-.editorLabel {
-    display: flex;
-    flex: 1 1 auto;
-    min-height: 0;
-}
-
 .editorShell {
     display: flex;
     flex-direction: column;
@@ -205,21 +199,6 @@
 .cmHost :global(.cm-editor.cm-focused) {
     outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
     outline-offset: -1px;
-}
-
-.editor {
-    width: 100%;
-    min-height: 22rem;
-    flex: 1 1 auto;
-    resize: vertical;
-    padding: 0.85rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--bg-subtle, var(--bg));
-    color: inherit;
-    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-    font-size: 0.88rem;
-    line-height: 1.45;
 }
 
 .sidePanel {
@@ -395,24 +374,6 @@
     gap: 0.45rem;
 }
 
-.snippetCard {
-    width: 100%;
-    text-align: left;
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.7rem 0.8rem;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--bg-subtle, var(--bg));
-    color: inherit;
-    cursor: pointer;
-}
-
-.snippetCard:hover {
-    border-color: var(--accent);
-}
-
 .snippetTitle {
     display: flex;
     flex-wrap: wrap;
@@ -483,102 +444,6 @@
     border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--bg-subtle, var(--bg));
-}
-
-.exportMenu {
-    position: relative;
-}
-
-.exportButton {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin: 0;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-size: 0.85rem;
-    font-weight: 650;
-    min-height: 34px;
-    padding: 0.35rem 0.7rem;
-    cursor: pointer;
-}
-
-.exportButton:hover:not(:disabled),
-.exportMenuOpen > .exportButton {
-    background: color-mix(in srgb, var(--text) 8%, transparent);
-}
-
-.exportButton:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
-.exportButton:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
-}
-
-.exportChevron {
-    font-size: 0.7rem;
-    line-height: 1;
-    opacity: 0.75;
-}
-
-/*
- * Absolute is a fallback; open menus are pinned with position:fixed via
- * placeMermaidExportPanel so overflow/stacking in the preview pane cannot
- * clip them.
- */
-.exportPanel {
-    position: absolute;
-    top: calc(100% + 4px);
-    right: 0;
-    z-index: 1000;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 8.5rem;
-    padding: 4px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--bg-elevated, var(--bg));
-    box-shadow: 0 8px 24px color-mix(in srgb, var(--text) 14%, transparent);
-}
-
-.exportMenuItem {
-    appearance: none;
-    display: block;
-    width: 100%;
-    margin: 0;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-size: 0.85rem;
-    font-weight: 650;
-    text-align: left;
-    min-height: 34px;
-    padding: 0.4rem 0.7rem;
-    cursor: pointer;
-}
-
-.exportMenuItem:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--text) 8%, transparent);
-}
-
-.exportMenuItem:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
-.exportMenuItem:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
 }
 
 .zoomLabel {
@@ -683,18 +548,6 @@
     cursor: pointer;
 }
 
-.visuallyHidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-}
-
 @media (max-width: 900px) {
     .layout {
         grid-template-columns: 1fr;
@@ -721,7 +574,6 @@
         min-height: calc(100dvh - var(--topbar-height, 3.5rem) - 1.5rem);
     }
 
-    .editor,
     .cmHost,
     .sidePanel,
     .preview {

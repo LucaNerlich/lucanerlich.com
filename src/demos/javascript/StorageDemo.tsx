@@ -2,7 +2,6 @@ import type {ReactNode} from 'react';
 import {useEffect, useId, useState} from 'react';
 
 import DemoShell, {demoShellStyles as shell} from '../DemoShell';
-import {clearDemoKey, storageStatus} from '../../lib/storage-demo';
 import styles from './StorageDemo.module.css';
 
 const LOCAL_KEY = 'docs-demo:local-note';
@@ -25,6 +24,16 @@ function readStore(store: Storage | null, key: string): string {
     }
 }
 
+function clearDemoKey(store: Storage | null, key: string): boolean {
+    if (!store) return false;
+    try {
+        store.removeItem(key);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
 export default function StorageDemo(): ReactNode {
     const ids = {
         local: useId(),
@@ -39,10 +48,9 @@ export default function StorageDemo(): ReactNode {
         const sessionStore = getStore('session');
         setLocalNote(readStore(localStore, LOCAL_KEY));
         setSessionNote(readStore(sessionStore, SESSION_KEY));
-        const availability = storageStatus(Boolean(localStore), Boolean(sessionStore));
-        if (availability === 'blocked') {
+        if (!localStore && !sessionStore) {
             setStatus(BLOCKED_STATUS);
-        } else if (availability === 'partial') {
+        } else if (!localStore || !sessionStore) {
             setStatus('One storage is unavailable; the other still works.');
         }
     }, []);
@@ -67,10 +75,8 @@ export default function StorageDemo(): ReactNode {
     };
 
     const clearAll = () => {
-        const localStore = getStore('local');
-        const sessionStore = getStore('session');
-        const localCleared = clearDemoKey(localStore, LOCAL_KEY);
-        const sessionCleared = clearDemoKey(sessionStore, SESSION_KEY);
+        const localCleared = clearDemoKey(getStore('local'), LOCAL_KEY);
+        const sessionCleared = clearDemoKey(getStore('session'), SESSION_KEY);
         if (localCleared) setLocalNote('');
         if (sessionCleared) setSessionNote('');
         if (!localCleared && !sessionCleared) {

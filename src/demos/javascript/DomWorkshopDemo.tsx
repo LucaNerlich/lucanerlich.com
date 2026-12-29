@@ -1,14 +1,10 @@
 import type {ReactNode} from 'react';
-import {useId, useState} from 'react';
+import {useState} from 'react';
 
 import DemoShell, {demoShellStyles as shell} from '../DemoShell';
 import styles from './DomWorkshopDemo.module.css';
 
 export default function DomWorkshopDemo(): ReactNode {
-    const ids = {
-        text: useId(),
-        highlight: useId(),
-    };
     const [draft, setDraft] = useState('Hello from the DOM');
     const [title, setTitle] = useState('Hello from the DOM');
     const [highlight, setHighlight] = useState(false);
@@ -22,10 +18,9 @@ export default function DomWorkshopDemo(): ReactNode {
             footer={<span role="status">{log}</span>}
             controls={
                 <>
-                    <label className={shell.control} htmlFor={ids.text}>
+                    <label className={shell.control}>
                         <span className={shell.controlLabel}>title text</span>
                         <input
-                            id={ids.text}
                             className={shell.input}
                             value={draft}
                             onChange={(event) => setDraft(event.target.value)}
@@ -68,9 +63,8 @@ export default function DomWorkshopDemo(): ReactNode {
                             remove last
                         </button>
                     </div>
-                    <label className={`${shell.control} ${shell.checkboxLabel}`} htmlFor={ids.highlight}>
+                    <label className={`${shell.control} ${shell.checkboxLabel}`}>
                         <input
-                            id={ids.highlight}
                             type="checkbox"
                             checked={highlight}
                             onChange={(event) => {

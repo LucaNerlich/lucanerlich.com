@@ -1,6 +1,9 @@
-import { escapeHtml } from './escape-html.mjs'
+import { escapeHtml } from './escape-html.ts'
 
-export function inject(template, { body, title, description, route }) {
+export function inject(
+  template: string,
+  { body, title, description, route }: { body: string; title: string; description: string; route: string },
+): string {
   const safeTitle = escapeHtml(title)
   const safeDescription = escapeHtml(description)
   const safeRoute = escapeHtml(route)

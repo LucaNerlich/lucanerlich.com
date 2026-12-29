@@ -1,0 +1,95 @@
+.page {
+    width: 100%;
+    max-width: 960px;
+    margin: 0;
+    padding: 0.5rem 0 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.title {
+    margin: 0;
+    font-size: 2rem;
+    line-height: 1.1;
+}
+
+.subtitle {
+    margin: 0;
+    color: var(--custom-muted);
+    max-width: 60ch;
+}
+
+.sectionTitle {
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.85rem;
+    color: var(--custom-muted);
+}
+
+.input {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.5rem 0.625rem;
+    font: inherit;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: transparent;
+}
+
+.primaryButton {
+    background: var(--accent-strong);
+    color: var(--bg);
+    border: 1px solid var(--accent-strong);
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    transition: background 120ms ease;
+}
+
+.primaryButton:hover:not(:disabled) {
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
+}
+
+.primaryButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.secondaryButton {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 0.5rem 0.875rem;
+    cursor: pointer;
+    font: inherit;
+}

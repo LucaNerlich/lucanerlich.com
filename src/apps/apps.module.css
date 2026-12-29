@@ -1,3 +1,16 @@
+.header {
+    composes: header from './shared.module.css';
+}
+
+.title {
+    composes: title from './shared.module.css';
+    font-size: 2.25rem;
+}
+
+.subtitle {
+    composes: subtitle from './shared.module.css';
+}
+
 .page {
     width: 100%;
     margin: 0;
@@ -5,24 +18,6 @@
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
-}
-
-.header {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-
-.title {
-    margin: 0;
-    font-size: 2.25rem;
-    line-height: 1.1;
-}
-
-.subtitle {
-    margin: 0;
-    color: var(--custom-muted);
-    max-width: 60ch;
 }
 
 .grid {

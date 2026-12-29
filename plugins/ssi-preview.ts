@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import type { Connect, Plugin } from 'vite'
-import { expandSsiIncludes } from '../scripts/chrome-ssi.mjs'
+import { expandSsiIncludes } from '../scripts/chrome-ssi.ts'
 import { isInsideDir } from './path-containment.ts'
 
 /**

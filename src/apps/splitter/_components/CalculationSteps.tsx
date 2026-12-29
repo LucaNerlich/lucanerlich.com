@@ -1,4 +1,4 @@
-import React, {useMemo} from 'react';
+import React from 'react';
 import type {AppState} from '../_lib/types';
 import {transferKey} from '../_lib/types';
 import type {ExpenseBreakdown, Transfer} from '../_lib/settlement';
@@ -39,7 +39,7 @@ const CalculationSteps: React.FC<Props> = ({
     messages,
 }) => {
     const {t} = messages;
-    const peopleIndex = useMemo(() => indexPeople(state.people), [state.people]);
+    const peopleIndex = indexPeople(state.people);
     const nameOf = (id: string) => nameFrom(peopleIndex, id);
     const currency = state.currency;
 

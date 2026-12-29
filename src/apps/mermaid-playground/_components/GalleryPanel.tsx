@@ -4,30 +4,18 @@ import {
     GALLERY_ITEMS,
     galleryByCategory,
     previewSource,
-    type GalleryItem,
-} from '../_lib/gallery'
-import {SNIPPETS, type Snippet, type SnippetCategory} from '../_lib/snippets'
+    type GalleryFilter,
+    type Snippet,
+} from '../_lib/snippets'
 import styles from '../mermaid-playground.module.css'
 
 type GalleryPanelProps = {
-    onLoad: (item: GalleryItem | Snippet) => void
-}
-
-const FRAGMENTS = SNIPPETS.filter((snippet) => snippet.fragment)
-
-function isGalleryItem(item: GalleryItem | Snippet): item is GalleryItem {
-    return 'tip' in item || 'guideHref' in item || !item.fragment
+    onLoad: (item: Snippet) => void
 }
 
 export default function GalleryPanel({onLoad}: GalleryPanelProps): ReactNode {
-    const [category, setCategory] = useState<
-        SnippetCategory | 'all' | 'fragments'
-    >('all')
-
-    const items: Array<GalleryItem | Snippet> =
-        category === 'fragments'
-            ? FRAGMENTS
-            : galleryByCategory(category === 'all' ? 'all' : category)
+    const [category, setCategory] = useState<GalleryFilter>('all')
+    const items = galleryByCategory(category)
 
     return (
         <div className={styles.sidePanel}>
@@ -64,87 +52,54 @@ export default function GalleryPanel({onLoad}: GalleryPanelProps): ReactNode {
                         {entry.label}
                     </button>
                 ))}
-                <button
-                    type="button"
-                    role="tab"
-                    aria-selected={category === 'fragments'}
-                    className={
-                        category === 'fragments'
-                            ? styles.chipActive
-                            : styles.chip
-                    }
-                    onClick={() => setCategory('fragments')}
-                >
-                    Fragments
-                </button>
             </div>
 
             <ul className={styles.galleryList} role="list">
-                {items.map((item) => {
-                    const tip =
-                        isGalleryItem(item) && typeof item.tip === 'string'
-                            ? item.tip
-                            : null
-                    const guideHref =
-                        isGalleryItem(item) && typeof item.guideHref === 'string'
-                            ? item.guideHref
-                            : null
-                    const guideLabel =
-                        isGalleryItem(item) && typeof item.guideLabel === 'string'
-                            ? item.guideLabel
-                            : 'Guide'
-                    return (
-                        <li key={item.id}>
-                            <article className={styles.galleryItem}>
-                                <div className={styles.galleryHeader}>
-                                    <h3 className={styles.galleryTitle}>
-                                        {item.title}
-                                        {item.fragment ? (
-                                            <span className={styles.snippetBadge}>
-                                                fragment
-                                            </span>
-                                        ) : (
-                                            <span className={styles.snippetBadge}>
-                                                example
-                                            </span>
-                                        )}
-                                    </h3>
-                                    <p className={styles.snippetDescription}>
-                                        {item.description}
-                                    </p>
-                                </div>
-                                <pre
-                                    className={styles.galleryPreview}
-                                    aria-hidden="true"
+                {items.map((item) => (
+                    <li key={item.id}>
+                        <article className={styles.galleryItem}>
+                            <div className={styles.galleryHeader}>
+                                <h3 className={styles.galleryTitle}>
+                                    {item.title}
+                                    <span className={styles.snippetBadge}>
+                                        {item.fragment ? 'fragment' : 'example'}
+                                    </span>
+                                </h3>
+                                <p className={styles.snippetDescription}>
+                                    {item.description}
+                                </p>
+                            </div>
+                            <pre
+                                className={styles.galleryPreview}
+                                aria-hidden="true"
+                            >
+                                {previewSource(item.source, 5)}
+                            </pre>
+                            {item.tip ? (
+                                <p className={styles.galleryTip}>{item.tip}</p>
+                            ) : null}
+                            <div className={styles.galleryActions}>
+                                <button
+                                    type="button"
+                                    className={styles.primaryButton}
+                                    onClick={() => onLoad(item)}
                                 >
-                                    {previewSource(item.source, 5)}
-                                </pre>
-                                {tip ? (
-                                    <p className={styles.galleryTip}>{tip}</p>
-                                ) : null}
-                                <div className={styles.galleryActions}>
-                                    <button
-                                        type="button"
-                                        className={styles.primaryButton}
-                                        onClick={() => onLoad(item)}
+                                    {item.fragment
+                                        ? 'Insert fragment'
+                                        : 'Load example'}
+                                </button>
+                                {item.guideHref ? (
+                                    <a
+                                        className={styles.textLink}
+                                        href={item.guideHref}
                                     >
-                                        {item.fragment
-                                            ? 'Insert fragment'
-                                            : 'Load example'}
-                                    </button>
-                                    {guideHref ? (
-                                        <a
-                                            className={styles.textLink}
-                                            href={guideHref}
-                                        >
-                                            {guideLabel}
-                                        </a>
-                                    ) : null}
-                                </div>
-                            </article>
-                        </li>
-                    )
-                })}
+                                        {item.guideLabel ?? 'Guide'}
+                                    </a>
+                                ) : null}
+                            </div>
+                        </article>
+                    </li>
+                ))}
             </ul>
 
             {items.length === 0 ? (

@@ -17,21 +17,14 @@ import {
     emptyMindmap,
     emptySequence,
     emptyState,
+    type BuilderDrafts,
     type BuilderKind,
-    type ClassDraft,
     type ClassRelationKind,
     type EdgeStyle,
     type ErCardinality,
-    type ErDraft,
     type FlowDirection,
-    type FlowchartDraft,
-    type GanttDraft,
-    type LayeredTemplate,
-    type MindmapDraft,
     type NodeShape,
     type SequenceArrow,
-    type SequenceDraft,
-    type StateDraft,
 } from '../_lib/builders'
 import {moveItem, removeAt, updateAt} from '../_lib/listOps'
 import {parseSourceIntoBuilder} from '../_lib/parseSource'
@@ -42,7 +35,9 @@ type BuilderPanelProps = {
     onApply: (source: string) => void
 }
 
-const SHAPE_OPTIONS: Array<{value: NodeShape; label: string}> = [
+type Option<V extends string | number = string | number> = {value: V; label: string}
+
+const SHAPE_OPTIONS: Option<NodeShape>[] = [
     {value: 'rect', label: 'Rectangle'},
     {value: 'rounded', label: 'Rounded'},
     {value: 'stadium', label: 'Stadium (actor)'},
@@ -53,26 +48,26 @@ const SHAPE_OPTIONS: Array<{value: NodeShape; label: string}> = [
     {value: 'parallelogram', label: 'I/O / blob'},
 ]
 
-const DIRECTION_OPTIONS: Array<{value: FlowDirection; label: string}> = [
+const DIRECTION_OPTIONS: Option<FlowDirection>[] = [
     {value: 'LR', label: 'Left → right'},
     {value: 'TD', label: 'Top → bottom'},
     {value: 'RL', label: 'Right → left'},
     {value: 'BT', label: 'Bottom → top'},
 ]
 
-const EDGE_OPTIONS: Array<{value: EdgeStyle; label: string}> = [
+const EDGE_OPTIONS: Option<EdgeStyle>[] = [
     {value: 'solid', label: 'Solid'},
     {value: 'dotted', label: 'Dotted'},
     {value: 'thick', label: 'Thick'},
 ]
 
-const ARROW_OPTIONS: Array<{value: SequenceArrow; label: string}> = [
+const ARROW_OPTIONS: Option<SequenceArrow>[] = [
     {value: 'sync', label: 'Request →'},
     {value: 'reply', label: 'Reply -->>'},
     {value: 'async', label: 'Async -)'},
 ]
 
-const ER_CARDINALITY: Array<{value: ErCardinality; label: string}> = [
+const ER_CARDINALITY: Option<ErCardinality>[] = [
     {value: '||--||', label: '1 — 1'},
     {value: '||--o{', label: '1 — N'},
     {value: '}o--||', label: 'N — 1'},
@@ -81,7 +76,7 @@ const ER_CARDINALITY: Array<{value: ErCardinality; label: string}> = [
     {value: '}|--||', label: '1+ — 1'},
 ]
 
-const CLASS_RELATIONS: Array<{value: ClassRelationKind; label: string}> = [
+const CLASS_RELATIONS: Option<ClassRelationKind>[] = [
     {value: '<|--', label: 'Inherits'},
     {value: '*--', label: 'Composition'},
     {value: 'o--', label: 'Aggregation'},
@@ -89,6 +84,358 @@ const CLASS_RELATIONS: Array<{value: ClassRelationKind; label: string}> = [
     {value: '..>', label: 'Dependency'},
     {value: '..|>', label: 'Realization'},
 ]
+
+const MEMBER_KINDS: Option<'field' | 'method'>[] = [
+    {value: 'field', label: 'Field'},
+    {value: 'method', label: 'Method'},
+]
+
+const LEVEL_OPTIONS: Option<number>[] = [1, 2, 3, 4].map((level) => ({
+    value: level,
+    label: `Level ${level}`,
+}))
+
+// ------------------------------------------------------------------
+// Form definitions
+// ------------------------------------------------------------------
+
+type Row = Record<string, unknown>
+type Item = Row | string
+
+type Field<T = Row> = {
+    key: T extends string ? '' : keyof T & string
+    /** Suffix of the accessible name; defaults to `key`. */
+    label?: string
+    placeholder?: string
+    options?: readonly Option[]
+}
+
+type TopField<D> = Field<D> & {id: string; label: string}
+
+type ListKey<D> = {[K in keyof D]: D[K] extends unknown[] ? K : never}[keyof D] & string
+type ItemOf<D, K extends keyof D> = D[K] extends Array<infer T> ? T : never
+
+type ListSpec<D, K extends string, T> = {
+    key: K
+    name: string
+    heading?: string
+    hint?: ReactNode
+    add?: string
+    /** Nested lists only remove rows, using this button text. */
+    remove?: string
+    fields: Field<T>[]
+    create: (owner: D) => T
+    nested?: List
+}
+
+type List = ListSpec<Row, string, Item>
+
+type Form<D = Row> = {
+    empty: () => D
+    build: (draft: D) => string
+    hint?: string
+    fields?: TopField<D>[]
+    lists?: List[]
+}
+
+function list<D, K extends ListKey<D>>(spec: ListSpec<D, K, ItemOf<D, K>>): List {
+    return spec as unknown as List
+}
+
+function form<K extends BuilderKind>(spec: Form<BuilderDrafts[K]>): Form {
+    return spec as unknown as Form
+}
+
+type Drafts = BuilderDrafts
+
+const FORMS: Record<BuilderKind, Form> = {
+    flowchart: form<'flowchart'>({
+        empty: emptyFlowchart,
+        build: buildFlowchart,
+        fields: [
+            {key: 'direction', id: 'flow-direction', label: 'Layout', options: DIRECTION_OPTIONS},
+        ],
+        lists: [
+            list<Drafts['flowchart'], 'nodes'>({
+                key: 'nodes',
+                name: 'Node',
+                heading: 'Nodes',
+                fields: [
+                    {key: 'id', placeholder: 'Id'},
+                    {key: 'label', placeholder: 'Label'},
+                    {key: 'shape', options: SHAPE_OPTIONS},
+                ],
+                create: (d) => ({id: `N${d.nodes.length + 1}`, label: 'New node', shape: 'rect'}),
+            }),
+            list<Drafts['flowchart'], 'edges'>({
+                key: 'edges',
+                name: 'Edge',
+                heading: 'Edges',
+                fields: [
+                    {key: 'from', placeholder: 'From id'},
+                    {key: 'to', placeholder: 'To id'},
+                    {key: 'label', placeholder: 'Label'},
+                    {key: 'style', options: EDGE_OPTIONS},
+                ],
+                create: (d) => ({
+                    from: d.nodes[0]?.id ?? '',
+                    to: d.nodes[1]?.id ?? '',
+                    label: '',
+                    style: 'solid',
+                }),
+            }),
+        ],
+    }),
+    sequence: form<'sequence'>({
+        empty: emptySequence,
+        build: buildSequence,
+        lists: [
+            list<Drafts['sequence'], 'participants'>({
+                key: 'participants',
+                name: 'Participant',
+                heading: 'Participants',
+                fields: [
+                    {key: 'id', placeholder: 'Id'},
+                    {key: 'label', placeholder: 'Display name'},
+                ],
+                create: (d) => ({id: `P${d.participants.length + 1}`, label: 'Participant'}),
+            }),
+            list<Drafts['sequence'], 'messages'>({
+                key: 'messages',
+                name: 'Message',
+                heading: 'Messages',
+                fields: [
+                    {key: 'from', placeholder: 'From'},
+                    {key: 'to', placeholder: 'To'},
+                    {key: 'text', placeholder: 'Message'},
+                    {key: 'arrow', options: ARROW_OPTIONS},
+                ],
+                create: (d) => ({
+                    from: d.participants[0]?.id ?? '',
+                    to: d.participants[1]?.id ?? '',
+                    text: 'message',
+                    arrow: 'sync',
+                }),
+            }),
+        ],
+    }),
+    layered: form<'layered'>({
+        empty: emptyLayeredTemplate,
+        build: buildLayeredArchitecture,
+        hint: 'Names the four boxes in a clients → edge → app → data starter.',
+        fields: [
+            {key: 'client', id: 'layered-client', label: 'Client / user'},
+            {key: 'edge', id: 'layered-edge', label: 'Edge / gateway'},
+            {key: 'app', id: 'layered-app', label: 'Application'},
+            {key: 'data', id: 'layered-data', label: 'Database'},
+        ],
+    }),
+    er: form<'er'>({
+        empty: emptyEr,
+        build: buildEr,
+        lists: [
+            list<Drafts['er'], 'entities'>({
+                key: 'entities',
+                name: 'Entity',
+                heading: 'Entities',
+                fields: [{key: 'id', placeholder: 'ENTITY'}],
+                create: (d) => ({
+                    id: `E${d.entities.length + 1}`,
+                    attributes: [{name: 'id', type: 'string'}],
+                }),
+                nested: list<Drafts['er']['entities'][number], 'attributes'>({
+                    key: 'attributes',
+                    name: 'attr',
+                    add: 'Add attribute',
+                    remove: 'Remove attr',
+                    fields: [
+                        {key: 'type', placeholder: 'type'},
+                        {key: 'name', placeholder: 'name'},
+                    ],
+                    create: () => ({name: 'field', type: 'string'}),
+                }),
+            }),
+            list<Drafts['er'], 'relations'>({
+                key: 'relations',
+                name: 'Relation',
+                heading: 'Relations',
+                fields: [
+                    {key: 'from'},
+                    {key: 'cardinality', options: ER_CARDINALITY},
+                    {key: 'to'},
+                    {key: 'label'},
+                ],
+                create: (d) => ({
+                    from: d.entities[0]?.id ?? '',
+                    to: d.entities[1]?.id ?? '',
+                    label: 'rel',
+                    cardinality: '||--o{',
+                }),
+            }),
+        ],
+    }),
+    state: form<'state'>({
+        empty: emptyState,
+        build: buildState,
+        lists: [
+            list<Drafts['state'], 'states'>({
+                key: 'states',
+                name: 'State',
+                heading: 'States',
+                fields: [{key: ''}],
+                create: (d) => `S${d.states.length + 1}`,
+            }),
+            list<Drafts['state'], 'transitions'>({
+                key: 'transitions',
+                name: 'Transition',
+                heading: 'Transitions',
+                hint: (
+                    <>
+                        Use <code>[*]</code> for start/end.
+                    </>
+                ),
+                fields: [{key: 'from'}, {key: 'to'}, {key: 'label', placeholder: 'label'}],
+                create: (d) => ({
+                    from: d.states[0] ?? '[*]',
+                    to: d.states[1] ?? '[*]',
+                    label: '',
+                }),
+            }),
+        ],
+    }),
+    class: form<'class'>({
+        empty: emptyClass,
+        build: buildClass,
+        lists: [
+            list<Drafts['class'], 'classes'>({
+                key: 'classes',
+                name: 'Class',
+                heading: 'Classes',
+                fields: [{key: 'id'}],
+                create: (d) => ({id: `C${d.classes.length + 1}`, members: []}),
+                nested: list<Drafts['class']['classes'][number], 'members'>({
+                    key: 'members',
+                    name: 'member',
+                    remove: 'Remove',
+                    fields: [
+                        {key: 'name', label: ''},
+                        {key: 'kind', options: MEMBER_KINDS},
+                    ],
+                    create: () => ({name: 'member', kind: 'field'}),
+                }),
+            }),
+            list<Drafts['class'], 'relations'>({
+                key: 'relations',
+                name: 'Class relation',
+                heading: 'Relations',
+                add: 'Add relation',
+                fields: [
+                    {key: 'from'},
+                    {key: 'kind', options: CLASS_RELATIONS},
+                    {key: 'to'},
+                    {key: 'label'},
+                ],
+                create: (d) => ({
+                    from: d.classes[0]?.id ?? '',
+                    to: d.classes[1]?.id ?? '',
+                    kind: '<|--',
+                    label: '',
+                }),
+            }),
+        ],
+    }),
+    gantt: form<'gantt'>({
+        empty: emptyGantt,
+        build: buildGantt,
+        fields: [
+            {key: 'title', id: 'gantt-title', label: 'Title'},
+            {key: 'section', id: 'gantt-section', label: 'Section'},
+        ],
+        lists: [
+            list<Drafts['gantt'], 'tasks'>({
+                key: 'tasks',
+                name: 'Task',
+                heading: 'Tasks',
+                fields: [
+                    {key: 'name', placeholder: 'Name'},
+                    {key: 'start', placeholder: 'YYYY-MM-DD'},
+                    {key: 'duration', placeholder: '5d'},
+                ],
+                create: (d) => ({
+                    name: `Task ${d.tasks.length + 1}`,
+                    start: '2026-01-01',
+                    duration: '3d',
+                }),
+            }),
+        ],
+    }),
+    mindmap: form<'mindmap'>({
+        empty: emptyMindmap,
+        build: buildMindmap,
+        fields: [{key: 'root', id: 'mind-root', label: 'Root'}],
+        lists: [
+            list<Drafts['mindmap'], 'nodes'>({
+                key: 'nodes',
+                name: 'Mindmap node',
+                heading: 'Nodes',
+                add: 'Add node',
+                fields: [{key: 'text'}, {key: 'level', options: LEVEL_OPTIONS}],
+                create: () => ({text: 'Topic', level: 1}),
+            }),
+        ],
+    }),
+}
+
+// ------------------------------------------------------------------
+// Rendering
+// ------------------------------------------------------------------
+
+function Control({
+    field,
+    value,
+    onChange,
+    id,
+    ariaLabel,
+}: {
+    field: Field
+    value: unknown
+    onChange: (next: string | number) => void
+    id?: string
+    ariaLabel?: string
+}): ReactNode {
+    const current = value as string | number
+    if (field.options) {
+        return (
+            <select
+                id={id}
+                aria-label={ariaLabel}
+                value={current}
+                onChange={(event) =>
+                    onChange(
+                        typeof current === 'number'
+                            ? Number(event.target.value)
+                            : event.target.value,
+                    )
+                }
+            >
+                {field.options.map((option) => (
+                    <option key={option.value} value={option.value}>
+                        {option.label}
+                    </option>
+                ))}
+            </select>
+        )
+    }
+    return (
+        <input
+            id={id}
+            aria-label={ariaLabel}
+            placeholder={field.placeholder}
+            value={current}
+            onChange={(event) => onChange(event.target.value)}
+        />
+    )
+}
 
 function RowControls({
     index,
@@ -135,51 +482,105 @@ function RowControls({
     )
 }
 
+function ListEditor({
+    spec,
+    owner,
+    onChange,
+    parent,
+}: {
+    spec: List
+    owner: Row
+    onChange: (next: Row) => void
+    parent?: string
+}): ReactNode {
+    const items = owner[spec.key] as Item[]
+    const setItems = (next: Item[]) => onChange({...owner, [spec.key]: next})
+    const lower = spec.name.toLowerCase()
+
+    return (
+        <>
+            {spec.heading ? <h3 className={styles.builderHeading}>{spec.heading}</h3> : null}
+            {spec.hint ? <p className={styles.sideHint}>{spec.hint}</p> : null}
+            {items.map((item, index) => {
+                const rowName = `${parent ? `${parent} ` : ''}${spec.name} ${index + 1}`
+                const setItem = (next: Item) => setItems(updateAt(items, index, next))
+                const remove = () => setItems(removeAt(items, index))
+                const row = (
+                    <div key={index} className={styles.builderRow}>
+                        {spec.fields.map((field) => {
+                            const suffix = field.label ?? field.key
+                            return (
+                                <Control
+                                    key={field.key}
+                                    field={field}
+                                    ariaLabel={suffix ? `${rowName} ${suffix}` : rowName}
+                                    value={typeof item === 'string' ? item : item[field.key]}
+                                    onChange={(next) =>
+                                        setItem(
+                                            typeof item === 'string'
+                                                ? String(next)
+                                                : {...item, [field.key]: next},
+                                        )
+                                    }
+                                />
+                            )
+                        })}
+                        {spec.remove ? (
+                            <button type="button" className={styles.ghostButton} onClick={remove}>
+                                {spec.remove}
+                            </button>
+                        ) : (
+                            <RowControls
+                                index={index}
+                                total={items.length}
+                                label={`${lower} ${index + 1}`}
+                                onMove={(from, to) => setItems(moveItem(items, from, to))}
+                                onRemove={remove}
+                            />
+                        )}
+                    </div>
+                )
+                if (!spec.nested) return row
+                return (
+                    <div key={index} className={styles.builderStack}>
+                        {row}
+                        <ListEditor
+                            spec={spec.nested}
+                            owner={item as Row}
+                            onChange={setItem}
+                            parent={rowName}
+                        />
+                    </div>
+                )
+            })}
+            <button
+                type="button"
+                className={styles.secondaryButton}
+                onClick={() => setItems([...items, spec.create(owner)])}
+            >
+                {spec.add ?? `Add ${lower}`}
+            </button>
+        </>
+    )
+}
+
+function emptyDrafts(): BuilderDrafts {
+    return Object.fromEntries(
+        BUILDER_KINDS.map(({id}) => [id, FORMS[id].empty()]),
+    ) as BuilderDrafts
+}
+
 export default function BuilderPanel({
     source,
     onApply,
 }: BuilderPanelProps): ReactNode {
     const [kind, setKind] = useState<BuilderKind>('flowchart')
-    const [flow, setFlow] = useState<FlowchartDraft>(() => emptyFlowchart())
-    const [sequence, setSequence] = useState<SequenceDraft>(() => emptySequence())
-    const [layered, setLayered] = useState<LayeredTemplate>(() =>
-        emptyLayeredTemplate(),
-    )
-    const [er, setEr] = useState<ErDraft>(() => emptyEr())
-    const [state, setState] = useState<StateDraft>(() => emptyState())
-    const [classDraft, setClassDraft] = useState<ClassDraft>(() => emptyClass())
-    const [gantt, setGantt] = useState<GanttDraft>(() => emptyGantt())
-    const [mindmap, setMindmap] = useState<MindmapDraft>(() => emptyMindmap())
+    const [drafts, setDrafts] = useState<BuilderDrafts>(emptyDrafts)
     const [loadNote, setLoadNote] = useState<string | null>(null)
 
-    const apply = () => {
-        switch (kind) {
-            case 'flowchart':
-                onApply(buildFlowchart(flow))
-                break
-            case 'sequence':
-                onApply(buildSequence(sequence))
-                break
-            case 'layered':
-                onApply(buildLayeredArchitecture(layered))
-                break
-            case 'er':
-                onApply(buildEr(er))
-                break
-            case 'state':
-                onApply(buildState(state))
-                break
-            case 'class':
-                onApply(buildClass(classDraft))
-                break
-            case 'gantt':
-                onApply(buildGantt(gantt))
-                break
-            case 'mindmap':
-                onApply(buildMindmap(mindmap))
-                break
-        }
-    }
+    const spec = FORMS[kind]
+    const draft: Row = drafts[kind]
+    const setDraft = (next: Row) => setDrafts((prev) => ({...prev, [kind]: next}))
 
     const loadFromEditor = () => {
         const parsed = parseSourceIntoBuilder(source)
@@ -190,29 +591,7 @@ export default function BuilderPanel({
             return
         }
         setKind(parsed.kind)
-        switch (parsed.kind) {
-            case 'flowchart':
-                setFlow(parsed.draft)
-                break
-            case 'sequence':
-                setSequence(parsed.draft)
-                break
-            case 'er':
-                setEr(parsed.draft)
-                break
-            case 'state':
-                setState(parsed.draft)
-                break
-            case 'class':
-                setClassDraft(parsed.draft)
-                break
-            case 'gantt':
-                setGantt(parsed.draft)
-                break
-            case 'mindmap':
-                setMindmap(parsed.draft)
-                break
-        }
+        setDrafts((prev) => ({...prev, [parsed.kind]: parsed.draft}))
         setLoadNote(`Loaded ${parsed.kind} fields from the editor (best effort).`)
     }
 
@@ -241,28 +620,28 @@ export default function BuilderPanel({
                 </select>
             </div>
 
-            {kind === 'flowchart' ? (
-                <FlowchartForm draft={flow} onChange={setFlow} />
-            ) : null}
-            {kind === 'sequence' ? (
-                <SequenceForm draft={sequence} onChange={setSequence} />
-            ) : null}
-            {kind === 'layered' ? (
-                <LayeredForm draft={layered} onChange={setLayered} />
-            ) : null}
-            {kind === 'er' ? <ErForm draft={er} onChange={setEr} /> : null}
-            {kind === 'state' ? (
-                <StateForm draft={state} onChange={setState} />
-            ) : null}
-            {kind === 'class' ? (
-                <ClassForm draft={classDraft} onChange={setClassDraft} />
-            ) : null}
-            {kind === 'gantt' ? (
-                <GanttForm draft={gantt} onChange={setGantt} />
-            ) : null}
-            {kind === 'mindmap' ? (
-                <MindmapForm draft={mindmap} onChange={setMindmap} />
-            ) : null}
+            <div key={kind} className={styles.builderBlock}>
+                {spec.hint ? <p className={styles.sideHint}>{spec.hint}</p> : null}
+                {spec.fields?.map((field) => (
+                    <div key={field.key} className={styles.field}>
+                        <label htmlFor={field.id}>{field.label}</label>
+                        <Control
+                            field={field}
+                            id={field.id}
+                            value={draft[field.key]}
+                            onChange={(next) => setDraft({...draft, [field.key]: next})}
+                        />
+                    </div>
+                ))}
+                {spec.lists?.map((entry) => (
+                    <ListEditor
+                        key={entry.key}
+                        spec={entry}
+                        owner={draft}
+                        onChange={setDraft}
+                    />
+                ))}
+            </div>
 
             {loadNote ? (
                 <p className={styles.sideHint} role="status">
@@ -274,7 +653,7 @@ export default function BuilderPanel({
                 <button
                     type="button"
                     className={styles.primaryButton}
-                    onClick={apply}
+                    onClick={() => onApply(spec.build(draft))}
                 >
                     Apply to editor
                 </button>
@@ -286,1346 +665,6 @@ export default function BuilderPanel({
                     Load from editor
                 </button>
             </div>
-        </div>
-    )
-}
-
-function FlowchartForm({
-    draft,
-    onChange,
-}: {
-    draft: FlowchartDraft
-    onChange: (next: FlowchartDraft) => void
-}): ReactNode {
-    return (
-        <div className={styles.builderBlock}>
-            <div className={styles.field}>
-                <label htmlFor="flow-direction">Layout</label>
-                <select
-                    id="flow-direction"
-                    value={draft.direction}
-                    onChange={(event) =>
-                        onChange({
-                            ...draft,
-                            direction: event.target.value as FlowDirection,
-                        })
-                    }
-                >
-                    {DIRECTION_OPTIONS.map((option) => (
-                        <option key={option.value} value={option.value}>
-                            {option.label}
-                        </option>
-                    ))}
-                </select>
-            </div>
-
-            <h3 className={styles.builderHeading}>Nodes</h3>
-            {draft.nodes.map((node, index) => (
-                <div key={`node-${index}`} className={styles.builderRow}>
-                    <input
-                        aria-label={`Node ${index + 1} id`}
-                        placeholder="Id"
-                        value={node.id}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                nodes: updateAt(draft.nodes, index, {
-                                    ...node,
-                                    id: event.target.value,
-                                }),
-                            })
-                        }
-                    />
-                    <input
-                        aria-label={`Node ${index + 1} label`}
-                        placeholder="Label"
-                        value={node.label}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                nodes: updateAt(draft.nodes, index, {
-                                    ...node,
-                                    label: event.target.value,
-                                }),
-                            })
-                        }
-                    />
-                    <select
-                        aria-label={`Node ${index + 1} shape`}
-                        value={node.shape}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                nodes: updateAt(draft.nodes, index, {
-                                    ...node,
-                                    shape: event.target.value as NodeShape,
-                                }),
-                            })
-                        }
-                    >
-                        {SHAPE_OPTIONS.map((option) => (
-                            <option key={option.value} value={option.value}>
-                                {option.label}
-                            </option>
-                        ))}
-                    </select>
-                    <RowControls
-                        index={index}
-                        total={draft.nodes.length}
-                        label={`node ${index + 1}`}
-                        onMove={(from, to) =>
-                            onChange({
-                                ...draft,
-                                nodes: moveItem(draft.nodes, from, to),
-                            })
-                        }
-                        onRemove={() =>
-                            onChange({
-                                ...draft,
-                                nodes: removeAt(draft.nodes, index),
-                            })
-                        }
-                    />
-                </div>
-            ))}
-            <button
-                type="button"
-                className={styles.secondaryButton}
-                onClick={() =>
-                    onChange({
-                        ...draft,
-                        nodes: [
-                            ...draft.nodes,
-                            {
-                                id: `N${draft.nodes.length + 1}`,
-                                label: 'New node',
-                                shape: 'rect',
-                            },
-                        ],
-                    })
-                }
-            >
-                Add node
-            </button>
-
-            <h3 className={styles.builderHeading}>Edges</h3>
-            {draft.edges.map((edge, index) => (
-                <div key={`edge-${index}`} className={styles.builderRow}>
-                    <input
-                        aria-label={`Edge ${index + 1} from`}
-                        placeholder="From id"
-                        value={edge.from}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                edges: updateAt(draft.edges, index, {
-                                    ...edge,
-                                    from: event.target.value,
-                                }),
-                            })
-                        }
-                    />
-                    <input
-                        aria-label={`Edge ${index + 1} to`}
-                        placeholder="To id"
-                        value={edge.to}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                edges: updateAt(draft.edges, index, {
-                                    ...edge,
-                                    to: event.target.value,
-                                }),
-                            })
-                        }
-                    />
-                    <input
-                        aria-label={`Edge ${index + 1} label`}
-                        placeholder="Label"
-                        value={edge.label}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                edges: updateAt(draft.edges, index, {
-                                    ...edge,
-                                    label: event.target.value,
-                                }),
-                            })
-                        }
-                    />
-                    <select
-                        aria-label={`Edge ${index + 1} style`}
-                        value={edge.style}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                edges: updateAt(draft.edges, index, {
-                                    ...edge,
-                                    style: event.target.value as EdgeStyle,
-                                }),
-                            })
-                        }
-                    >
-                        {EDGE_OPTIONS.map((option) => (
-                            <option key={option.value} value={option.value}>
-                                {option.label}
-                            </option>
-                        ))}
-                    </select>
-                    <RowControls
-                        index={index}
-                        total={draft.edges.length}
-                        label={`edge ${index + 1}`}
-                        onMove={(from, to) =>
-                            onChange({
-                                ...draft,
-                                edges: moveItem(draft.edges, from, to),
-                            })
-                        }
-                        onRemove={() =>
-                            onChange({
-                                ...draft,
-                                edges: removeAt(draft.edges, index),
-                            })
-                        }
-                    />
-                </div>
-            ))}
-            <button
-                type="button"
-                className={styles.secondaryButton}
-                onClick={() =>
-                    onChange({
-                        ...draft,
-                        edges: [
-                            ...draft.edges,
-                            {
-                                from: draft.nodes[0]?.id ?? '',
-                                to: draft.nodes[1]?.id ?? '',
-                                label: '',
-                                style: 'solid',
-                            },
-                        ],
-                    })
-                }
-            >
-                Add edge
-            </button>
-        </div>
-    )
-}
-
-function SequenceForm({
-    draft,
-    onChange,
-}: {
-    draft: SequenceDraft
-    onChange: (next: SequenceDraft) => void
-}): ReactNode {
-    return (
-        <div className={styles.builderBlock}>
-            <h3 className={styles.builderHeading}>Participants</h3>
-            {draft.participants.map((participant, index) => (
-                <div key={`p-${index}`} className={styles.builderRow}>
-                    <input
-                        aria-label={`Participant ${index + 1} id`}
-                        placeholder="Id"
-                        value={participant.id}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                participants: updateAt(
-                                    draft.participants,
-                                    index,
-                                    {...participant, id: event.target.value},
-                                ),
-                            })
-                        }
-                    />
-                    <input
-                        aria-label={`Participant ${index + 1} label`}
-                        placeholder="Display name"
-                        value={participant.label}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                participants: updateAt(
-                                    draft.participants,
-                                    index,
-                                    {...participant, label: event.target.value},
-                                ),
-                            })
-                        }
-                    />
-                    <RowControls
-                        index={index}
-                        total={draft.participants.length}
-                        label={`participant ${index + 1}`}
-                        onMove={(from, to) =>
-                            onChange({
-                                ...draft,
-                                participants: moveItem(
-                                    draft.participants,
-                                    from,
-                                    to,
-                                ),
-                            })
-                        }
-                        onRemove={() =>
-                            onChange({
-                                ...draft,
-                                participants: removeAt(
-                                    draft.participants,
-                                    index,
-                                ),
-                            })
-                        }
-                    />
-                </div>
-            ))}
-            <button
-                type="button"
-                className={styles.secondaryButton}
-                onClick={() =>
-                    onChange({
-                        ...draft,
-                        participants: [
-                            ...draft.participants,
-                            {
-                                id: `P${draft.participants.length + 1}`,
-                                label: 'Participant',
-                            },
-                        ],
-                    })
-                }
-            >
-                Add participant
-            </button>
-
-            <h3 className={styles.builderHeading}>Messages</h3>
-            {draft.messages.map((message, index) => (
-                <div key={`m-${index}`} className={styles.builderRow}>
-                    <input
-                        aria-label={`Message ${index + 1} from`}
-                        placeholder="From"
-                        value={message.from}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                messages: updateAt(draft.messages, index, {
-                                    ...message,
-                                    from: event.target.value,
-                                }),
-                            })
-                        }
-                    />
-                    <input
-                        aria-label={`Message ${index + 1} to`}
-                        placeholder="To"
-                        value={message.to}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                messages: updateAt(draft.messages, index, {
-                                    ...message,
-                                    to: event.target.value,
-                                }),
-                            })
-                        }
-                    />
-                    <input
-                        aria-label={`Message ${index + 1} text`}
-                        placeholder="Message"
-                        value={message.text}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                messages: updateAt(draft.messages, index, {
-                                    ...message,
-                                    text: event.target.value,
-                                }),
-                            })
-                        }
-                    />
-                    <select
-                        aria-label={`Message ${index + 1} arrow`}
-                        value={message.arrow}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                messages: updateAt(draft.messages, index, {
-                                    ...message,
-                                    arrow: event.target.value as SequenceArrow,
-                                }),
-                            })
-                        }
-                    >
-                        {ARROW_OPTIONS.map((option) => (
-                            <option key={option.value} value={option.value}>
-                                {option.label}
-                            </option>
-                        ))}
-                    </select>
-                    <RowControls
-                        index={index}
-                        total={draft.messages.length}
-                        label={`message ${index + 1}`}
-                        onMove={(from, to) =>
-                            onChange({
-                                ...draft,
-                                messages: moveItem(draft.messages, from, to),
-                            })
-                        }
-                        onRemove={() =>
-                            onChange({
-                                ...draft,
-                                messages: removeAt(draft.messages, index),
-                            })
-                        }
-                    />
-                </div>
-            ))}
-            <button
-                type="button"
-                className={styles.secondaryButton}
-                onClick={() =>
-                    onChange({
-                        ...draft,
-                        messages: [
-                            ...draft.messages,
-                            {
-                                from: draft.participants[0]?.id ?? '',
-                                to: draft.participants[1]?.id ?? '',
-                                text: 'message',
-                                arrow: 'sync',
-                            },
-                        ],
-                    })
-                }
-            >
-                Add message
-            </button>
-        </div>
-    )
-}
-
-function LayeredForm({
-    draft,
-    onChange,
-}: {
-    draft: LayeredTemplate
-    onChange: (next: LayeredTemplate) => void
-}): ReactNode {
-    return (
-        <div className={styles.builderBlock}>
-            <p className={styles.sideHint}>
-                Names the four boxes in a clients → edge → app → data starter.
-            </p>
-            {(
-                [
-                    ['client', 'Client / user'],
-                    ['edge', 'Edge / gateway'],
-                    ['app', 'Application'],
-                    ['data', 'Database'],
-                ] as const
-            ).map(([key, label]) => (
-                <div key={key} className={styles.field}>
-                    <label htmlFor={`layered-${key}`}>{label}</label>
-                    <input
-                        id={`layered-${key}`}
-                        value={draft[key]}
-                        onChange={(event) =>
-                            onChange({...draft, [key]: event.target.value})
-                        }
-                    />
-                </div>
-            ))}
-        </div>
-    )
-}
-
-function ErForm({
-    draft,
-    onChange,
-}: {
-    draft: ErDraft
-    onChange: (next: ErDraft) => void
-}): ReactNode {
-    return (
-        <div className={styles.builderBlock}>
-            <h3 className={styles.builderHeading}>Entities</h3>
-            {draft.entities.map((entity, index) => (
-                <div key={`ent-${index}`} className={styles.builderStack}>
-                    <div className={styles.builderRow}>
-                        <input
-                            aria-label={`Entity ${index + 1} id`}
-                            placeholder="ENTITY"
-                            value={entity.id}
-                            onChange={(event) =>
-                                onChange({
-                                    ...draft,
-                                    entities: updateAt(draft.entities, index, {
-                                        ...entity,
-                                        id: event.target.value,
-                                    }),
-                                })
-                            }
-                        />
-                        <RowControls
-                            index={index}
-                            total={draft.entities.length}
-                            label={`entity ${index + 1}`}
-                            onMove={(from, to) =>
-                                onChange({
-                                    ...draft,
-                                    entities: moveItem(
-                                        draft.entities,
-                                        from,
-                                        to,
-                                    ),
-                                })
-                            }
-                            onRemove={() =>
-                                onChange({
-                                    ...draft,
-                                    entities: removeAt(draft.entities, index),
-                                })
-                            }
-                        />
-                    </div>
-                    {entity.attributes.map((attr, attrIndex) => (
-                        <div
-                            key={`attr-${index}-${attrIndex}`}
-                            className={styles.builderRow}
-                        >
-                            <input
-                                aria-label={`Entity ${index + 1} attr ${attrIndex + 1} type`}
-                                placeholder="type"
-                                value={attr.type}
-                                onChange={(event) => {
-                                    const attributes = updateAt(
-                                        entity.attributes,
-                                        attrIndex,
-                                        {...attr, type: event.target.value},
-                                    )
-                                    onChange({
-                                        ...draft,
-                                        entities: updateAt(
-                                            draft.entities,
-                                            index,
-                                            {...entity, attributes},
-                                        ),
-                                    })
-                                }}
-                            />
-                            <input
-                                aria-label={`Entity ${index + 1} attr ${attrIndex + 1} name`}
-                                placeholder="name"
-                                value={attr.name}
-                                onChange={(event) => {
-                                    const attributes = updateAt(
-                                        entity.attributes,
-                                        attrIndex,
-                                        {...attr, name: event.target.value},
-                                    )
-                                    onChange({
-                                        ...draft,
-                                        entities: updateAt(
-                                            draft.entities,
-                                            index,
-                                            {...entity, attributes},
-                                        ),
-                                    })
-                                }}
-                            />
-                            <button
-                                type="button"
-                                className={styles.ghostButton}
-                                onClick={() =>
-                                    onChange({
-                                        ...draft,
-                                        entities: updateAt(
-                                            draft.entities,
-                                            index,
-                                            {
-                                                ...entity,
-                                                attributes: removeAt(
-                                                    entity.attributes,
-                                                    attrIndex,
-                                                ),
-                                            },
-                                        ),
-                                    })
-                                }
-                            >
-                                Remove attr
-                            </button>
-                        </div>
-                    ))}
-                    <button
-                        type="button"
-                        className={styles.secondaryButton}
-                        onClick={() =>
-                            onChange({
-                                ...draft,
-                                entities: updateAt(draft.entities, index, {
-                                    ...entity,
-                                    attributes: [
-                                        ...entity.attributes,
-                                        {name: 'field', type: 'string'},
-                                    ],
-                                }),
-                            })
-                        }
-                    >
-                        Add attribute
-                    </button>
-                </div>
-            ))}
-            <button
-                type="button"
-                className={styles.secondaryButton}
-                onClick={() =>
-                    onChange({
-                        ...draft,
-                        entities: [
-                            ...draft.entities,
-                            {
-                                id: `E${draft.entities.length + 1}`,
-                                attributes: [{name: 'id', type: 'string'}],
-                            },
-                        ],
-                    })
-                }
-            >
-                Add entity
-            </button>
-
-            <h3 className={styles.builderHeading}>Relations</h3>
-            {draft.relations.map((relation, index) => (
-                <div key={`rel-${index}`} className={styles.builderRow}>
-                    <input
-                        aria-label={`Relation ${index + 1} from`}
-                        value={relation.from}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                relations: updateAt(draft.relations, index, {
-                                    ...relation,
-                                    from: event.target.value,
-                                }),
-                            })
-                        }
-                    />
-                    <select
-                        aria-label={`Relation ${index + 1} cardinality`}
-                        value={relation.cardinality}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                relations: updateAt(draft.relations, index, {
-                                    ...relation,
-                                    cardinality: event.target
-                                        .value as ErCardinality,
-                                }),
-                            })
-                        }
-                    >
-                        {ER_CARDINALITY.map((option) => (
-                            <option key={option.value} value={option.value}>
-                                {option.label}
-                            </option>
-                        ))}
-                    </select>
-                    <input
-                        aria-label={`Relation ${index + 1} to`}
-                        value={relation.to}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                relations: updateAt(draft.relations, index, {
-                                    ...relation,
-                                    to: event.target.value,
-                                }),
-                            })
-                        }
-                    />
-                    <input
-                        aria-label={`Relation ${index + 1} label`}
-                        value={relation.label}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                relations: updateAt(draft.relations, index, {
-                                    ...relation,
-                                    label: event.target.value,
-                                }),
-                            })
-                        }
-                    />
-                    <RowControls
-                        index={index}
-                        total={draft.relations.length}
-                        label={`relation ${index + 1}`}
-                        onMove={(from, to) =>
-                            onChange({
-                                ...draft,
-                                relations: moveItem(draft.relations, from, to),
-                            })
-                        }
-                        onRemove={() =>
-                            onChange({
-                                ...draft,
-                                relations: removeAt(draft.relations, index),
-                            })
-                        }
-                    />
-                </div>
-            ))}
-            <button
-                type="button"
-                className={styles.secondaryButton}
-                onClick={() =>
-                    onChange({
-                        ...draft,
-                        relations: [
-                            ...draft.relations,
-                            {
-                                from: draft.entities[0]?.id ?? '',
-                                to: draft.entities[1]?.id ?? '',
-                                label: 'rel',
-                                cardinality: '||--o{',
-                            },
-                        ],
-                    })
-                }
-            >
-                Add relation
-            </button>
-        </div>
-    )
-}
-
-function StateForm({
-    draft,
-    onChange,
-}: {
-    draft: StateDraft
-    onChange: (next: StateDraft) => void
-}): ReactNode {
-    return (
-        <div className={styles.builderBlock}>
-            <h3 className={styles.builderHeading}>States</h3>
-            {draft.states.map((state, index) => (
-                <div key={`st-${index}`} className={styles.builderRow}>
-                    <input
-                        aria-label={`State ${index + 1}`}
-                        value={state}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                states: updateAt(
-                                    draft.states,
-                                    index,
-                                    event.target.value,
-                                ),
-                            })
-                        }
-                    />
-                    <RowControls
-                        index={index}
-                        total={draft.states.length}
-                        label={`state ${index + 1}`}
-                        onMove={(from, to) =>
-                            onChange({
-                                ...draft,
-                                states: moveItem(draft.states, from, to),
-                            })
-                        }
-                        onRemove={() =>
-                            onChange({
-                                ...draft,
-                                states: removeAt(draft.states, index),
-                            })
-                        }
-                    />
-                </div>
-            ))}
-            <button
-                type="button"
-                className={styles.secondaryButton}
-                onClick={() =>
-                    onChange({
-                        ...draft,
-                        states: [...draft.states, `S${draft.states.length + 1}`],
-                    })
-                }
-            >
-                Add state
-            </button>
-
-            <h3 className={styles.builderHeading}>Transitions</h3>
-            <p className={styles.sideHint}>
-                Use <code>[*]</code> for start/end.
-            </p>
-            {draft.transitions.map((transition, index) => (
-                <div key={`tr-${index}`} className={styles.builderRow}>
-                    <input
-                        aria-label={`Transition ${index + 1} from`}
-                        value={transition.from}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                transitions: updateAt(
-                                    draft.transitions,
-                                    index,
-                                    {...transition, from: event.target.value},
-                                ),
-                            })
-                        }
-                    />
-                    <input
-                        aria-label={`Transition ${index + 1} to`}
-                        value={transition.to}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                transitions: updateAt(
-                                    draft.transitions,
-                                    index,
-                                    {...transition, to: event.target.value},
-                                ),
-                            })
-                        }
-                    />
-                    <input
-                        aria-label={`Transition ${index + 1} label`}
-                        placeholder="label"
-                        value={transition.label}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                transitions: updateAt(
-                                    draft.transitions,
-                                    index,
-                                    {...transition, label: event.target.value},
-                                ),
-                            })
-                        }
-                    />
-                    <RowControls
-                        index={index}
-                        total={draft.transitions.length}
-                        label={`transition ${index + 1}`}
-                        onMove={(from, to) =>
-                            onChange({
-                                ...draft,
-                                transitions: moveItem(
-                                    draft.transitions,
-                                    from,
-                                    to,
-                                ),
-                            })
-                        }
-                        onRemove={() =>
-                            onChange({
-                                ...draft,
-                                transitions: removeAt(draft.transitions, index),
-                            })
-                        }
-                    />
-                </div>
-            ))}
-            <button
-                type="button"
-                className={styles.secondaryButton}
-                onClick={() =>
-                    onChange({
-                        ...draft,
-                        transitions: [
-                            ...draft.transitions,
-                            {
-                                from: draft.states[0] ?? '[*]',
-                                to: draft.states[1] ?? '[*]',
-                                label: '',
-                            },
-                        ],
-                    })
-                }
-            >
-                Add transition
-            </button>
-        </div>
-    )
-}
-
-function ClassForm({
-    draft,
-    onChange,
-}: {
-    draft: ClassDraft
-    onChange: (next: ClassDraft) => void
-}): ReactNode {
-    return (
-        <div className={styles.builderBlock}>
-            <h3 className={styles.builderHeading}>Classes</h3>
-            {draft.classes.map((node, index) => (
-                <div key={`cls-${index}`} className={styles.builderStack}>
-                    <div className={styles.builderRow}>
-                        <input
-                            aria-label={`Class ${index + 1} id`}
-                            value={node.id}
-                            onChange={(event) =>
-                                onChange({
-                                    ...draft,
-                                    classes: updateAt(draft.classes, index, {
-                                        ...node,
-                                        id: event.target.value,
-                                    }),
-                                })
-                            }
-                        />
-                        <RowControls
-                            index={index}
-                            total={draft.classes.length}
-                            label={`class ${index + 1}`}
-                            onMove={(from, to) =>
-                                onChange({
-                                    ...draft,
-                                    classes: moveItem(draft.classes, from, to),
-                                })
-                            }
-                            onRemove={() =>
-                                onChange({
-                                    ...draft,
-                                    classes: removeAt(draft.classes, index),
-                                })
-                            }
-                        />
-                    </div>
-                    {node.members.map((member, memberIndex) => (
-                        <div
-                            key={`mem-${index}-${memberIndex}`}
-                            className={styles.builderRow}
-                        >
-                            <input
-                                aria-label={`Class ${index + 1} member ${memberIndex + 1}`}
-                                value={member.name}
-                                onChange={(event) => {
-                                    const members = updateAt(
-                                        node.members,
-                                        memberIndex,
-                                        {...member, name: event.target.value},
-                                    )
-                                    onChange({
-                                        ...draft,
-                                        classes: updateAt(
-                                            draft.classes,
-                                            index,
-                                            {...node, members},
-                                        ),
-                                    })
-                                }}
-                            />
-                            <select
-                                aria-label={`Class ${index + 1} member ${memberIndex + 1} kind`}
-                                value={member.kind}
-                                onChange={(event) => {
-                                    const members = updateAt(
-                                        node.members,
-                                        memberIndex,
-                                        {
-                                            ...member,
-                                            kind: event.target.value as
-                                                | 'field'
-                                                | 'method',
-                                        },
-                                    )
-                                    onChange({
-                                        ...draft,
-                                        classes: updateAt(
-                                            draft.classes,
-                                            index,
-                                            {...node, members},
-                                        ),
-                                    })
-                                }}
-                            >
-                                <option value="field">Field</option>
-                                <option value="method">Method</option>
-                            </select>
-                            <button
-                                type="button"
-                                className={styles.ghostButton}
-                                onClick={() =>
-                                    onChange({
-                                        ...draft,
-                                        classes: updateAt(
-                                            draft.classes,
-                                            index,
-                                            {
-                                                ...node,
-                                                members: removeAt(
-                                                    node.members,
-                                                    memberIndex,
-                                                ),
-                                            },
-                                        ),
-                                    })
-                                }
-                            >
-                                Remove
-                            </button>
-                        </div>
-                    ))}
-                    <button
-                        type="button"
-                        className={styles.secondaryButton}
-                        onClick={() =>
-                            onChange({
-                                ...draft,
-                                classes: updateAt(draft.classes, index, {
-                                    ...node,
-                                    members: [
-                                        ...node.members,
-                                        {name: 'member', kind: 'field'},
-                                    ],
-                                }),
-                            })
-                        }
-                    >
-                        Add member
-                    </button>
-                </div>
-            ))}
-            <button
-                type="button"
-                className={styles.secondaryButton}
-                onClick={() =>
-                    onChange({
-                        ...draft,
-                        classes: [
-                            ...draft.classes,
-                            {
-                                id: `C${draft.classes.length + 1}`,
-                                members: [],
-                            },
-                        ],
-                    })
-                }
-            >
-                Add class
-            </button>
-
-            <h3 className={styles.builderHeading}>Relations</h3>
-            {draft.relations.map((relation, index) => (
-                <div key={`cr-${index}`} className={styles.builderRow}>
-                    <input
-                        aria-label={`Class relation ${index + 1} from`}
-                        value={relation.from}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                relations: updateAt(draft.relations, index, {
-                                    ...relation,
-                                    from: event.target.value,
-                                }),
-                            })
-                        }
-                    />
-                    <select
-                        aria-label={`Class relation ${index + 1} kind`}
-                        value={relation.kind}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                relations: updateAt(draft.relations, index, {
-                                    ...relation,
-                                    kind: event.target
-                                        .value as ClassRelationKind,
-                                }),
-                            })
-                        }
-                    >
-                        {CLASS_RELATIONS.map((option) => (
-                            <option key={option.value} value={option.value}>
-                                {option.label}
-                            </option>
-                        ))}
-                    </select>
-                    <input
-                        aria-label={`Class relation ${index + 1} to`}
-                        value={relation.to}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                relations: updateAt(draft.relations, index, {
-                                    ...relation,
-                                    to: event.target.value,
-                                }),
-                            })
-                        }
-                    />
-                    <input
-                        aria-label={`Class relation ${index + 1} label`}
-                        value={relation.label}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                relations: updateAt(draft.relations, index, {
-                                    ...relation,
-                                    label: event.target.value,
-                                }),
-                            })
-                        }
-                    />
-                    <RowControls
-                        index={index}
-                        total={draft.relations.length}
-                        label={`class relation ${index + 1}`}
-                        onMove={(from, to) =>
-                            onChange({
-                                ...draft,
-                                relations: moveItem(draft.relations, from, to),
-                            })
-                        }
-                        onRemove={() =>
-                            onChange({
-                                ...draft,
-                                relations: removeAt(draft.relations, index),
-                            })
-                        }
-                    />
-                </div>
-            ))}
-            <button
-                type="button"
-                className={styles.secondaryButton}
-                onClick={() =>
-                    onChange({
-                        ...draft,
-                        relations: [
-                            ...draft.relations,
-                            {
-                                from: draft.classes[0]?.id ?? '',
-                                to: draft.classes[1]?.id ?? '',
-                                kind: '<|--',
-                                label: '',
-                            },
-                        ],
-                    })
-                }
-            >
-                Add relation
-            </button>
-        </div>
-    )
-}
-
-function GanttForm({
-    draft,
-    onChange,
-}: {
-    draft: GanttDraft
-    onChange: (next: GanttDraft) => void
-}): ReactNode {
-    return (
-        <div className={styles.builderBlock}>
-            <div className={styles.field}>
-                <label htmlFor="gantt-title">Title</label>
-                <input
-                    id="gantt-title"
-                    value={draft.title}
-                    onChange={(event) =>
-                        onChange({...draft, title: event.target.value})
-                    }
-                />
-            </div>
-            <div className={styles.field}>
-                <label htmlFor="gantt-section">Section</label>
-                <input
-                    id="gantt-section"
-                    value={draft.section}
-                    onChange={(event) =>
-                        onChange({...draft, section: event.target.value})
-                    }
-                />
-            </div>
-            <h3 className={styles.builderHeading}>Tasks</h3>
-            {draft.tasks.map((task, index) => (
-                <div key={`task-${index}`} className={styles.builderRow}>
-                    <input
-                        aria-label={`Task ${index + 1} name`}
-                        placeholder="Name"
-                        value={task.name}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                tasks: updateAt(draft.tasks, index, {
-                                    ...task,
-                                    name: event.target.value,
-                                }),
-                            })
-                        }
-                    />
-                    <input
-                        aria-label={`Task ${index + 1} start`}
-                        placeholder="YYYY-MM-DD"
-                        value={task.start}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                tasks: updateAt(draft.tasks, index, {
-                                    ...task,
-                                    start: event.target.value,
-                                }),
-                            })
-                        }
-                    />
-                    <input
-                        aria-label={`Task ${index + 1} duration`}
-                        placeholder="5d"
-                        value={task.duration}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                tasks: updateAt(draft.tasks, index, {
-                                    ...task,
-                                    duration: event.target.value,
-                                }),
-                            })
-                        }
-                    />
-                    <RowControls
-                        index={index}
-                        total={draft.tasks.length}
-                        label={`task ${index + 1}`}
-                        onMove={(from, to) =>
-                            onChange({
-                                ...draft,
-                                tasks: moveItem(draft.tasks, from, to),
-                            })
-                        }
-                        onRemove={() =>
-                            onChange({
-                                ...draft,
-                                tasks: removeAt(draft.tasks, index),
-                            })
-                        }
-                    />
-                </div>
-            ))}
-            <button
-                type="button"
-                className={styles.secondaryButton}
-                onClick={() =>
-                    onChange({
-                        ...draft,
-                        tasks: [
-                            ...draft.tasks,
-                            {
-                                name: `Task ${draft.tasks.length + 1}`,
-                                start: '2026-01-01',
-                                duration: '3d',
-                            },
-                        ],
-                    })
-                }
-            >
-                Add task
-            </button>
-        </div>
-    )
-}
-
-function MindmapForm({
-    draft,
-    onChange,
-}: {
-    draft: MindmapDraft
-    onChange: (next: MindmapDraft) => void
-}): ReactNode {
-    return (
-        <div className={styles.builderBlock}>
-            <div className={styles.field}>
-                <label htmlFor="mind-root">Root</label>
-                <input
-                    id="mind-root"
-                    value={draft.root}
-                    onChange={(event) =>
-                        onChange({...draft, root: event.target.value})
-                    }
-                />
-            </div>
-            <h3 className={styles.builderHeading}>Nodes</h3>
-            {draft.nodes.map((node, index) => (
-                <div key={`mn-${index}`} className={styles.builderRow}>
-                    <input
-                        aria-label={`Mindmap node ${index + 1} text`}
-                        value={node.text}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                nodes: updateAt(draft.nodes, index, {
-                                    ...node,
-                                    text: event.target.value,
-                                }),
-                            })
-                        }
-                    />
-                    <select
-                        aria-label={`Mindmap node ${index + 1} level`}
-                        value={node.level}
-                        onChange={(event) =>
-                            onChange({
-                                ...draft,
-                                nodes: updateAt(draft.nodes, index, {
-                                    ...node,
-                                    level: Number(event.target.value),
-                                }),
-                            })
-                        }
-                    >
-                        {[1, 2, 3, 4].map((level) => (
-                            <option key={level} value={level}>
-                                Level {level}
-                            </option>
-                        ))}
-                    </select>
-                    <RowControls
-                        index={index}
-                        total={draft.nodes.length}
-                        label={`mindmap node ${index + 1}`}
-                        onMove={(from, to) =>
-                            onChange({
-                                ...draft,
-                                nodes: moveItem(draft.nodes, from, to),
-                            })
-                        }
-                        onRemove={() =>
-                            onChange({
-                                ...draft,
-                                nodes: removeAt(draft.nodes, index),
-                            })
-                        }
-                    />
-                </div>
-            ))}
-            <button
-                type="button"
-                className={styles.secondaryButton}
-                onClick={() =>
-                    onChange({
-                        ...draft,
-                        nodes: [
-                            ...draft.nodes,
-                            {text: 'Topic', level: 1},
-                        ],
-                    })
-                }
-            >
-                Add node
-            </button>
         </div>
     )
 }

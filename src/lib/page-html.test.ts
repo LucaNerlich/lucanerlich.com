@@ -1,12 +1,9 @@
 import {describe, it} from 'node:test'
 import assert from 'node:assert/strict'
-import {Window} from 'happy-dom'
+import {installDom} from '../../scripts/test-dom.ts'
 
-const window = new Window({url: 'https://example.com/a'})
+const window = installDom('https://example.com/a')
 const globals = globalThis as unknown as Record<string, unknown>
-globals.window = window
-globals.document = window.document
-globals.DOMParser = window.DOMParser
 window.document.documentElement.dataset.route = '/a'
 window.document.body.innerHTML =
     '<main id="main-content"><div class="doc-content">A-HTML</div></main>'
@@ -18,8 +15,6 @@ const page = (route: string, html = '') => ({
     html,
     headings: [],
     breadcrumb: [],
-    source: '',
-    hidden: false,
 })
 
 const {resolvePageHtml, ensurePageHtml} = await import('./page-html.ts')

@@ -3,17 +3,14 @@ import {MAX_EXPENSES, MAX_PEOPLE, equalSplit, isCurrency, isWireSafePersonId, tr
 import {MAX_CENTS, MAX_TOTAL_CENTS} from './types';
 import {validateSplit} from './split';
 import {
-    COMPRESSED_PREFIX,
-    fromBase64Url,
-    inflateRaw,
+    decodePayload,
+    encodePayload,
     readEncodedFromUrl as readSharedEncodedFromUrl,
-    SHARE_PARAM,
-    toBase64Url,
     writeEncodedToUrl,
-    deflateRaw,
 } from '../../../lib/payload-codec';
 
-export {COMPRESSED_PREFIX, SHARE_PARAM, writeEncodedToUrl};
+export {COMPRESSED_PREFIX, SHARE_PARAM} from '../../../lib/payload-codec';
+export {writeEncodedToUrl};
 
 // Compact wire formats.
 // - Decode: legacy v1/v2 JSON-in-base64url, plus compressed v3 (`z.` prefix).
@@ -326,18 +323,8 @@ const parseWire = (json: string): AppState | null => {
 export const MAX_INFLATED_BYTES = 8 * 1024 * 1024;
 
 /** Encode session for URLs: compressed v3 (`z.` + base64url(deflate-raw(json))). */
-export const encodeState = async (state: AppState): Promise<string> => {
-    const json = JSON.stringify(toWireV3(state));
-    const bytes = new TextEncoder().encode(json);
-    try {
-        return COMPRESSED_PREFIX + toBase64Url(await deflateRaw(bytes));
-    } catch {
-        // No CompressionStream (Safari < 16.4, Firefox < 113) or no
-        // `deflate-raw` format (Chrome/Edge < 103); decodeState accepts the
-        // uncompressed base64url form.
-        return toBase64Url(bytes);
-    }
-};
+export const encodeState = async (state: AppState): Promise<string> =>
+    encodePayload(JSON.stringify(toWireV3(state)));
 
 /**
  * Decode session payloads:
@@ -345,16 +332,9 @@ export const encodeState = async (state: AppState): Promise<string> => {
  * - bare base64url JSON → legacy v1/v2 (and uncompressed experiments)
  */
 export const decodeState = async (encoded: string): Promise<AppState | null> => {
-    if (!encoded) return null;
+    const json = await decodePayload(encoded, MAX_INFLATED_BYTES);
+    if (json === null) return null;
     try {
-        if (encoded.startsWith(COMPRESSED_PREFIX)) {
-            const compressed = fromBase64Url(encoded.slice(COMPRESSED_PREFIX.length));
-            const inflated = await inflateRaw(compressed, MAX_INFLATED_BYTES);
-            if (!inflated) return null;
-            return parseWire(new TextDecoder().decode(inflated));
-        }
-        const bytes = fromBase64Url(encoded);
-        const json = new TextDecoder().decode(bytes);
         return parseWire(json);
     } catch {
         return null;

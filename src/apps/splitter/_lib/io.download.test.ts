@@ -1,8 +1,21 @@
 import {describe, it} from 'node:test';
 import assert from 'node:assert/strict';
 import {downloadText} from './io';
+import {downloadMarkdown} from '../../wichteln/_lib/export';
 
-describe('downloadText', () => {
+const downloads = {
+    downloadText: () => downloadText('session.json', '{}', 'application/json'),
+    downloadMarkdown: () =>
+        downloadMarkdown(
+            [
+                {id: 'a', name: 'Alice', profileUrl: ''},
+                {id: 'b', name: 'Bob', profileUrl: ''},
+            ],
+            [{giverId: 'a', receiverId: 'b'}],
+        ),
+};
+
+describe('app downloads', () => {
     it('revokes the blob URL only after the download task', () => {
         const globals = globalThis as unknown as {
             window?: unknown;
@@ -31,13 +44,17 @@ describe('downloadText', () => {
         };
 
         try {
-            downloadText('session.json', '{}', 'application/json');
-            // Revoking in the same task can cancel a download the browser has
-            // not started yet.
-            assert.deepEqual(calls, ['click']);
-            assert.ok(scheduled, 'revoke must be deferred');
-            scheduled();
-            assert.deepEqual(calls, ['click', 'revoke']);
+            for (const [name, download] of Object.entries(downloads)) {
+                calls.length = 0;
+                scheduled = undefined;
+                download();
+                // Revoking in the same task can cancel a download the browser has
+                // not started yet.
+                assert.deepEqual(calls, ['click'], name);
+                assert.ok(scheduled, `${name}: revoke must be deferred`);
+                scheduled();
+                assert.deepEqual(calls, ['click', 'revoke'], name);
+            }
         } finally {
             globals.window = savedWindow;
             globals.document = savedDocument;

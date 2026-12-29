@@ -1,39 +1,25 @@
-import type {ComponentType} from 'react'
-import {DEMO_NAMES, type DemoName, isDemoName} from './names'
+/** Closed registry of interactive demos that Markdown may embed via `{{demo:Name}}`. */
+export const DEMO_MODULES = {
+    AsyncTimelineDemo: './javascript/AsyncTimelineDemo.tsx',
+    BoxModelDemo: './css/BoxModelDemo.tsx',
+    CardContainerDemo: './css/CardContainerDemo.tsx',
+    ContainerVsMediaDemo: './css/ContainerVsMediaDemo.tsx',
+    DomWorkshopDemo: './javascript/DomWorkshopDemo.tsx',
+    EventBubblingDemo: './javascript/EventBubblingDemo.tsx',
+    FlexboxDemo: './css/FlexboxDemo.tsx',
+    GridDemo: './css/GridDemo.tsx',
+    IntlFormatDemo: './javascript/IntlFormatDemo.tsx',
+    PositionDemo: './css/PositionDemo.tsx',
+    StorageDemo: './javascript/StorageDemo.tsx',
+    TransitionDemo: './css/TransitionDemo.tsx',
+    AppsIndex: '../apps/AppsIndexDemo.tsx',
+    SplitterApp: '../apps/splitter/_SplitterApp.tsx',
+    WichtelnApp: '../apps/wichteln/_WichtelnApp.tsx',
+    MermaidPlayground: '../apps/mermaid-playground/_MermaidPlayground.tsx',
+} as const
 
-export {DEMO_NAMES, isDemoName}
-export type {DemoName}
+export type DemoName = keyof typeof DEMO_MODULES
 
-type DemoComponent = ComponentType
-
-export const demoLoaders: Record<DemoName, () => Promise<DemoComponent>> = {
-    AsyncTimelineDemo: () =>
-        import('./javascript/AsyncTimelineDemo').then((mod) => mod.default),
-    BoxModelDemo: () => import('./css/BoxModelDemo').then((mod) => mod.default),
-    CardContainerDemo: () =>
-        import('./css/CardContainerDemo').then((mod) => mod.default),
-    ContainerVsMediaDemo: () =>
-        import('./css/ContainerVsMediaDemo').then((mod) => mod.default),
-    DomWorkshopDemo: () =>
-        import('./javascript/DomWorkshopDemo').then((mod) => mod.default),
-    EventBubblingDemo: () =>
-        import('./javascript/EventBubblingDemo').then((mod) => mod.default),
-    FlexboxDemo: () => import('./css/FlexboxDemo').then((mod) => mod.default),
-    GridDemo: () => import('./css/GridDemo').then((mod) => mod.default),
-    IntlFormatDemo: () =>
-        import('./javascript/IntlFormatDemo').then((mod) => mod.default),
-    PositionDemo: () => import('./css/PositionDemo').then((mod) => mod.default),
-    StorageDemo: () =>
-        import('./javascript/StorageDemo').then((mod) => mod.default),
-    TransitionDemo: () =>
-        import('./css/TransitionDemo').then((mod) => mod.default),
-    AppsIndex: () => import('../apps/AppsIndexDemo').then((mod) => mod.default),
-    SplitterApp: () =>
-        import('../apps/splitter/SplitterAppDemo').then((mod) => mod.default),
-    WichtelnApp: () =>
-        import('../apps/wichteln/WichtelnAppDemo').then((mod) => mod.default),
-    MermaidPlayground: () =>
-        import('../apps/mermaid-playground/MermaidPlaygroundDemo').then(
-            (mod) => mod.default,
-        ),
+export function isDemoName(name: string): name is DemoName {
+    return Object.hasOwn(DEMO_MODULES, name)
 }

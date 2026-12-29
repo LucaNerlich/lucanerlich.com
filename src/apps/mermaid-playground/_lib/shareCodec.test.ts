@@ -3,7 +3,6 @@ import {describe, it} from 'node:test'
 import {
     COMPRESSED_PREFIX,
     SHARE_PARAM,
-    buildShareUrl,
     decodeSource,
     encodeSource,
     readEncodedFromUrl,
@@ -54,19 +53,5 @@ describe('shareCodec', () => {
         assert.equal(url.searchParams.get(SHARE_PARAM), encoded)
         assert.equal(readEncodedFromUrl(url), encoded)
         assert.equal(url.hash, '')
-    })
-
-    it('builds a shareable absolute URL', async () => {
-        const share = await buildShareUrl(
-            'https://lucanerlich.com/apps/mermaid-playground/',
-            'flowchart LR\n  A --> B\n',
-        )
-        const url = new URL(share)
-        assert.equal(url.pathname, '/apps/mermaid-playground/')
-        assert.ok(url.searchParams.get(SHARE_PARAM))
-        assert.equal(
-            await decodeSource(url.searchParams.get(SHARE_PARAM) ?? ''),
-            'flowchart LR\n  A --> B\n',
-        )
     })
 })

@@ -1,17 +1,10 @@
 import type {CSSProperties, ReactNode} from 'react';
-import {useId, useState} from 'react';
+import {useState} from 'react';
 
 import DemoShell, {RangeControl, SelectControl} from '../DemoShell';
 import styles from './BoxModelDemo.module.css';
 
 export default function BoxModelDemo(): ReactNode {
-    const ids = {
-        width: useId(),
-        padding: useId(),
-        border: useId(),
-        margin: useId(),
-        sizing: useId(),
-    };
     const [width, setWidth] = useState(220);
     const [padding, setPadding] = useState(24);
     const [border, setBorder] = useState(8);
@@ -39,7 +32,6 @@ export default function BoxModelDemo(): ReactNode {
             controls={
                 <>
                     <RangeControl
-                            id={ids.width}
                             label="width"
                             min={120}
                             max={320}
@@ -48,7 +40,6 @@ export default function BoxModelDemo(): ReactNode {
                             onChange={setWidth}
                         />
                     <RangeControl
-                            id={ids.padding}
                             label="padding"
                             min={0}
                             max={48}
@@ -57,7 +48,6 @@ export default function BoxModelDemo(): ReactNode {
                             onChange={setPadding}
                         />
                     <RangeControl
-                            id={ids.border}
                             label="border"
                             min={0}
                             max={20}
@@ -66,7 +56,6 @@ export default function BoxModelDemo(): ReactNode {
                             onChange={setBorder}
                         />
                     <RangeControl
-                            id={ids.margin}
                             label="margin"
                             min={0}
                             max={40}
@@ -75,14 +64,10 @@ export default function BoxModelDemo(): ReactNode {
                             onChange={setMargin}
                         />
                     <SelectControl
-                        id={ids.sizing}
                         label="box-sizing"
                         value={boxSizing}
-                        options={[
-                            {value: 'content-box', label: 'content-box'},
-                            {value: 'border-box', label: 'border-box'},
-                        ]}
-                        onChange={(next) => setBoxSizing(next as typeof boxSizing)}
+                        options={['content-box', 'border-box']}
+                        onChange={setBoxSizing}
                     />
                 </>
             }

@@ -22,7 +22,7 @@ const redirectsPath = path.join(root, 'dist', 'nginx-redirects.conf')
 const nginxConfPath = path.join(root, 'docker', 'nginx.conf')
 const outPath = path.join(root, 'docker', 'coolify-nginx.conf')
 
-let redirects
+let redirects: string
 try {
     redirects = await fs.readFile(redirectsPath, 'utf8')
 } catch {
@@ -38,7 +38,7 @@ const redirectsBody = redirects
     .join('\n')
     .trim()
 
-let serverConf
+let serverConf: string
 try {
     serverConf = await fs.readFile(nginxConfPath, 'utf8')
 } catch {
@@ -79,7 +79,7 @@ await fs.mkdir(path.dirname(outPath), {recursive: true})
 await fs.writeFile(outPath, conf)
 console.log(`Wrote ${path.relative(root, outPath)} for Coolify Custom Nginx Configuration`)
 
-function indent(text, spaces) {
+function indent(text: string, spaces: number): string {
     const pad = ' '.repeat(spaces)
     return text
         .split('\n')

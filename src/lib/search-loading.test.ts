@@ -1,24 +1,14 @@
 import assert from 'node:assert/strict'
 import {describe, it} from 'node:test'
-import {Window} from 'happy-dom'
+import {installDom} from '../../scripts/test-dom.ts'
 
-const window = new Window({url: 'https://example.com/'})
-const globals = globalThis as unknown as Record<string, unknown>
-globals.window = window
-globals.document = window.document
-Object.defineProperty(globalThis, 'navigator', {value: window.navigator, configurable: true})
-globals.HTMLElement = window.HTMLElement
-globals.Node = window.Node
-globals.Element = window.Element
-globals.Event = window.Event
-globals.KeyboardEvent = window.KeyboardEvent
-globals.IS_REACT_ACT_ENVIRONMENT = true
+const window = installDom('https://example.com/')
 
 const {act, createElement} = await import('react')
 const {createRoot} = await import('react-dom/client')
-const {default: SearchLoading} = await import('../components/SearchLoading.ts')
+const {default: SearchDialog, SearchStatus} = await import('../components/SearchDialog.tsx')
 
-describe('SearchLoading dialog', () => {
+describe('SearchStatus dialog', () => {
     it('renders a visible loading dialog and closes from the Close button and Escape', async () => {
         const container = window.document.createElement('div')
         window.document.body.appendChild(container)
@@ -26,11 +16,12 @@ describe('SearchLoading dialog', () => {
         let closed = 0
 
         await act(async () => {
-            root.render(createElement(SearchLoading, {showToc: false, onClose: () => { closed += 1 }}))
+            const onClose = () => { closed += 1 }
+            root.render(createElement(SearchDialog, {hasToc: false, onClose, children: createElement(SearchStatus, {onClose})}))
         })
         const dialog = container.querySelector('[role="dialog"]')
         assert.ok(dialog, 'loading dialog is visible')
-        assert.equal(dialog?.getAttribute('aria-busy'), 'true')
+        assert.equal(dialog?.querySelector('[aria-busy]')?.getAttribute('aria-busy'), 'true')
         assert.match(container.textContent ?? '', /Loading search/)
 
         const closeButton = container.querySelector('button')

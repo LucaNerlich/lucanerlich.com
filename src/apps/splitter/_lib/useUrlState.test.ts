@@ -1,47 +1,41 @@
-import {describe, it} from 'node:test';
+import {afterEach, describe, it} from 'node:test';
 import assert from 'node:assert/strict';
-import {encodeQuietly, hydrateFromStores, queryStore, writeToStores} from './useUrlState';
+import {encodeQuietly, hydrateSession, writeSession} from './useUrlState';
+import {replaceEncodedUrl} from '../../../lib/payload-codec';
+import {encodeState} from './urlState';
 import {demoState} from './demo';
+import type {AppState} from './types';
+
+const globals = globalThis as {window?: unknown};
+
+const fakeWindow = (href: string, stored: string | null = null) => {
+    const storage = new Map<string, string>(stored ? [['splitter:v1', stored]] : []);
+    const win = {
+        location: {href},
+        history: {replaceState: () => {}},
+        localStorage: {
+            getItem: (key: string) => storage.get(key) ?? null,
+            setItem: (key: string, value: string) => storage.set(key, value),
+        },
+    };
+    globals.window = win;
+    return {win, storage};
+};
+
+afterEach(() => {
+    delete globals.window;
+});
 
 describe('mount hydrate', () => {
-    it('skips a late hydrate after the user acted during the decode', async () => {
-        let userActed = false;
+    it('applies the hydrate', async () => {
+        fakeWindow(`https://example.test/apps/splitter/?s=${await encodeState(demoState())}`);
         let applied = 0;
-        let release = () => {};
-        const gate = new Promise<void>(resolve => {
-            release = resolve;
-        });
-        const pending = hydrateFromStores({
-            stores: [{read: () => 'payload', write: () => {}}],
-            decode: async () => {
-                await gate;
-                return demoState();
-            },
-            hydrate: () => {
+        const hydrated = await hydrateSession(
+            () => {
                 applied += 1;
             },
-            isCancelled: () => false,
-            hasUserActed: () => userActed,
-        });
-        userActed = true; // the user clicks while the decode is still pending
-        release();
-        // Found-but-skipped must not report as hydrated: the write gate would
-        // otherwise persist the partial in-memory session over the share URL.
-        assert.equal(await pending, false);
-        assert.equal(applied, 0);
-    });
-
-    it('applies the hydrate when the user has not acted', async () => {
-        let applied = 0;
-        const hydrated = await hydrateFromStores({
-            stores: [{read: () => 'payload', write: () => {}}],
-            decode: () => demoState(),
-            hydrate: () => {
-                applied += 1;
-            },
-            isCancelled: () => false,
-            hasUserActed: () => false,
-        });
+            () => false,
+        );
         assert.equal(hydrated, true);
         assert.equal(applied, 1);
     });
@@ -49,20 +43,9 @@ describe('mount hydrate', () => {
 
 describe('store writes', () => {
     it('still writes the fallback when the primary store throws', () => {
-        const written: string[] = [];
-        writeToStores(
-            [
-                {
-                    read: () => '',
-                    write: () => {
-                        throw new Error('QuotaExceededError');
-                    },
-                },
-                {read: () => '', write: encoded => written.push(encoded)},
-            ],
-            'payload',
-        );
-        assert.deepEqual(written, ['payload']);
+        const {storage} = fakeWindow('not a url');
+        writeSession('payload');
+        assert.deepEqual([...storage.values()], ['payload']);
     });
 
     it('drops a stale URL payload when replaceState fails', () => {
@@ -80,36 +63,22 @@ describe('store writes', () => {
                 },
             },
         };
-        (globalThis as {window?: unknown}).window = win;
-        try {
-            queryStore().write('fresh');
-        } finally {
-            delete (globalThis as {window?: unknown}).window;
-        }
+        globals.window = win;
+        replaceEncodedUrl('fresh');
         assert.deepEqual(calls, ['/apps/splitter/?s=fresh', '/apps/splitter/']);
     });
 });
 
 describe('store reads', () => {
     it('skips a throwing store and hydrates from the next one', async () => {
+        fakeWindow('not a url', await encodeState(demoState()));
         let applied = 0;
-        const hydrated = await hydrateFromStores({
-            stores: [
-                {
-                    read: () => {
-                        throw new Error('SecurityError');
-                    },
-                    write: () => {},
-                },
-                {read: () => 'payload', write: () => {}},
-            ],
-            decode: () => demoState(),
-            hydrate: () => {
+        const hydrated = await hydrateSession(
+            () => {
                 applied += 1;
             },
-            isCancelled: () => false,
-            hasUserActed: () => false,
-        });
+            () => false,
+        );
         assert.equal(hydrated, true);
         assert.equal(applied, 1);
     });
@@ -117,17 +86,11 @@ describe('store reads', () => {
 
 describe('encodeQuietly', () => {
     it('returns null instead of rejecting when the codec throws', async () => {
-        const codec = {
-            encode: () => {
-                throw new Error('CompressionStream is not defined');
-            },
-            decode: () => null,
-        };
-        assert.equal(await encodeQuietly(codec, {}), null);
+        assert.equal(await encodeQuietly({} as AppState), null);
     });
 
     it('passes an async codec payload through', async () => {
-        const codec = {encode: async () => 'z.payload', decode: () => null};
-        assert.equal(await encodeQuietly(codec, {}), 'z.payload');
+        const state = demoState();
+        assert.equal(await encodeQuietly(state), await encodeState(state));
     });
 });

@@ -50,22 +50,6 @@ p img {
 
 
 /* ------------------------------------------------------------------ */
-/* Navbar colour accents                                              */
-/* ------------------------------------------------------------------ */
-.font-purple {
-    color: var(--custom-accent-purple) !important;
-}
-
-.font-red {
-    color: var(--custom-accent-red) !important;
-}
-
-.font-green {
-    color: var(--custom-accent-green) !important;
-}
-
-
-/* ------------------------------------------------------------------ */
 /* Pele diagrams (outside `.mermaid-diagram` wrappers)                */
 /* ------------------------------------------------------------------ */
 /* Docs Mermaid figures set `--pele-*` on `.mermaid-diagram` in

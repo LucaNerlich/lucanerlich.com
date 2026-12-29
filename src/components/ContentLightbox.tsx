@@ -1,23 +1,15 @@
-import {
-  Component,
-  Suspense,
-  useEffect,
-  useState,
-  type ReactNode,
-  type RefObject,
-} from 'react'
+import { useEffect, useState, type RefObject } from 'react'
 import {
   imageSlide,
   isLightboxImage,
   lightboxImages,
   type LightboxSlide,
 } from '../lib/content-images'
-import { createRetryableLazy } from '../lib/retryableLazy'
+import { lazyComponent } from './LazyComponent'
 
 const LOAD_ERROR_MS = 8000
 
-const lightboxLoader = createRetryableLazy(() => import('./ImageLightbox'))
-const createLazyLightbox = lightboxLoader.create
+const { Lazy: ImageLightbox, prefetch: prefetchLightbox } = lazyComponent(() => import('./ImageLightbox'))
 
 interface ContentLightboxProps {
   containerRef: RefObject<HTMLElement | null>
@@ -36,7 +28,6 @@ interface Gallery {
  */
 export default function ContentLightbox({ containerRef, html }: ContentLightboxProps) {
   const [gallery, setGallery] = useState<Gallery | null>(null)
-  const [ImageLightbox, setImageLightbox] = useState(createLazyLightbox)
   const [loadFailed, setLoadFailed] = useState(false)
 
   useEffect(() => {
@@ -61,9 +52,7 @@ export default function ContentLightbox({ containerRef, html }: ContentLightboxP
     const prefetch = (event: Event) => {
       if (prefetched || !isLightboxImage(event.target, container)) return
       prefetched = true
-      lightboxLoader.load().catch(() => {
-        // Opening the image retries and reports the failure.
-      })
+      prefetchLightbox()
     }
 
     const open = (img: HTMLImageElement) => {
@@ -112,12 +101,6 @@ export default function ContentLightbox({ containerRef, html }: ContentLightboxP
     }
   }, [containerRef, html])
 
-  const onLightboxError = () => {
-    setGallery(null)
-    setLoadFailed(true)
-    setImageLightbox(createLazyLightbox)
-  }
-
   return (
     <>
       {/* Always mounted, so screen readers announce the message when it appears. */}
@@ -129,38 +112,14 @@ export default function ContentLightbox({ containerRef, html }: ContentLightboxP
         )}
       </div>
       {gallery && (
-        <LightboxErrorBoundary onError={onLightboxError}>
-          <Suspense fallback={null}>
-            <ImageLightbox
-              slides={gallery.slides}
-              index={gallery.index}
-              onClose={() => setGallery(null)}
-            />
-          </Suspense>
-        </LightboxErrorBoundary>
+        <ImageLightbox
+          props={{ ...gallery, onClose: () => setGallery(null) }}
+          onError={() => {
+            setGallery(null)
+            setLoadFailed(true)
+          }}
+        />
       )}
     </>
   )
-}
-
-interface LightboxErrorBoundaryProps {
-  onError: () => void
-  children: ReactNode
-}
-
-/** Keeps a failed chunk load (or a lightbox crash) from unmounting the page. */
-class LightboxErrorBoundary extends Component<LightboxErrorBoundaryProps, { failed: boolean }> {
-  state = { failed: false }
-
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-
-  componentDidCatch() {
-    this.props.onError()
-  }
-
-  render() {
-    return this.state.failed ? null : this.props.children
-  }
 }

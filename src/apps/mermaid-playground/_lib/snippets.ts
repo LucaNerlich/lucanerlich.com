@@ -1,6 +1,6 @@
 /**
- * Insertable Mermaid fragments drawn from the architecture cookbook and
- * diagrams guide. Each snippet is a complete, Pele-renderable diagram.
+ * Curated gallery examples and insertable fragments drawn from the
+ * architecture cookbook and diagrams guide, with tips and deep links.
  */
 
 export type SnippetCategory =
@@ -17,15 +17,22 @@ export type Snippet = {
     category: SnippetCategory
     /** When true, insert appends instead of replacing the editor. */
     fragment?: boolean
+    tip?: string
+    guideHref?: string
+    guideLabel?: string
     source: string
 }
 
-export const SNIPPET_CATEGORIES: Array<{id: SnippetCategory; label: string}> = [
+export type GalleryFilter = SnippetCategory | 'all' | 'fragments'
+
+export const GALLERY_CATEGORIES: Array<{id: GalleryFilter; label: string}> = [
+    {id: 'all', label: 'All'},
     {id: 'flowchart', label: 'Flowcharts'},
     {id: 'sequence', label: 'Sequences'},
     {id: 'architecture', label: 'Architecture'},
     {id: 'c4', label: 'C4'},
     {id: 'other', label: 'Other'},
+    {id: 'fragments', label: 'Fragments'},
 ]
 
 export const SNIPPETS: Snippet[] = [
@@ -34,6 +41,9 @@ export const SNIPPETS: Snippet[] = [
         title: 'Basic process',
         description: 'Start → validate → store',
         category: 'flowchart',
+        tip: 'Use stadium shape for actors and diamonds for decisions.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#flowcharts',
+        guideLabel: 'Flowcharts guide',
         source: `flowchart TD
     Start([Start]) --> Input[/User enters data/]
     Input --> Validate{Is data valid?}
@@ -49,6 +59,9 @@ export const SNIPPETS: Snippet[] = [
         title: 'Request path',
         description: 'User → CDN → LB → API → DB',
         category: 'flowchart',
+        tip: 'Keep request paths left-to-right so hops read like a timeline.',
+        guideHref: '/building-for-the-web/mermaid-architecture-blocks/',
+        guideLabel: 'Architecture cookbook',
         source: `flowchart LR
     User([User]) --> CDN[CDN]
     CDN --> LB[Load balancer]
@@ -62,6 +75,10 @@ export const SNIPPETS: Snippet[] = [
         title: 'Groups and subgraphs',
         description: 'Clients, edge, platform boundaries',
         category: 'architecture',
+        tip: 'Subgraphs are boundaries -- name them for the trust domain, not the tech.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#groups-and-subgraphs',
+        guideLabel: 'Groups & subgraphs',
         source: `flowchart TB
     subgraph clients [Clients]
         Web[Web]
@@ -110,6 +127,10 @@ export const SNIPPETS: Snippet[] = [
         title: 'Auth at the edge',
         description: 'Gateway validates tokens before the app',
         category: 'architecture',
+        tip: 'Show the edge validating tokens before the app sees the request.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#auth-at-the-edge',
+        guideLabel: 'Auth at the edge',
         source: `flowchart TB
     Client([Client]) -->|access token| GW[[API Gateway]]
     GW -->|introspect / JWT verify| Auth[Auth service]
@@ -123,6 +144,10 @@ export const SNIPPETS: Snippet[] = [
         title: 'Queues and workers',
         description: 'Publish / consume with a broker',
         category: 'architecture',
+        tip: 'Dotted arrows work well for async consume paths.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#queues-and-workers',
+        guideLabel: 'Queues & workers',
         source: `flowchart LR
     Producer[Producer] -->|publish| Q{{Message queue}}
     Q -.->|consume| WorkerA[Worker A]
@@ -179,6 +204,10 @@ export const SNIPPETS: Snippet[] = [
         title: 'architecture-beta icons',
         description: 'Cloud edge + data plane with Pele icons',
         category: 'architecture',
+        tip: 'architecture-beta icons: cloud, database, disk, internet, server, blank. Other packs (fa:, logos:) need a custom Pele icons resolver.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-cloud-edge',
+        guideLabel: 'Cloud edge and data plane',
         source: `architecture-beta
     group edge(cloud)[Cloud edge]
     group data(cloud)[Data plane]
@@ -202,6 +231,10 @@ export const SNIPPETS: Snippet[] = [
         title: 'Multi-group topology',
         description: 'Edge, app, and data groups with disk + DB',
         category: 'architecture',
+        tip: 'Name each group for a trust or runtime boundary, then place services with `in`.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-multi-group',
+        guideLabel: 'Multi-group topology',
         source: `architecture-beta
     group edge(cloud)[Edge]
     group app(cloud)[App]
@@ -226,6 +259,10 @@ export const SNIPPETS: Snippet[] = [
         title: 'Database and server',
         description: 'Gateway, server, database, and disk fan-in',
         category: 'architecture',
+        tip: 'Fan storage and database onto a server with T/B and L/R edges -- classic architecture-beta layout.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-db-server',
+        guideLabel: 'Database and server',
         source: `architecture-beta
     group api(cloud)[API]
 
@@ -246,6 +283,10 @@ export const SNIPPETS: Snippet[] = [
         title: 'Edge sides L R T B',
         description: 'Hub with north, south, west, and east anchors',
         category: 'architecture',
+        tip: 'Every edge needs a side: `id:SIDE -- SIDE:id` with L, R, T, or B.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-edge-sides',
+        guideLabel: 'Edge sides',
         source: `architecture-beta
     service north(server)[North]
     service south(server)[South]
@@ -264,6 +305,10 @@ export const SNIPPETS: Snippet[] = [
         title: 'Blank icon hop',
         description: 'Generic blank service between client and server',
         category: 'architecture',
+        tip: '`blank` is a real built-in icon -- use it for unlabeled hops or placeholders.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-blank-icon',
+        guideLabel: 'Blank icon',
         source: `architecture-beta
     group box(cloud)[Boundary]
 
@@ -280,6 +325,10 @@ export const SNIPPETS: Snippet[] = [
         title: 'Nested groups',
         description: 'Public and private API groups inside a platform',
         category: 'architecture',
+        tip: 'Nest groups with `in parentId`. Child groups often use `blank` so the outer cloud icon stays primary.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-nested-groups',
+        guideLabel: 'Nested groups',
         source: `architecture-beta
     group platform(cloud)[Platform]
     group public_api(blank)[Public API] in platform
@@ -300,6 +349,10 @@ export const SNIPPETS: Snippet[] = [
         title: 'Three-tier icons',
         description: 'Browser → app server → Postgres',
         category: 'architecture',
+        tip: 'Smallest useful icon stack: internet client, server app, database.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-three-tier',
+        guideLabel: 'Three-tier with icons',
         source: `architecture-beta
     group web(cloud)[Web tier]
 
@@ -316,6 +369,10 @@ export const SNIPPETS: Snippet[] = [
         title: 'CDN and origin',
         description: 'CDN in front of origin with disk + DB',
         category: 'architecture',
+        tip: 'Put CDN on `internet`, origin on `server`, then fan to `disk` and `database`.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-cdn-origin',
+        guideLabel: 'CDN and origin',
         source: `architecture-beta
     group edge(cloud)[Edge]
     group origin(cloud)[Origin]
@@ -337,6 +394,10 @@ export const SNIPPETS: Snippet[] = [
         title: 'Cache in front of DB',
         description: 'API → disk cache → primary database',
         category: 'architecture',
+        tip: 'Reuse `disk` as a cache glyph when you do not have a dedicated cache icon.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-cache-db',
+        guideLabel: 'Cache in front of database',
         source: `architecture-beta
     group data(cloud)[Data]
 
@@ -353,6 +414,10 @@ export const SNIPPETS: Snippet[] = [
         title: 'Dual-client API',
         description: 'Web and mobile into one API and DB',
         category: 'architecture',
+        tip: 'Multiple `internet` clients can share one `server` without inventing extra icons.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-dual-client',
+        guideLabel: 'Dual-client API',
         source: `architecture-beta
     group app(cloud)[App]
 
@@ -371,6 +436,10 @@ export const SNIPPETS: Snippet[] = [
         title: 'Built-in icon roster',
         description: 'internet, server, database, disk, blank (+ cloud group)',
         category: 'architecture',
+        tip: 'Group icon is `cloud`; services show internet, server, database, disk, and blank.',
+        guideHref:
+            '/building-for-the-web/mermaid-architecture-blocks/#architecture-icon-roster',
+        guideLabel: 'Icon roster',
         source: `architecture-beta
     group demo(cloud)[Built-in icons]
 
@@ -391,6 +460,9 @@ export const SNIPPETS: Snippet[] = [
         title: 'Auth handshake',
         description: 'Client → gateway → auth → app',
         category: 'sequence',
+        tip: 'Name participants once, then keep messages short.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#sequence-diagrams',
+        guideLabel: 'Sequence diagrams',
         source: `sequenceDiagram
     participant C as Client
     participant GW as Gateway
@@ -410,6 +482,9 @@ export const SNIPPETS: Snippet[] = [
         title: 'Create order',
         description: 'Browser posts an order through API',
         category: 'sequence',
+        tip: 'Reply arrows (-->>) make request/response pairs obvious.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#sequence-diagrams',
+        guideLabel: 'Sequence diagrams',
         source: `sequenceDiagram
     participant B as Browser
     participant API as API
@@ -429,6 +504,9 @@ export const SNIPPETS: Snippet[] = [
         title: 'C4 context',
         description: 'Person, system, external systems',
         category: 'c4',
+        tip: 'C4 context stays at people and systems -- defer containers.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#c4-diagrams',
+        guideLabel: 'C4 diagrams',
         source: `C4Context
     title Online shop context
     Person(customer, "Customer", "Browses and buys")
@@ -445,6 +523,9 @@ export const SNIPPETS: Snippet[] = [
         title: 'C4 containers',
         description: 'Web, API, DB, queue inside a boundary',
         category: 'c4',
+        tip: 'One System_Boundary keeps the shop internals readable.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#c4-diagrams',
+        guideLabel: 'C4 diagrams',
         source: `C4Container
     title Shop containers
     Person(customer, "Customer", "Uses the shop")
@@ -467,6 +548,9 @@ export const SNIPPETS: Snippet[] = [
         title: 'State machine',
         description: 'Draft → published lifecycle',
         category: 'other',
+        tip: 'Always connect [*] for start and end so the lifecycle is closed.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#state-diagrams',
+        guideLabel: 'State diagrams',
         source: `stateDiagram-v2
     [*] --> Draft
     Draft --> InReview: submit
@@ -480,6 +564,10 @@ export const SNIPPETS: Snippet[] = [
         title: 'Entity relationship',
         description: 'User owns many posts',
         category: 'other',
+        tip: 'Cardinality tokens encode 1:1 / 1:N without prose.',
+        guideHref:
+            '/building-for-the-web/mermaid-diagrams/#entity-relationship-diagrams',
+        guideLabel: 'ER diagrams',
         source: `erDiagram
     USER ||--o{ POST : writes
     USER {
@@ -509,6 +597,211 @@ export const SNIPPETS: Snippet[] = [
     store[/Object store/]
 `,
     },
+    {
+        id: 'class-basic',
+        title: 'Class inheritance',
+        description: 'Animal ← Dog with members',
+        category: 'other',
+        tip: 'Use <|-- for inheritance and keep member lists short.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#class-diagrams',
+        guideLabel: 'Class diagrams',
+        source: `classDiagram
+    class Animal {
+        +String name
+        +speak()
+    }
+    class Dog {
+        +bark()
+    }
+    Animal <|-- Dog
+`,
+    },
+    {
+        id: 'gantt-basic',
+        title: 'Gantt schedule',
+        description: 'Design → build → ship',
+        category: 'other',
+        tip: 'dateFormat YYYY-MM-DD keeps Pele and Mermaid Live aligned.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#gantt-charts',
+        guideLabel: 'Gantt charts',
+        source: `gantt
+    title Release plan
+    dateFormat YYYY-MM-DD
+    section Delivery
+    Design :2026-01-01, 5d
+    Build  :2026-01-06, 10d
+    Ship   :2026-01-16, 2d
+`,
+    },
+    {
+        id: 'mindmap-basic',
+        title: 'Mindmap outline',
+        description: 'Product themes and channels',
+        category: 'other',
+        tip: 'Indent with two spaces per level under root((…)).',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#mind-maps',
+        guideLabel: 'Mind maps',
+        source: `mindmap
+  root((Product))
+    Users
+      Builders
+      Readers
+    Channels
+      Docs
+      Playground
+`,
+    },
+    {
+        id: 'treeview-basic',
+        title: 'Tree view folders',
+        description: 'Docs tree with highlight and ## notes',
+        category: 'other',
+        tip: 'Trailing `/` marks a directory. Indentation is the hierarchy; `##` adds a note.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#tree-views',
+        guideLabel: 'Tree views',
+        source: `treeView-beta
+    docs/
+        building-for-the-web/
+            mermaid-diagrams.md ## syntax guide
+            mermaid-architecture-blocks.md ## cookbook
+        apps/
+            mermaid-playground.md :::highlight ## live Pele editor
+        config.yaml
+`,
+    },
+    {
+        id: 'agentflow-basic',
+        title: 'Agent flow review',
+        description: 'Review agent with input, task, tool, decision',
+        category: 'other',
+        tip: 'Use agentflow-beta. flow … end groups an agent; @{ shape: … } picks task/tool/input/decision.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#agent-flows',
+        guideLabel: 'Agent flows',
+        source: `agentflow-beta TB
+  flow reviewer["Review Agent"]
+    changes["Gather changes"]@{ shape: input }
+    analyse["Analyse diff"]@{ shape: task }
+    lint["run_linter"]@{ shape: tool }
+    ok["Clean?"]@{ shape: decision }
+
+    changes --> analyse --> lint --> ok
+  end
+`,
+    },
+    {
+        id: 'swimlane-basic',
+        title: 'Swimlane support flow',
+        description: 'Customer → Support → Engineering handoffs',
+        category: 'other',
+        tip: 'Use swimlane-beta LR. Top-level subgraph blocks are lanes; flowchart shapes and --> edges work inside.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#swimlane-diagrams',
+        guideLabel: 'Swimlane diagrams',
+        source: `swimlane-beta LR
+  subgraph Customer
+    request[Request service]
+    receive[Receive update]
+  end
+
+  subgraph Support
+    triage[Triage request]
+    answer[Send answer]
+  end
+
+  subgraph Engineering
+    investigate[Investigate issue]
+    fix[Prepare fix]
+  end
+
+  request --> triage
+  triage -->|Known issue| answer
+  triage -->|Needs code change| investigate
+  investigate --> fix --> answer
+  answer --> receive
+`,
+    },
+    {
+        id: 'cynefin-basic',
+        title: 'Cynefin incident domains',
+        description: 'Clear / complicated / complex / chaotic / confusion',
+        category: 'other',
+        tip: 'Use cynefin-beta. List domain names, then quote one item per indented line.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#cynefin-diagrams',
+        guideLabel: 'Cynefin diagrams',
+        source: `cynefin-beta
+  title Incident Response
+
+  complex
+    "Investigate root cause"
+    "Run chaos experiment"
+
+  complicated
+    "Analyze performance data"
+    "Expert review needed"
+
+  clear
+    "Restart service"
+    "Apply known fix"
+
+  chaotic
+    "Page on-call immediately"
+
+  confusion
+    "Unknown failure mode"
+`,
+    },
+    {
+        id: 'railroad-basic',
+        title: 'Railroad number grammar',
+        description: 'Optional sign plus digits (EBNF)',
+        category: 'other',
+        tip: 'Prefer railroad-ebnf-beta for ISO EBNF. Rules end with ; — title is optional.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#railroad-diagrams',
+        guideLabel: 'Railroad diagrams',
+        source: `railroad-ebnf-beta
+title "Optional Sign"
+
+sign = "+" | "-" ;
+number = sign? digit+ ;
+digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+`,
+    },
+    {
+        id: 'eventmodeling-basic',
+        title: 'Event modeling cart flow',
+        description: 'UI → command → event with data blocks',
+        category: 'other',
+        tip: 'Keyword is eventmodeling. tf/ui/cmd/evt are short forms; [[Name]] links a data block.',
+        guideHref: '/building-for-the-web/mermaid-diagrams/#event-modeling',
+        guideLabel: 'Event modeling',
+        source: `eventmodeling
+
+tf 01 ui CartUI
+tf 02 cmd AddItem [[AddItem01]]
+tf 03 evt ItemAdded [[ItemAdded]]
+
+data AddItem01 {
+  description: 'widget'
+  price: 20.4
+}
+
+data ItemAdded {
+  description: string
+  price: number
+}
+`,
+    },
 ]
 
+export const GALLERY_ITEMS = SNIPPETS.filter((snippet) => !snippet.fragment)
 
+export function galleryByCategory(category: GalleryFilter): Snippet[] {
+    if (category === 'all') return GALLERY_ITEMS
+    if (category === 'fragments') return SNIPPETS.filter((snippet) => snippet.fragment)
+    return GALLERY_ITEMS.filter((item) => item.category === category)
+}
+
+export function previewSource(source: string, maxLines = 6): string {
+    const lines = source.trimEnd().split('\n')
+    if (lines.length <= maxLines) return lines.join('\n')
+    return `${lines.slice(0, maxLines).join('\n')}\n…`
+}
