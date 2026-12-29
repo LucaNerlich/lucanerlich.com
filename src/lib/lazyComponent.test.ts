@@ -1,12 +1,8 @@
 import {describe, it} from 'node:test'
 import assert from 'node:assert/strict'
-import {Window} from 'happy-dom'
+import {installDom} from '../../scripts/test-dom.ts'
 
-const window = new Window({url: 'https://example.com/'})
-const globals = globalThis as unknown as Record<string, unknown>
-globals.window = window
-globals.document = window.document
-globals.IS_REACT_ACT_ENVIRONMENT = true
+const window = installDom('https://example.com/')
 
 const {act, createElement} = await import('react')
 const {createRoot} = await import('react-dom/client')

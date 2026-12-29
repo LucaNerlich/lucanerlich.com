@@ -1,4 +1,4 @@
-import React, {useMemo, useState} from 'react';
+import React, {useState} from 'react';
 import type {AppState} from '../_lib/types';
 import {transferKey} from '../_lib/types';
 import {summarize} from '../_lib/settlement';
@@ -17,16 +17,18 @@ type Props = {
     onTogglePaid: (key: string) => void;
 };
 
+function safeSummarize(state: Props['state']) {
+    try {
+        return summarize(state)
+    } catch (error) {
+        if (error instanceof RangeError) return null
+        throw error
+    }
+}
+
 const ResultsPanel: React.FC<Props> = ({state, messages, ready, onTogglePaid}) => {
-    const summary = useMemo(() => {
-        try {
-            return summarize(state)
-        } catch (error) {
-            if (error instanceof RangeError) return null
-            throw error
-        }
-    }, [state]);
-    const peopleIndex = useMemo(() => indexPeople(state.people), [state.people]);
+    const summary = safeSummarize(state);
+    const peopleIndex = indexPeople(state.people);
     const [copied, setCopied] = useState(false);
     const {t} = messages;
 

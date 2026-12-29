@@ -1,21 +1,10 @@
-// The hydrate generation is what remounts the local-stateful components when
-// a session is replaced with one that reuses the same ids (demo reload,
-// popstate). This is the only DOM test in the suite: React needs a document,
-// so it installs happy-dom's globals before importing react-dom.
 import {describe, it} from 'node:test';
 import assert from 'node:assert/strict';
-import {Window} from 'happy-dom';
+import {installDom} from '../../../../scripts/test-dom.ts';
 import type {Action, AppState, Currency} from './types';
 
-const window = new Window({url: 'https://example.com/apps/splitter/'});
+const window = installDom('https://example.com/apps/splitter/');
 const globals = globalThis as unknown as Record<string, unknown>;
-globals.window = window;
-globals.document = window.document;
-Object.defineProperty(globalThis, 'navigator', {value: window.navigator, configurable: true});
-globals.HTMLElement = window.HTMLElement;
-globals.Node = window.Node;
-globals.Event = window.Event;
-globals.IS_REACT_ACT_ENVIRONMENT = true;
 
 const {act, createElement, useState} = await import('react');
 const {createRoot} = await import('react-dom/client');
@@ -80,7 +69,7 @@ describe('useUrlState async hydrate versioning', () => {
     }
 
     it('discards stale mount and navigation decodes superseded by navigation or user edits', async () => {
-        const window2 = new Window({url: 'https://example.com/apps/splitter/'});
+        const window2 = installDom('https://example.com/apps/splitter/');
         const g = globalThis as unknown as Record<string, unknown>;
         g.window = window2;
         g.document = window2.document;

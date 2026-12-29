@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict'
 import {describe, it} from 'node:test'
-import {Window} from 'happy-dom'
+import {installDom} from '../../../../scripts/test-dom.ts'
 
-const window = new Window({url: 'https://example.com/apps/mermaid-playground/'})
-const globals = globalThis as unknown as Record<string, unknown>
-globals.window = window
-globals.document = window.document
+const window = installDom('https://example.com/apps/mermaid-playground/')
 
 const {persistSource} = await import('./persist.ts')
 const {decodeSource} = await import('./shareCodec.ts')

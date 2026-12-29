@@ -1,25 +1,11 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { Window } from 'happy-dom'
+import {installDom} from '../../scripts/test-dom.ts'
 
-const window = new Window({ url: 'https://example.com/building-for-the-web/mermaid-diagrams/' })
+const window = installDom('https://example.com/building-for-the-web/mermaid-diagrams/')
 const globals = globalThis as unknown as Record<string, unknown>
-globals.window = window
-globals.document = window.document
-globals.HTMLElement = window.HTMLElement
-globals.SVGSVGElement = window.SVGSVGElement
-globals.Node = window.Node
-globals.Element = window.Element
-globals.ParentNode = window.ParentNode
-globals.XMLSerializer = window.XMLSerializer
-globals.getComputedStyle = window.getComputedStyle.bind(window)
-globals.Image = window.Image
 globals.Blob = window.Blob
 globals.URL = window.URL
-Object.defineProperty(globalThis, 'navigator', {
-    value: window.navigator,
-    configurable: true,
-})
 
 const {
     bakeThemeIntoSvg,
@@ -32,7 +18,6 @@ const {
 } = await import('./mermaid-download.ts')
 const { enhanceMermaidDiagrams } = await import('../components/MermaidExportBar.tsx')
 const { act } = await import('react')
-globals.IS_REACT_ACT_ENVIRONMENT = true
 
 describe('enhanceMermaidDiagrams', async () => {
     it('appends Download + Copy menus after the SVG and stays idempotent', async () => {

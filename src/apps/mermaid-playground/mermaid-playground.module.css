@@ -168,12 +168,6 @@
     outline-offset: 2px;
 }
 
-.editorLabel {
-    display: flex;
-    flex: 1 1 auto;
-    min-height: 0;
-}
-
 .editorShell {
     display: flex;
     flex-direction: column;
@@ -205,21 +199,6 @@
 .cmHost :global(.cm-editor.cm-focused) {
     outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
     outline-offset: -1px;
-}
-
-.editor {
-    width: 100%;
-    min-height: 22rem;
-    flex: 1 1 auto;
-    resize: vertical;
-    padding: 0.85rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--bg-subtle, var(--bg));
-    color: inherit;
-    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-    font-size: 0.88rem;
-    line-height: 1.45;
 }
 
 .sidePanel {
@@ -393,24 +372,6 @@
     display: flex;
     flex-direction: column;
     gap: 0.45rem;
-}
-
-.snippetCard {
-    width: 100%;
-    text-align: left;
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.7rem 0.8rem;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--bg-subtle, var(--bg));
-    color: inherit;
-    cursor: pointer;
-}
-
-.snippetCard:hover {
-    border-color: var(--accent);
 }
 
 .snippetTitle {
@@ -587,18 +548,6 @@
     cursor: pointer;
 }
 
-.visuallyHidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-}
-
 @media (max-width: 900px) {
     .layout {
         grid-template-columns: 1fr;
@@ -625,7 +574,6 @@
         min-height: calc(100dvh - var(--topbar-height, 3.5rem) - 1.5rem);
     }
 
-    .editor,
     .cmHost,
     .sidePanel,
     .preview {

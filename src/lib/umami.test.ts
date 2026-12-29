@@ -1,19 +1,14 @@
 import assert from 'node:assert/strict'
 import {describe, it} from 'node:test'
-import {Window} from 'happy-dom'
+import {installDom} from '../../scripts/test-dom.ts'
 
-const window = new Window({url: 'https://lucanerlich.com/apps/splitter/'})
-const globals = globalThis as unknown as Record<string, unknown>
-globals.window = window
-globals.document = window.document
-Object.defineProperty(globalThis, 'navigator', {value: window.navigator, configurable: true})
+const window = installDom('https://lucanerlich.com/apps/splitter/')
 Object.defineProperty(window.navigator, 'globalPrivacyControl', {
     value: false,
     configurable: true,
 })
 Object.defineProperty(window.navigator, 'doNotTrack', {value: undefined, configurable: true})
 Object.defineProperty(window, 'doNotTrack', {value: undefined, configurable: true})
-globals.Event = window.Event
 
 const {initUmami, trackUmamiPageview} = await import('../umami.ts')
 

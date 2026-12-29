@@ -1,18 +1,8 @@
 import assert from 'node:assert/strict'
 import {describe, it} from 'node:test'
-import {Window} from 'happy-dom'
+import {installDom} from '../../scripts/test-dom.ts'
 
-const window = new Window({url: 'https://example.com/'})
-const globals = globalThis as unknown as Record<string, unknown>
-globals.window = window
-globals.document = window.document
-Object.defineProperty(globalThis, 'navigator', {value: window.navigator, configurable: true})
-globals.HTMLElement = window.HTMLElement
-globals.Node = window.Node
-globals.Element = window.Element
-globals.Event = window.Event
-globals.KeyboardEvent = window.KeyboardEvent
-globals.IS_REACT_ACT_ENVIRONMENT = true
+const window = installDom('https://example.com/')
 
 const {act, createElement} = await import('react')
 const {createRoot} = await import('react-dom/client')
