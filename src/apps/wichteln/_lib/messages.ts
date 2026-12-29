@@ -67,6 +67,13 @@ const en = {
     errorProfileHost: 'Enter a valid Steam or GOG URL',
     errorProfileInvalid:
         'Enter a valid URL (e.g. https://steamcommunity.com/id/... or https://www.gog.com/u/...)',
+    exportResultsTitle: 'Wichteln results',
+    exportCreatedOn: 'Created on: {date}',
+    exportProfile: ' (Profile: {url})',
+    exportGiftTitle: 'Your Wichteln gift',
+    exportGreeting: 'Hi {name},',
+    exportBuyingFor: 'You are buying a gift for:',
+    exportSecret: 'Please do not tell anyone!',
 } satisfies Dict
 
 const de: Record<keyof typeof en, string> = {
@@ -124,6 +131,13 @@ const de: Record<keyof typeof en, string> = {
     errorProfileHost: 'Bitte gib eine gültige Steam- oder GOG-URL ein',
     errorProfileInvalid:
         'Bitte gib eine gültige URL ein (z.B. https://steamcommunity.com/id/... oder https://www.gog.com/u/...)',
+    exportResultsTitle: 'Wichteln Ergebnisse',
+    exportCreatedOn: 'Erstellt am: {date}',
+    exportProfile: ' (Profil: {url})',
+    exportGiftTitle: 'Dein Wichtel-Geschenk',
+    exportGreeting: 'Hallo {name},',
+    exportBuyingFor: 'Du beschenkst:',
+    exportSecret: 'Bitte niemandem verraten!',
 }
 
 export type MessageKey = keyof typeof en

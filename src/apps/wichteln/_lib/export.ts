@@ -1,4 +1,5 @@
-import type {Locale} from './messages'
+import {triggerDownload as downloadBlob} from '../../../lib/download'
+import {createMessages, type Locale, type Messages} from './messages'
 import type {Assignment, Participant} from './types'
 
 function escapeMarkdown(value: string): string {
@@ -7,45 +8,14 @@ function escapeMarkdown(value: string): string {
         .replace(/[\\`*_{}[\]()#+\-!<>~|]/g, '\\$&')
 }
 
-type ExportCopy = {
-    resultsTitle: string
-    createdOn: (date: string) => string
-    assignmentsHeading: string
-    profile: (url: string) => string
-    giftTitle: string
-    greeting: (name: string) => string
-    buyingFor: string
-    secret: string
-    dateLocale: string
-}
-
-const copy: Record<Locale, ExportCopy> = {
-    en: {
-        resultsTitle: '# Wichteln results',
-        createdOn: (date) => `Created on: ${date}`,
-        assignmentsHeading: '## Assignments',
-        profile: (url) => ` (Profile: ${url})`,
-        giftTitle: '# Your Wichteln gift',
-        greeting: (name) => `Hi ${name},`,
-        buyingFor: 'You are buying a gift for:',
-        secret: 'Please do not tell anyone!',
-        dateLocale: 'en-US',
-    },
-    de: {
-        resultsTitle: '# Wichteln Ergebnisse',
-        createdOn: (date) => `Erstellt am: ${date}`,
-        assignmentsHeading: '## Zuordnungen',
-        profile: (url) => ` (Profil: ${url})`,
-        giftTitle: '# Dein Wichtel-Geschenk',
-        greeting: (name) => `Hallo ${name},`,
-        buyingFor: 'Du beschenkst:',
-        secret: 'Bitte niemandem verraten!',
-        dateLocale: 'de-DE',
-    },
+function profileInfo(t: Messages['t'], receiver: Participant): string {
+    return receiver.profileUrl
+        ? t('exportProfile', {url: escapeMarkdown(receiver.profileUrl)})
+        : ''
 }
 
 function formatDate(locale: Locale): string {
-    return new Date().toLocaleDateString(copy[locale].dateLocale, {
+    return new Date().toLocaleDateString(locale === 'de' ? 'de-DE' : 'en-US', {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
@@ -59,26 +29,24 @@ export function generateMarkdown(
     assignments: Assignment[],
     locale: Locale = 'en',
 ): string {
-    const texts = copy[locale]
+    const {t} = createMessages(locale)
     const participantMap = new Map(participants.map((p) => [p.id, p]))
 
-    const lines: string[] = []
-    lines.push(texts.resultsTitle)
-    lines.push('')
-    lines.push(texts.createdOn(formatDate(locale)))
-    lines.push('')
-    lines.push(texts.assignmentsHeading)
-    lines.push('')
+    const lines = [
+        `# ${t('exportResultsTitle')}`,
+        '',
+        t('exportCreatedOn', {date: formatDate(locale)}),
+        '',
+        `## ${t('assignmentsHeading')}`,
+        '',
+    ]
 
     for (const assignment of assignments) {
         const giver = participantMap.get(assignment.giverId)
         const receiver = participantMap.get(assignment.receiverId)
         if (giver && receiver) {
-            const profileInfo = receiver.profileUrl
-                ? texts.profile(escapeMarkdown(receiver.profileUrl))
-                : ''
             lines.push(
-                `- **${escapeMarkdown(giver.name)}** → **${escapeMarkdown(receiver.name)}**${profileInfo}`,
+                `- **${escapeMarkdown(giver.name)}** → **${escapeMarkdown(receiver.name)}**${profileInfo(t, receiver)}`,
             )
         }
     }
@@ -86,10 +54,6 @@ export function generateMarkdown(
     lines.push('')
     return lines.join('\n')
 }
-
-// One owner for the Blob/anchor/revoke dance shared by both downloads; callers
-// keep their own content generation and filename derivation.
-import {triggerDownload as downloadBlob} from '../../../lib/download'
 
 function downloadMarkdownFile(markdown: string, filename: string): void {
     const blob = new Blob([markdown], {type: 'text/markdown;charset=utf-8'})
@@ -116,27 +80,25 @@ export function generateMarkdownForGiver(
     giverId: string,
     locale: Locale = 'en',
 ): string {
-    const texts = copy[locale]
+    const {t} = createMessages(locale)
     const participantMap = new Map(participants.map((p) => [p.id, p]))
     const assignment = assignments.find((a) => a.giverId === giverId)
     const giver = participantMap.get(giverId)
     const receiver = assignment ? participantMap.get(assignment.receiverId) : undefined
     if (!giver || !receiver) return ''
 
-    const lines: string[] = []
-    lines.push(texts.giftTitle)
-    lines.push('')
-    lines.push(texts.greeting(escapeMarkdown(giver.name)))
-    lines.push('')
-    lines.push(texts.buyingFor)
-    lines.push('')
-    const profileInfo = receiver.profileUrl
-        ? texts.profile(escapeMarkdown(receiver.profileUrl))
-        : ''
-    lines.push(`- **${escapeMarkdown(receiver.name)}**${profileInfo}`)
-    lines.push('')
-    lines.push(texts.secret)
-    lines.push('')
+    const lines = [
+        `# ${t('exportGiftTitle')}`,
+        '',
+        t('exportGreeting', {name: escapeMarkdown(giver.name)}),
+        '',
+        t('exportBuyingFor'),
+        '',
+        `- **${escapeMarkdown(receiver.name)}**${profileInfo(t, receiver)}`,
+        '',
+        t('exportSecret'),
+        '',
+    ]
     return lines.join('\n')
 }
 

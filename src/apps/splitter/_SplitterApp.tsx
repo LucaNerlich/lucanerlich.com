@@ -1,9 +1,8 @@
-import React, {useMemo, useRef, useState} from 'react';
-import type {Action, AppState} from './_lib/types';
+import React, {useRef, useState} from 'react';
 import {MAX_EXPENSES, MAX_PEOPLE, emptyState} from './_lib/types';
-import {applyAction, expensesAffectedByRemoval, expensesDeletedByRemoval} from './_lib/model';
-import {buildShareUrl, decodeState, encodeState} from './_lib/urlState';
-import {localStore, queryStore, useUrlState} from './_lib/useUrlState';
+import {expensesAffectedByRemoval, expensesDeletedByRemoval} from './_lib/model';
+import {buildShareUrl} from './_lib/urlState';
+import {useUrlState} from './_lib/useUrlState';
 import {demoState} from './_lib/demo';
 import {createMessages} from './_lib/messages';
 import PeopleManager from './_components/PeopleManager';
@@ -14,19 +13,9 @@ import SessionBar from './_components/SessionBar';
 import styles from './splitter.module.css';
 
 const SplitterApp: React.FC = () => {
-    const messages = useMemo(() => createMessages(), []);
+    const messages = createMessages();
     const {t} = messages;
-    const [state, dispatch, ready, hydrations] = useUrlState<AppState, Action>({
-        reducer: applyAction,
-        init: emptyState,
-        codec: {encode: encodeState, decode: decodeState},
-        hydrate: decoded => ({type: 'HYDRATE', state: decoded}),
-        isHydrate: action => action.type === 'HYDRATE',
-        // Query param (`?s=`) so chat apps that truncate at `#` keep the payload.
-        // queryStore still reads legacy `#…` links.
-        store: queryStore(),
-        fallbackStore: localStore('splitter:v1'),
-    });
+    const [state, dispatch, ready, hydrations] = useUrlState();
     const [copied, setCopied] = useState(false);
     const peopleFull = state.people.length >= MAX_PEOPLE;
     const expensesFull = state.expenses.length >= MAX_EXPENSES;
@@ -163,7 +152,7 @@ const SplitterApp: React.FC = () => {
                     messages={messages}
                     ready={ready}
                     limitReached={expensesFull}
-                    onAdd={expense => dispatch({type: 'ADD_EXPENSE', expense})}
+                    onSubmit={expense => dispatch({type: 'ADD_EXPENSE', expense})}
                 />
             </section>
 

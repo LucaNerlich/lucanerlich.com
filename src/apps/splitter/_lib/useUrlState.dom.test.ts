@@ -5,6 +5,7 @@
 import {describe, it} from 'node:test';
 import assert from 'node:assert/strict';
 import {Window} from 'happy-dom';
+import type {Action, AppState, Currency} from './types';
 
 const window = new Window({url: 'https://example.com/apps/splitter/'});
 const globals = globalThis as unknown as Record<string, unknown>;
@@ -19,8 +20,9 @@ globals.IS_REACT_ACT_ENVIRONMENT = true;
 const {act, createElement, useState} = await import('react');
 const {createRoot} = await import('react-dom/client');
 const {useUrlState} = await import('./useUrlState');
+const {encodeState} = await import('./urlState');
+const {emptyState} = await import('./types');
 
-type Action = {type: 'HYDRATE'; state: number};
 type Api = {dispatch: (action: Action) => void; ready: boolean; hydrations: number};
 
 let mounts = 0;
@@ -32,15 +34,7 @@ const Child = () => {
 };
 
 const Harness = () => {
-    const [, dispatch, ready, hydrations] = useUrlState<number, Action>({
-        reducer: (current, action) => (action.type === 'HYDRATE' ? action.state : current),
-        init: () => 0,
-        codec: {encode: value => String(value), decode: raw => (raw ? Number(raw) : null)},
-        hydrate: decoded => ({type: 'HYDRATE', state: decoded}),
-        isHydrate: action => action.type === 'HYDRATE',
-        store: {read: () => '', write: () => {}},
-        debounceMs: 0,
-    });
+    const [, dispatch, ready, hydrations] = useUrlState();
     api = {dispatch, ready, hydrations};
     return createElement('div', null, createElement(Child, {key: hydrations}));
 };
@@ -60,11 +54,11 @@ describe('useUrlState hydrate generation', () => {
 
         const before = mounts;
         await act(async () => {
-            api?.dispatch({type: 'HYDRATE', state: 42});
+            api?.dispatch({type: 'HYDRATE', state: emptyState()});
         });
         assert.equal(api?.hydrations, 1);
         await act(async () => {
-            api?.dispatch({type: 'HYDRATE', state: 42});
+            api?.dispatch({type: 'HYDRATE', state: emptyState()});
         });
         assert.equal(api?.hydrations, 2);
         assert.equal(mounts, before + 2, 'the keyed child remounted for each hydrate');
@@ -76,12 +70,10 @@ describe('useUrlState hydrate generation', () => {
     });
 });
 
-type DeferredAction = {type: 'HYDRATE'; state: number} | {type: 'SET'; value: number};
-
 describe('useUrlState async hydrate versioning', () => {
-    function deferred(): {promise: Promise<number>; resolve: (value: number) => void} {
-        let resolve!: (value: number) => void;
-        const promise = new Promise<number>((r) => {
+    function deferred(): {promise: Promise<void>; resolve: () => void} {
+        let resolve!: () => void;
+        const promise = new Promise<void>((r) => {
             resolve = r;
         });
         return {promise, resolve};
@@ -94,79 +86,89 @@ describe('useUrlState async hydrate versioning', () => {
         g.document = window2.document;
         Object.defineProperty(globalThis, 'navigator', {value: window2.navigator, configurable: true});
 
-        const decoders = new Map<string, {promise: Promise<number>; resolve: (value: number) => void}>();
-        let raw = 'A';
-        let api2: {dispatch: (action: DeferredAction) => void; ready: boolean; state: number; hydrations: number} | null = null;
+        const payload = (currency: Currency) => encodeState({...emptyState(), currency});
+        const [a, b, c] = [await payload('USD'), await payload('GBP'), await payload('CHF')];
+        const show = (encoded: string) =>
+            window2.history.replaceState(null, '', `/apps/splitter/?s=${encoded}`);
+
+        // Hold each decode's decompression open until the test releases it.
+        const gates: Promise<void>[] = [];
+        const hold = () => {
+            const gate = deferred();
+            gates.push(gate.promise);
+            return gate;
+        };
+        const Decompression = globalThis.DecompressionStream;
+        globals.DecompressionStream = class {
+            readable: ReadableStream;
+            writable: WritableStream;
+            constructor(format: CompressionFormat) {
+                const gate = gates.shift() ?? Promise.resolve();
+                const inner = new Decompression(format);
+                this.writable = inner.writable;
+                this.readable = inner.readable.pipeThrough(new TransformStream({
+                    async flush() {
+                        await gate;
+                    },
+                }));
+            }
+        };
+        const release = async (gate: {resolve: () => void}) => {
+            await act(async () => {
+                gate.resolve();
+                await new Promise((resolve) => setTimeout(resolve, 30));
+            });
+        };
+
+        let api2: {dispatch: (action: Action) => void; ready: boolean; state: AppState; hydrations: number} | null = null;
 
         const Harness2 = () => {
-            const [state, dispatch, ready, hydrations] = useUrlState<number, DeferredAction>({
-                reducer: (current, action) =>
-                    action.type === 'HYDRATE' ? action.state : action.type === 'SET' ? action.value : current,
-                init: () => 0,
-                codec: {
-                    encode: (value) => String(value),
-                    decode: (value) => decoders.get(value)?.promise ?? Number(value),
-                },
-                hydrate: (decoded) => ({type: 'HYDRATE', state: decoded}),
-                isHydrate: (action) => action.type === 'HYDRATE',
-                store: {read: () => raw, write: () => {}},
-                debounceMs: 0,
-            });
+            const [state, dispatch, ready, hydrations] = useUrlState();
             api2 = {dispatch, ready, state, hydrations};
-            return createElement('div', null, String(state));
+            return createElement('div', null, state.currency);
         };
 
         const container = window2.document.createElement('div');
         window2.document.body.appendChild(container);
         const root = createRoot(container);
-        const mount = deferred();
-        decoders.set('A', mount);
-        await act(async () => {
-            root.render(createElement(Harness2));
-        });
+        try {
+            show(a);
+            const mount = hold();
+            await act(async () => {
+                root.render(createElement(Harness2));
+            });
+            assert.equal(gates.length, 0, 'mount decode started');
 
-        const nav = deferred();
-        decoders.set('B', nav);
-        raw = 'B';
-        await act(async () => {
-            window2.dispatchEvent(new window2.Event('popstate'));
-        });
-        await act(async () => {
-            nav.resolve(2);
-            await nav.promise;
-            await new Promise((resolve) => setTimeout(resolve, 0));
-        });
-        assert.equal(api2?.state, 2, 'newer navigation applied');
+            const nav = hold();
+            show(b);
+            await act(async () => {
+                window2.dispatchEvent(new window2.Event('popstate'));
+            });
+            await release(nav);
+            assert.equal(api2?.state.currency, 'GBP', 'newer navigation applied');
 
-        await act(async () => {
-            mount.resolve(1);
-            await mount.promise;
-            await new Promise((resolve) => setTimeout(resolve, 0));
-        });
-        assert.equal(api2?.state, 2, 'stale mount decode discarded');
-        assert.equal(api2?.ready, true);
-        assert.equal(api2?.hydrations, 1);
+            await release(mount);
+            assert.equal(api2?.state.currency, 'GBP', 'stale mount decode discarded');
+            assert.equal(api2?.ready, true);
+            assert.equal(api2?.hydrations, 1);
 
-        const nav2 = deferred();
-        decoders.set('C', nav2);
-        raw = 'C';
-        await act(async () => {
-            window2.dispatchEvent(new window2.Event('popstate'));
-        });
-        await act(async () => {
-            api2?.dispatch({type: 'SET', value: 7});
-        });
-        await act(async () => {
-            nav2.resolve(3);
-            await nav2.promise;
-            await new Promise((resolve) => setTimeout(resolve, 0));
-        });
-        assert.equal(api2?.state, 7, 'user edit wins over late navigation decode');
-        assert.equal(api2?.hydrations, 1);
-
-        await act(async () => {
-            root.unmount();
-        });
-        window2.close();
+            const nav2 = hold();
+            show(c);
+            await act(async () => {
+                window2.dispatchEvent(new window2.Event('popstate'));
+            });
+            await act(async () => {
+                api2?.dispatch({type: 'SET_CURRENCY', currency: 'PLN'});
+            });
+            await release(nav2);
+            assert.equal(api2?.state.currency, 'PLN', 'user edit wins over late navigation decode');
+            assert.equal(api2?.hydrations, 1);
+        } finally {
+            await act(async () => {
+                root.unmount();
+            });
+            globals.DecompressionStream = Decompression;
+            window2.close();
+        }
     });
 });

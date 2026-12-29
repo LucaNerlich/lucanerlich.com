@@ -1,13 +1,11 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+import React, {useRef, useState} from 'react';
 import type {Currency, Expense, ExpenseInput, Person} from '../_lib/types';
 import {indexPeople, nameFrom} from '../_lib/people';
-import {centsToInput, currencySymbol, formatMoney} from '../_lib/money';
+import {formatMoney} from '../_lib/money';
 import {payerCoversOthers} from '../_lib/split';
-import {buildExpenseInput, type SplitDraft} from '../_lib/expenseInput';
-import type {Messages, MessageError} from '../_lib/messages';
-import {formatError, SPLIT_LABEL_KEYS} from '../_lib/messages';
-import SplitFields from './SplitFields';
-import {draftFromExpense, draftFromPeople} from '../_lib/splitDraft';
+import type {Messages} from '../_lib/messages';
+import {SPLIT_LABEL_KEYS} from '../_lib/messages';
+import ExpenseForm from './ExpenseForm';
 import styles from '../splitter.module.css';
 
 type Props = {
@@ -38,7 +36,7 @@ const ExpenseList: React.FC<Props> = ({
     onUpdate,
     emptyFocusRef,
 }) => {
-    const peopleIndex = useMemo(() => indexPeople(people), [people]);
+    const peopleIndex = indexPeople(people);
     const nameOf = (id: string) => nameFrom(peopleIndex, id);
     const [editingId, setEditingId] = useState<string | null>(null);
     const openerRef = useRef<HTMLButtonElement | null>(null);
@@ -154,13 +152,14 @@ const ExpenseList: React.FC<Props> = ({
                                 {editingId === e.id && (
                                     <tr id={editorId}>
                                         <td colSpan={5}>
-                                            <ExpenseEditor
+                                            <ExpenseForm
                                                 expense={e}
                                                 people={people}
                                                 currency={currency}
                                                 messages={messages}
+                                                ready={ready}
                                                 onCancel={closeEditor}
-                                                onSave={input => {
+                                                onSubmit={input => {
                                                     onUpdate(e.id, input);
                                                     closeEditor();
                                                 }}
@@ -174,114 +173,6 @@ const ExpenseList: React.FC<Props> = ({
                 </tbody>
             </table>
         </div>
-    );
-};
-
-type EditorProps = {
-    expense: Expense;
-    people: Person[];
-    currency: Currency;
-    messages: Messages;
-    onSave: (expense: ExpenseInput) => void;
-    onCancel: () => void;
-};
-
-const ExpenseEditor: React.FC<EditorProps> = ({
-    expense,
-    people,
-    currency,
-    messages,
-    onSave,
-    onCancel,
-}) => {
-    const [description, setDescription] = useState(expense.description);
-    const [amount, setAmount] = useState(centsToInput(expense.cents));
-    const [paidBy, setPaidBy] = useState(expense.paidBy);
-    const [draft, setDraft] = useState<SplitDraft>(() => draftFromExpense(people, expense));
-    const [error, setError] = useState<MessageError | null>(null);
-
-    // The people list can change while this editor is open (for example a
-    // participant is removed). Drop ids that no longer exist and keep the
-    // user's in-progress values for the ones that do.
-    useEffect(() => {
-        setDraft(prev => draftFromPeople(people, prev));
-    }, [people]);
-
-    useEffect(() => {
-        if (!people.some(p => p.id === paidBy)) {
-            setPaidBy(people[0]?.id ?? '');
-        }
-    }, [people, paidBy]);
-
-    const save = (e: React.FormEvent) => {
-        e.preventDefault();
-        const {input, error: inputError} = buildExpenseInput(
-            draft,
-            description,
-            amount,
-            paidBy,
-            currency,
-        );
-        if (!input) {
-            setError(inputError);
-            return;
-        }
-        onSave(input);
-    };
-
-    return (
-        <form onSubmit={save} className={styles.expenseEditor}>
-            <div className={styles.expenseFormGrid}>
-                <label className={styles.fieldLabel}>
-                    <span>{messages.t('description')}</span>
-                    <input
-                        className={styles.input}
-                        value={description}
-                        onChange={e => setDescription(e.target.value)}
-                    />
-                </label>
-                <label className={styles.fieldLabel}>
-                    <span>{messages.t('amount')} ({currencySymbol(currency)})</span>
-                    <input
-                        className={styles.input}
-                        value={amount}
-                        inputMode="decimal"
-                        onChange={e => setAmount(e.target.value)}
-                    />
-                </label>
-                <label className={styles.fieldLabel}>
-                    <span>{messages.t('paidBy')}</span>
-                    <select
-                        className={styles.select}
-                        value={paidBy}
-                        onChange={e => setPaidBy(e.target.value)}
-                    >
-                        {people.map(p => (
-                            <option key={p.id} value={p.id}>
-                                {p.name}
-                            </option>
-                        ))}
-                    </select>
-                </label>
-            </div>
-            <SplitFields
-                people={people}
-                paidBy={paidBy}
-                currency={currency}
-                draft={draft}
-                onChange={setDraft}
-                messages={messages}
-            />
-            {error && <p className={styles.error} role="alert">{formatError(messages, error)}</p>}
-            <div className={styles.headerActions}>
-                <button type="submit" className={styles.primaryButton}>
-                    {messages.t('save')}
-                </button>
-                <button type="button" className={styles.secondaryButton} onClick={onCancel}>
-                    {messages.t('cancel')}
-                </button>
-            </div>
-        </form>
     );
 };
 

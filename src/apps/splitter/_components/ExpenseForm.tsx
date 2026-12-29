@@ -1,12 +1,11 @@
 import React, {useEffect, useRef, useState} from 'react';
-import type {Currency, ExpenseInput, Person} from '../_lib/types';
-import {amountPlaceholder, currencySymbol} from '../_lib/money';
+import type {Currency, Expense, ExpenseInput, Person} from '../_lib/types';
+import {amountPlaceholder, centsToInput, currencySymbol} from '../_lib/money';
 import {buildExpenseInput, type SplitDraft} from '../_lib/expenseInput';
-import type {MessageError} from '../_lib/messages';
-import type {Messages} from '../_lib/messages';
+import type {Messages, MessageError} from '../_lib/messages';
 import {formatError} from '../_lib/messages';
 import SplitFields from './SplitFields';
-import {draftAfterAdd, draftFromPeople, isNewSession} from '../_lib/splitDraft';
+import {draftAfterAdd, draftFromExpense, draftFromPeople, isNewSession} from '../_lib/splitDraft';
 import styles from '../splitter.module.css';
 
 type Props = {
@@ -17,8 +16,11 @@ type Props = {
     /** When false, mutations no-op upstream — keep controls disabled. */
     ready: boolean;
     /** True once the expense cap is reached; submit is disabled with a hint. */
-    limitReached: boolean;
-    onAdd: (expense: ExpenseInput) => void;
+    limitReached?: boolean;
+    /** When set, the form edits this expense instead of adding a new one. */
+    expense?: Expense;
+    onSubmit: (expense: ExpenseInput) => void;
+    onCancel?: () => void;
 };
 
 const ExpenseForm: React.FC<Props> = ({
@@ -27,18 +29,24 @@ const ExpenseForm: React.FC<Props> = ({
     lastPaidBy,
     messages,
     ready,
-    limitReached,
-    onAdd,
+    limitReached = false,
+    expense,
+    onSubmit,
+    onCancel,
 }) => {
-    const [description, setDescription] = useState('');
-    const [amount, setAmount] = useState('');
-    const [paidBy, setPaidBy] = useState<string>(lastPaidBy ?? people[0]?.id ?? '');
-    const [draft, setDraft] = useState<SplitDraft>(() => draftFromPeople(people));
+    const editing = expense !== undefined;
+    const [description, setDescription] = useState(expense?.description ?? '');
+    const [amount, setAmount] = useState(expense ? centsToInput(expense.cents) : '');
+    const [paidBy, setPaidBy] = useState<string>(expense?.paidBy ?? lastPaidBy ?? people[0]?.id ?? '');
+    const [draft, setDraft] = useState<SplitDraft>(() =>
+        expense ? draftFromExpense(people, expense) : draftFromPeople(people),
+    );
     const [error, setError] = useState<MessageError | null>(null);
     const descriptionRef = useRef<HTMLInputElement>(null);
     // Until the user edits the split, every people change re-seeds all of them:
     // the first draft is built before hydration, and people arrive one at a time.
-    const touched = useRef(false);
+    // An edited expense keeps its in-progress values for the people that remain.
+    const touched = useRef(editing);
     const previousPeople = useRef<Person[]>([]);
 
     useEffect(() => {
@@ -51,12 +59,12 @@ const ExpenseForm: React.FC<Props> = ({
 
     useEffect(() => {
         const fresh = isNewSession(previousPeople.current, people);
-        if (fresh) touched.current = false;
+        if (fresh && !editing) touched.current = false;
         previousPeople.current = people;
         setDraft(prev =>
             touched.current ? draftFromPeople(people, prev) : draftFromPeople(people),
         );
-    }, [people]);
+    }, [people, editing]);
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -73,7 +81,8 @@ const ExpenseForm: React.FC<Props> = ({
             setError(inputError);
             return;
         }
-        onAdd(input);
+        onSubmit(input);
+        if (editing) return;
         setDescription('');
         setAmount('');
         // Keep paidBy + split draft for "same as last" speed.
@@ -84,19 +93,24 @@ const ExpenseForm: React.FC<Props> = ({
     const disabled = !ready || people.length === 0;
 
     return (
-        <form onSubmit={submit} className={styles.expenseForm}>
+        <form onSubmit={submit} className={editing ? styles.expenseEditor : styles.expenseForm}>
             <div className={styles.expenseFormGrid}>
                 <label className={styles.fieldLabel}>
                     <span>
-                        {messages.t('description')}{' '}
-                        <span className={styles.optional}>{messages.t('optional')}</span>
+                        {messages.t('description')}
+                        {!editing && (
+                            <>
+                                {' '}
+                                <span className={styles.optional}>{messages.t('optional')}</span>
+                            </>
+                        )}
                     </span>
                     <input
                         ref={descriptionRef}
                         type="text"
                         value={description}
                         onChange={e => setDescription(e.target.value)}
-                        placeholder={messages.t('descriptionPlaceholder')}
+                        placeholder={editing ? undefined : messages.t('descriptionPlaceholder')}
                         disabled={disabled}
                         className={styles.input}
                     />
@@ -108,8 +122,8 @@ const ExpenseForm: React.FC<Props> = ({
                         value={amount}
                         onChange={e => setAmount(e.target.value)}
                         inputMode="decimal"
-                        autoComplete="off"
-                        placeholder={amountPlaceholder(currency)}
+                        autoComplete={editing ? undefined : 'off'}
+                        placeholder={editing ? undefined : amountPlaceholder(currency)}
                         disabled={disabled}
                         className={styles.input}
                     />
@@ -122,7 +136,7 @@ const ExpenseForm: React.FC<Props> = ({
                         disabled={disabled}
                         className={styles.select}
                         onKeyDown={e => {
-                            if (e.key === 'Enter') {
+                            if (!editing && e.key === 'Enter') {
                                 e.preventDefault();
                                 e.currentTarget.form?.requestSubmit();
                             }
@@ -156,21 +170,32 @@ const ExpenseForm: React.FC<Props> = ({
             )}
 
             {error && <p className={styles.error} role="alert">{formatError(messages, error)}</p>}
-            <div>
-                <button
-                    type="submit"
-                    className={styles.primaryButton}
-                    disabled={disabled || limitReached}
-                >
-                    {messages.t('addExpense')}
-                </button>
-                {people.length === 0 && (
-                    <span className={styles.mutedInline}>{messages.t('addPersonFirst')}</span>
-                )}
-                {people.length > 0 && limitReached && (
-                    <span className={styles.mutedInline}>{messages.t('expensesLimitReached')}</span>
-                )}
-            </div>
+            {editing ? (
+                <div className={styles.headerActions}>
+                    <button type="submit" className={styles.primaryButton}>
+                        {messages.t('save')}
+                    </button>
+                    <button type="button" className={styles.secondaryButton} onClick={onCancel}>
+                        {messages.t('cancel')}
+                    </button>
+                </div>
+            ) : (
+                <div>
+                    <button
+                        type="submit"
+                        className={styles.primaryButton}
+                        disabled={disabled || limitReached}
+                    >
+                        {messages.t('addExpense')}
+                    </button>
+                    {people.length === 0 && (
+                        <span className={styles.mutedInline}>{messages.t('addPersonFirst')}</span>
+                    )}
+                    {people.length > 0 && limitReached && (
+                        <span className={styles.mutedInline}>{messages.t('expensesLimitReached')}</span>
+                    )}
+                </div>
+            )}
         </form>
     );
 };
