@@ -15,12 +15,13 @@ const close = () => {
 
 const Harness = ({open}: {open: boolean}) => {
     const panelRef = useRef<HTMLDivElement>(null)
-    useModalFocus(open, panelRef, close)
+    const triggerRef = useRef<HTMLButtonElement>(null)
+    useModalFocus(open, panelRef, close, triggerRef)
     return createElement(
         'div',
         null,
         createElement('div', {id: 'background'}, 'background'),
-        createElement('button', {id: 'trigger', type: 'button'}, 'trigger'),
+        createElement('button', {id: 'trigger', type: 'button', ref: triggerRef}, 'trigger'),
         open
             ? createElement(
                   'div',
@@ -47,9 +48,6 @@ describe('useModalFocus', () => {
         window.document.body.appendChild(container)
         const root = createRoot(container)
         await act(async () => root.render(createElement(Harness, {open: false})))
-
-        const trigger = window.document.getElementById('trigger') as HTMLButtonElement
-        trigger.focus()
 
         await act(async () => root.render(createElement(Harness, {open: true})))
         const background = window.document.getElementById('background')!

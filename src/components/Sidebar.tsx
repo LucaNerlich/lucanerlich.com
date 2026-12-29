@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, RefObject } from 'react'
 import type { NavNode } from '../lib/content'
 import { folderIdsForRoute, initialCollapsedFolders } from '../lib/nav'
 import { getStorage, setStorage } from '../lib/storage'
@@ -14,6 +14,7 @@ interface SidebarProps {
   currentRoute: string
   open: boolean
   onClose: () => void
+  triggerRef?: RefObject<HTMLElement | null>
 }
 
 /**
@@ -21,14 +22,14 @@ interface SidebarProps {
  * except config `expanded: true`; no active route). First paint / hydrate must
  * match that markup; personalization (active link + collapse prefs) runs after mount.
  */
-export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarProps) {
+export default function Sidebar({ nav, currentRoute, open, onClose, triggerRef }: SidebarProps) {
   const [personalized, setPersonalized] = useState(false)
   const [collapsed, setCollapsed] = useState<Set<string>>(() =>
     initialCollapsedFolders(nav, ''),
   )
   const [mobileViewport, setMobileViewport] = useState(false)
   const asideRef = useRef<HTMLElement>(null)
-  useModalFocus(open && mobileViewport, asideRef, onClose)
+  useModalFocus(open && mobileViewport, asideRef, onClose, triggerRef)
 
   useEffect(() => {
     const media = window.matchMedia('(max-width: 1024px)')

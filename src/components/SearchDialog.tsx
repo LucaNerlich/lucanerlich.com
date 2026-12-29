@@ -1,16 +1,17 @@
 import { useRef } from 'react'
-import type { ReactNode } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import { useModalFocus } from '../lib/useModalFocus'
 
 interface SearchDialogProps {
   hasToc: boolean
   onClose: () => void
+  triggerRef?: RefObject<HTMLElement | null>
   children: ReactNode
 }
 
-export default function SearchDialog({ hasToc, onClose, children }: SearchDialogProps) {
+export default function SearchDialog({ hasToc, onClose, triggerRef, children }: SearchDialogProps) {
   const panelRef = useRef<HTMLDivElement>(null)
-  useModalFocus(true, panelRef, onClose)
+  useModalFocus(true, panelRef, onClose, triggerRef)
 
   return (
     <div

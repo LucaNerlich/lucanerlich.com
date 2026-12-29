@@ -1,7 +1,7 @@
 # docs-renderer engine (vendored)
 
 This site’s build pipeline is the [docs-renderer](https://github.com/LucaNerlich/docs-renderer) engine,
-vendored from commit `c3a575b` ([#38](https://github.com/LucaNerlich/docs-renderer/pull/38):
+vendored from commit `cf2497f` ([#38](https://github.com/LucaNerlich/docs-renderer/pull/38):
 simplified search, Mermaid export menus and build plugins) on top of `828ee53`
 ([#37](https://github.com/LucaNerlich/docs-renderer/pull/37):
 keep raw HTML out of search snippets + search focus ring), `7e3fffe`

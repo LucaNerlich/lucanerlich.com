@@ -62,12 +62,6 @@ export default function SearchPalette({ nav, onClose, navigate }: SearchPaletteP
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape' && query) {
-      event.preventDefault()
-      event.stopPropagation()
-      updateQuery('')
-      return
-    }
     if (!trimmed || results.length === 0) return
     if (event.key === 'Enter' && event.target !== inputRef.current) return
 

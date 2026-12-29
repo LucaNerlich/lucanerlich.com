@@ -107,11 +107,14 @@ export default function MermaidPlayground(): ReactNode {
         useState<DiagramThemeMode>('auto')
     const editorApiRef = useRef<MermaidEditorApi | null>(null)
     const splitRef = useRef<HTMLDivElement>(null)
+    const splitDragCleanupRef = useRef<(() => void) | null>(null)
 
     useEffect(() => {
         setSplitPct(readStoredSplit())
         setDiagramTheme(readStoredTheme())
     }, [])
+
+    useEffect(() => () => splitDragCleanupRef.current?.(), [])
 
     const onHistoryKey = useEffectEvent((event: KeyboardEvent) => {
         const meta = event.metaKey || event.ctrlKey
@@ -135,8 +138,16 @@ export default function MermaidPlayground(): ReactNode {
     }, [])
 
     const startSplitDrag = () => {
+        splitDragCleanupRef.current?.()
         let latest = splitPct
         document.body.classList.add('mp-splitting')
+        const cleanup = () => {
+            window.removeEventListener('pointermove', onMove)
+            window.removeEventListener('pointerup', onUp)
+            window.removeEventListener('pointercancel', onUp)
+            document.body.classList.remove('mp-splitting')
+            splitDragCleanupRef.current = null
+        }
         const onMove = (event: PointerEvent) => {
             const rect = splitRef.current?.getBoundingClientRect()
             if (!rect || rect.width <= 0) return
@@ -144,13 +155,13 @@ export default function MermaidPlayground(): ReactNode {
             setSplitPct(latest)
         }
         const onUp = () => {
-            window.removeEventListener('pointermove', onMove)
-            window.removeEventListener('pointerup', onUp)
-            document.body.classList.remove('mp-splitting')
+            cleanup()
             setStorage(SPLIT_STORAGE_KEY, String(Math.round(latest * 10) / 10))
         }
+        splitDragCleanupRef.current = cleanup
         window.addEventListener('pointermove', onMove)
         window.addEventListener('pointerup', onUp)
+        window.addEventListener('pointercancel', onUp)
     }
 
     const showEditor = () => {
