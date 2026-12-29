@@ -11,6 +11,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.3.2] - 2026-12-29
+
+### Changed
+- Reduced code complexity across the engine, apps, and demos ([#1232](https://github.com/LucaNerlich/lucanerlich.com/pull/1232), about 2,700 product lines and 3 dependencies removed): simpler Mermaid playground builder/parser/state and editor setup, one Splitter URL-state hook and expense form, one Wichteln state/update path, shared payload codec, fewer `useId()` calls, and shared app/demo styles.
+- Vendored docs-renderer [#38](https://github.com/LucaNerlich/docs-renderer/pull/38) (`7d73543`): native search input drops React Spectrum, one lazy-loading helper for search and the lightbox, shared popover Mermaid export menu, YAML frontmatter parsing, single demo registry, and TypeScript build scripts; drops `@react-spectrum/s2`, `unplugin-parcel-macros`, and `gray-matter`.
+- Removed redundant `htmlVersion` remount state ([#1220](https://github.com/LucaNerlich/lucanerlich.com/pull/1220)).
+
+### Fixed
+- Search Escape closes the dialog again, modals restore focus to their opener (including TOC, sidebar, and search), and only the topmost modal handles focus keys.
+- Mermaid playground split-drag cleans up on pointer cancel and unmount.
+
 ## [2.3.1] - 2026-12-23
 
 ### Changed
