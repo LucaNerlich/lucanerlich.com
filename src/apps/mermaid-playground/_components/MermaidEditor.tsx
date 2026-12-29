@@ -26,7 +26,7 @@ import {
     openSearchPanel,
     searchKeymap,
 } from '@codemirror/search'
-import {Compartment, EditorState} from '@codemirror/state'
+import {Compartment, EditorState, Transaction, type Text} from '@codemirror/state'
 import {
     EditorView,
     keymap,
@@ -56,101 +56,116 @@ export type MermaidEditorApi = {
 }
 
 const wrapCompartment = new Compartment()
-const themeCompartment = new Compartment()
 
 const mermaidHighlight = HighlightStyle.define([
     {tag: tags.keyword, color: 'var(--accent)'},
     {tag: tags.heading, color: 'var(--accent)', fontWeight: '700'},
-    {tag: tags.string, color: 'var(--text-muted, var(--custom-muted))'},
+    {tag: [tags.string, tags.operator], color: 'var(--text-muted, var(--custom-muted))'},
     {tag: tags.comment, color: 'var(--text-faint, #888)', fontStyle: 'italic'},
-    {tag: tags.variableName, color: 'var(--text)'},
-    {tag: tags.operator, color: 'var(--text-muted, var(--custom-muted))'},
-    {tag: tags.number, color: 'var(--text)'},
+    {tag: [tags.variableName, tags.number], color: 'var(--text)'},
     {tag: tags.definition(tags.variableName), fontWeight: '650'},
 ])
 
-function buildTheme() {
-    return {
-        '&': {
-            height: '100%',
-            fontSize: '0.88rem',
-            backgroundColor: 'var(--bg-subtle, var(--bg))',
-            color: 'var(--text)',
-        },
-        '.cm-scroller': {
-            fontFamily:
-                'var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace)',
-            lineHeight: '1.45',
-            overflow: 'auto',
-        },
-        '.cm-content': {
-            caretColor: 'var(--accent)',
-            padding: '0.65rem 0',
-            minHeight: '22rem',
-        },
-        '.cm-gutters': {
-            backgroundColor: 'var(--bg-elevated, var(--bg))',
-            color: 'var(--text-muted, var(--custom-muted))',
-            borderRight: '1px solid var(--border)',
-        },
-        '.cm-activeLineGutter': {
-            backgroundColor: 'color-mix(in srgb, var(--accent) 12%, transparent)',
-        },
-        '.cm-activeLine': {
-            backgroundColor: 'color-mix(in srgb, var(--accent) 8%, transparent)',
-        },
-        '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': {
-            backgroundColor:
-                'color-mix(in srgb, var(--accent) 28%, transparent) !important',
-        },
-        '.cm-cursor': {
-            borderLeftColor: 'var(--accent)',
-        },
-        '.cm-panels': {
-            backgroundColor: 'var(--bg-elevated, var(--bg))',
-            color: 'var(--text)',
-            borderTop: '1px solid var(--border)',
-        },
-        '.cm-panels.cm-panels-top': {
-            borderBottom: '1px solid var(--border)',
-            borderTop: 'none',
-        },
-        '.cm-textfield': {
-            background: 'var(--bg-subtle, var(--bg))',
-            border: '1px solid var(--border)',
-            color: 'inherit',
-            borderRadius: '4px',
-        },
-        '.cm-button': {
-            background: 'var(--bg-subtle, var(--bg))',
-            border: '1px solid var(--border)',
-            color: 'inherit',
-            borderRadius: '4px',
-        },
-        '.cm-diagnostic-error': {
-            borderLeftColor: 'var(--danger, #b00020)',
-        },
-        '.cm-lintRange-error': {
-            backgroundImage: 'none',
-            backgroundColor:
-                'color-mix(in srgb, var(--danger, #b00020) 18%, transparent)',
-        },
-        '.cm-foldPlaceholder': {
-            background: 'var(--bg-muted, var(--bg-subtle))',
-            border: 'none',
-            color: 'var(--text-muted)',
-        },
-    }
-}
+const editorTheme = EditorView.theme({
+    '&': {
+        height: '100%',
+        fontSize: '0.88rem',
+        backgroundColor: 'var(--bg-subtle, var(--bg))',
+        color: 'var(--text)',
+    },
+    '.cm-scroller': {
+        fontFamily:
+            'var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace)',
+        lineHeight: '1.45',
+        overflow: 'auto',
+    },
+    '.cm-content': {
+        caretColor: 'var(--accent)',
+        padding: '0.65rem 0',
+        minHeight: '22rem',
+    },
+    '.cm-gutters': {
+        backgroundColor: 'var(--bg-elevated, var(--bg))',
+        color: 'var(--text-muted, var(--custom-muted))',
+        borderRight: '1px solid var(--border)',
+    },
+    '.cm-activeLineGutter': {
+        backgroundColor: 'color-mix(in srgb, var(--accent) 12%, transparent)',
+    },
+    '.cm-activeLine': {
+        backgroundColor: 'color-mix(in srgb, var(--accent) 8%, transparent)',
+    },
+    '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': {
+        backgroundColor:
+            'color-mix(in srgb, var(--accent) 28%, transparent) !important',
+    },
+    '.cm-cursor': {
+        borderLeftColor: 'var(--accent)',
+    },
+    '.cm-panels': {
+        backgroundColor: 'var(--bg-elevated, var(--bg))',
+        color: 'var(--text)',
+        borderTop: '1px solid var(--border)',
+    },
+    '.cm-panels.cm-panels-top': {
+        borderBottom: '1px solid var(--border)',
+        borderTop: 'none',
+    },
+    '.cm-textfield, .cm-button': {
+        background: 'var(--bg-subtle, var(--bg))',
+        border: '1px solid var(--border)',
+        color: 'inherit',
+        borderRadius: '4px',
+    },
+    '.cm-diagnostic-error': {
+        borderLeftColor: 'var(--danger, #b00020)',
+    },
+    '.cm-lintRange-error': {
+        backgroundImage: 'none',
+        backgroundColor:
+            'color-mix(in srgb, var(--danger, #b00020) 18%, transparent)',
+    },
+    '.cm-foldPlaceholder': {
+        background: 'var(--bg-muted, var(--bg-subtle))',
+        border: 'none',
+        color: 'var(--text-muted)',
+    },
+})
+
+const staticExtensions = [
+    lineNumbers(),
+    highlightActiveLineGutter(),
+    highlightActiveLine(),
+    drawSelection(),
+    dropCursor(),
+    rectangularSelection(),
+    crosshairCursor(),
+    history(),
+    foldGutter(),
+    indentOnInput(),
+    bracketMatching(),
+    highlightSelectionMatches(),
+    lintGutter(),
+    mermaid(),
+    syntaxHighlighting(mermaidHighlight),
+    syntaxHighlighting(defaultHighlightStyle, {fallback: true}),
+    keymap.of([
+        ...defaultKeymap,
+        ...historyKeymap,
+        ...foldKeymap,
+        ...searchKeymap,
+        indentWithTab,
+    ]),
+    editorTheme,
+]
 
 function diagnosticsFromError(
-    doc: EditorState['doc'],
+    doc: Text,
     parseError: ParseErrorInfo | null | undefined,
 ): Diagnostic[] {
     if (!parseError?.message) return []
-    const lineCount = doc.lines
     const lineNo = parseError.line
-        ? Math.min(Math.max(1, parseError.line), lineCount)
+        ? Math.min(Math.max(1, parseError.line), doc.lines)
         : 1
     const line = doc.line(lineNo)
     let from = line.from
@@ -158,22 +173,8 @@ function diagnosticsFromError(
     if (parseError.column && parseError.column > 0) {
         from = Math.min(line.from + parseError.column - 1, line.to)
         to = Math.min(from + 1, line.to)
-        if (to <= from) to = line.to
     }
-    if (from === to && line.to > line.from) {
-        to = line.to
-    }
-    if (to <= from) {
-        to = Math.min(from + 1, line.to) || line.to
-    }
-    return [
-        {
-            from,
-            to,
-            severity: 'error',
-            message: parseError.message,
-        },
-    ]
+    return [{from, to, severity: 'error', message: parseError.message}]
 }
 
 export default function MermaidEditor({
@@ -185,7 +186,6 @@ export default function MermaidEditor({
     const hostRef = useRef<HTMLDivElement>(null)
     const viewRef = useRef<EditorView | null>(null)
     const [wrap, setWrap] = useState(true)
-    const applyingExternal = useRef(false)
 
     const emitChange = useEffectEvent((next: string) => {
         onChange(next)
@@ -199,42 +199,18 @@ export default function MermaidEditor({
         const host = hostRef.current
         if (!host) return
 
-        const updateListener = EditorView.updateListener.of((update) => {
-            if (!update.docChanged || applyingExternal.current) return
-            emitChange(update.state.doc.toString())
-        })
-
         const view = new EditorView({
             parent: host,
             state: EditorState.create({
                 doc: value,
                 extensions: [
-                    lineNumbers(),
-                    highlightActiveLineGutter(),
-                    highlightActiveLine(),
-                    drawSelection(),
-                    dropCursor(),
-                    rectangularSelection(),
-                    crosshairCursor(),
-                    history(),
-                    foldGutter(),
-                    indentOnInput(),
-                    bracketMatching(),
-                    highlightSelectionMatches(),
-                    lintGutter(),
-                    mermaid(),
-                    syntaxHighlighting(mermaidHighlight),
-                    syntaxHighlighting(defaultHighlightStyle, {fallback: true}),
-                    keymap.of([
-                        ...defaultKeymap,
-                        ...historyKeymap,
-                        ...foldKeymap,
-                        ...searchKeymap,
-                        indentWithTab,
-                    ]),
+                    staticExtensions,
                     wrapCompartment.of(EditorView.lineWrapping),
-                    themeCompartment.of(EditorView.theme(buildTheme())),
-                    updateListener,
+                    EditorView.updateListener.of((update) => {
+                        if (!update.docChanged) return
+                        if (update.transactions.some((tr) => tr.annotation(Transaction.remote))) return
+                        emitChange(update.state.doc.toString())
+                    }),
                 ],
             }),
         })
@@ -242,16 +218,14 @@ export default function MermaidEditor({
 
         announceReady({
             getSelectionOffsets: () => {
-                const sel = view.state.selection.main
-                return {from: sel.from, to: sel.to}
+                const {from, to} = view.state.selection.main
+                return {from, to}
             },
             insertAtSelection: (text: string) => {
-                const sel = view.state.selection.main
+                const {from, to} = view.state.selection.main
                 view.dispatch({
-                    changes: {from: sel.from, to: sel.to, insert: text},
-                    selection: {
-                        anchor: sel.from + text.length,
-                    },
+                    changes: {from, to, insert: text},
+                    selection: {anchor: from + text.length},
                 })
                 view.focus()
             },
@@ -269,14 +243,10 @@ export default function MermaidEditor({
         if (!view) return
         const current = view.state.doc.toString()
         if (current === value) return
-        applyingExternal.current = true
-        try {
-            view.dispatch({
-                changes: {from: 0, to: current.length, insert: value},
-            })
-        } finally {
-            applyingExternal.current = false
-        }
+        view.dispatch({
+            changes: {from: 0, to: current.length, insert: value},
+            annotations: Transaction.remote.of(true),
+        })
     }, [value])
 
     useEffect(() => {
@@ -286,15 +256,13 @@ export default function MermaidEditor({
         view.dispatch(setDiagnostics(view.state, diagnostics))
     }, [parseError, value])
 
-    useEffect(() => {
-        const view = viewRef.current
-        if (!view) return
-        view.dispatch({
-            effects: wrapCompartment.reconfigure(
-                wrap ? EditorView.lineWrapping : [],
-            ),
+    const toggleWrap = () => {
+        const next = !wrap
+        setWrap(next)
+        viewRef.current?.dispatch({
+            effects: wrapCompartment.reconfigure(next ? EditorView.lineWrapping : []),
         })
-    }, [wrap])
+    }
 
     return (
         <div className={styles.editorShell}>
@@ -316,7 +284,7 @@ export default function MermaidEditor({
                     type="button"
                     className={wrap ? styles.chipActive : styles.chip}
                     aria-pressed={wrap}
-                    onClick={() => setWrap((prev) => !prev)}
+                    onClick={toggleWrap}
                 >
                     Wrap
                 </button>

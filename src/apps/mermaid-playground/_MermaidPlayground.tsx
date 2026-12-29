@@ -1,11 +1,12 @@
 import {
-    useCallback,
     useEffect,
+    useEffectEvent,
     useRef,
     useState,
     type CSSProperties,
     type ReactNode,
 } from 'react'
+import {getStorage, setStorage} from '../../lib/storage'
 import BuilderPanel from './_components/BuilderPanel'
 import DraftsPanel from './_components/DraftsPanel'
 import GalleryPanel from './_components/GalleryPanel'
@@ -24,29 +25,63 @@ import styles from './mermaid-playground.module.css'
 type WorkspaceTab = 'editor' | 'builder' | 'gallery' | 'drafts'
 type MobilePane = 'workspace' | 'preview'
 
+const WORKSPACE_TABS: Array<[WorkspaceTab, string]> = [
+    ['editor', 'Editor'],
+    ['builder', 'Build'],
+    ['gallery', 'Gallery'],
+    ['drafts', 'Drafts'],
+]
+const MOBILE_TABS: Array<[MobilePane, string]> = [
+    ['workspace', 'Edit'],
+    ['preview', 'Preview'],
+]
+
 const SPLIT_STORAGE_KEY = 'lucanerlich-mermaid-playground:split:v1'
 const THEME_STORAGE_KEY = 'lucanerlich-mermaid-playground:diagram-theme:v1'
 const DEFAULT_SPLIT = 48
 
+const clampSplit = (value: number) => Math.min(72, Math.max(28, value))
+
 function readStoredSplit(): number {
-    try {
-        const raw = window.localStorage.getItem(SPLIT_STORAGE_KEY)
-        const value = raw ? Number(raw) : DEFAULT_SPLIT
-        if (!Number.isFinite(value)) return DEFAULT_SPLIT
-        return Math.min(72, Math.max(28, value))
-    } catch {
-        return DEFAULT_SPLIT
-    }
+    const raw = getStorage(SPLIT_STORAGE_KEY)
+    const value = raw ? Number(raw) : DEFAULT_SPLIT
+    return Number.isFinite(value) ? clampSplit(value) : DEFAULT_SPLIT
 }
 
 function readStoredTheme(): DiagramThemeMode {
-    try {
-        const raw = window.localStorage.getItem(THEME_STORAGE_KEY)
-        if (raw === 'light' || raw === 'dark' || raw === 'auto') return raw
-    } catch {
-        // ignore
-    }
-    return 'auto'
+    const raw = getStorage(THEME_STORAGE_KEY)
+    return raw === 'light' || raw === 'dark' ? raw : 'auto'
+}
+
+function Tabs<T extends string>({
+    className,
+    label,
+    tabs,
+    active,
+    onSelect,
+}: {
+    className: string
+    label: string
+    tabs: Array<[T, string]>
+    active: T
+    onSelect: (id: T) => void
+}): ReactNode {
+    return (
+        <div className={className} role="tablist" aria-label={label}>
+            {tabs.map(([id, text]) => (
+                <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active === id}
+                    className={active === id ? styles.chipActive : styles.chip}
+                    onClick={() => onSelect(id)}
+                >
+                    {text}
+                </button>
+            ))}
+        </div>
+    )
 }
 
 export default function MermaidPlayground(): ReactNode {
@@ -72,103 +107,77 @@ export default function MermaidPlayground(): ReactNode {
         useState<DiagramThemeMode>('auto')
     const editorApiRef = useRef<MermaidEditorApi | null>(null)
     const splitRef = useRef<HTMLDivElement>(null)
-    const draggingRef = useRef(false)
-    const splitPctRef = useRef(DEFAULT_SPLIT)
 
     useEffect(() => {
-        const initial = readStoredSplit()
-        setSplitPct(initial)
-        splitPctRef.current = initial
+        setSplitPct(readStoredSplit())
         setDiagramTheme(readStoredTheme())
     }, [])
 
-    useEffect(() => {
-        splitPctRef.current = splitPct
-    }, [splitPct])
+    const onHistoryKey = useEffectEvent((event: KeyboardEvent) => {
+        const meta = event.metaKey || event.ctrlKey
+        if (!meta || event.altKey) return
+        const target = event.target instanceof HTMLElement ? event.target : null
+        if (target?.closest('input, textarea, select, [contenteditable="true"], .cm-editor') || target?.isContentEditable) return
+        const key = event.key.toLowerCase()
+        if (key === 'z' && !event.shiftKey) {
+            event.preventDefault()
+            undo()
+        } else if ((key === 'z' && event.shiftKey) || key === 'y') {
+            event.preventDefault()
+            redo()
+        }
+    })
 
     useEffect(() => {
-        const onKeyDown = (event: KeyboardEvent) => {
-            const meta = event.metaKey || event.ctrlKey
-            if (!meta || event.altKey) return
-            const target = event.target instanceof HTMLElement ? event.target : null
-            if (target?.closest('input, textarea, select, [contenteditable="true"], .cm-editor') || target?.isContentEditable) return
-            const key = event.key.toLowerCase()
-            if (key === 'z' && !event.shiftKey) {
-                event.preventDefault()
-                undo()
-                return
-            }
-            if ((key === 'z' && event.shiftKey) || key === 'y') {
-                event.preventDefault()
-                redo()
-            }
-        }
+        const onKeyDown = (event: KeyboardEvent) => onHistoryKey(event)
         window.addEventListener('keydown', onKeyDown)
         return () => window.removeEventListener('keydown', onKeyDown)
-    }, [undo, redo])
+    }, [])
 
-    useEffect(() => {
+    const startSplitDrag = () => {
+        let latest = splitPct
+        document.body.classList.add('mp-splitting')
         const onMove = (event: PointerEvent) => {
-            if (!draggingRef.current || !splitRef.current) return
-            const rect = splitRef.current.getBoundingClientRect()
-            if (rect.width <= 0) return
-            const next = ((event.clientX - rect.left) / rect.width) * 100
-            const clamped = Math.min(72, Math.max(28, next))
-            splitPctRef.current = clamped
-            setSplitPct(clamped)
+            const rect = splitRef.current?.getBoundingClientRect()
+            if (!rect || rect.width <= 0) return
+            latest = clampSplit(((event.clientX - rect.left) / rect.width) * 100)
+            setSplitPct(latest)
         }
         const onUp = () => {
-            if (!draggingRef.current) return
-            draggingRef.current = false
+            window.removeEventListener('pointermove', onMove)
+            window.removeEventListener('pointerup', onUp)
             document.body.classList.remove('mp-splitting')
-            try {
-                window.localStorage.setItem(
-                    SPLIT_STORAGE_KEY,
-                    String(Math.round(splitPctRef.current * 10) / 10),
-                )
-            } catch {
-                // ignore
-            }
+            setStorage(SPLIT_STORAGE_KEY, String(Math.round(latest * 10) / 10))
         }
         window.addEventListener('pointermove', onMove)
         window.addEventListener('pointerup', onUp)
-        return () => {
-            window.removeEventListener('pointermove', onMove)
-            window.removeEventListener('pointerup', onUp)
+    }
+
+    const showEditor = () => {
+        setTab('editor')
+        setMobilePane('preview')
+    }
+
+    const insertSnippet = (snippet: Snippet) => {
+        const api = editorApiRef.current
+        if (!snippet.fragment) {
+            commit(snippet.source)
+        } else if (api) {
+            const {from} = api.getSelectionOffsets()
+            const prefix = from > 0 && source[from - 1] !== '\n' ? '\n' : ''
+            api.insertAtSelection(`${prefix}${snippet.source}`)
+        } else {
+            commit(`${source.trimEnd()}\n${snippet.source}`)
         }
-    }, [])
+        showEditor()
+        setBanner(null)
+    }
 
-    const insertSnippet = useCallback(
-        (snippet: Snippet) => {
-            if (snippet.fragment) {
-                const api = editorApiRef.current
-                if (api) {
-                    const {from} = api.getSelectionOffsets()
-                    const prefix =
-                        from > 0 && source[from - 1] !== '\n' ? '\n' : ''
-                    api.insertAtSelection(`${prefix}${snippet.source}`)
-                } else {
-                    commit(`${source.trimEnd()}\n${snippet.source}`)
-                }
-            } else {
-                commit(snippet.source)
-            }
-            setTab('editor')
-            setMobilePane('preview')
-            setBanner(null)
-        },
-        [source, commit],
-    )
-
-    const applyBuilder = useCallback(
-        (next: string) => {
-            commit(next)
-            setTab('editor')
-            setMobilePane('preview')
-            setBanner(null)
-        },
-        [commit],
-    )
+    const applyBuilder = (next: string) => {
+        commit(next)
+        showEditor()
+        setBanner(null)
+    }
 
     const handleShare = async () => {
         const result = await copyShareUrl()
@@ -191,11 +200,7 @@ export default function MermaidPlayground(): ReactNode {
         setDiagramTheme((prev) => {
             const next =
                 prev === 'auto' ? 'light' : prev === 'light' ? 'dark' : 'auto'
-            try {
-                window.localStorage.setItem(THEME_STORAGE_KEY, next)
-            } catch {
-                // ignore
-            }
+            setStorage(THEME_STORAGE_KEY, next)
             return next
         })
     }
@@ -251,12 +256,7 @@ export default function MermaidPlayground(): ReactNode {
                         onClick={cycleTheme}
                         title="Diagram theme independent of the site theme"
                     >
-                        Diagram:{' '}
-                        {diagramTheme === 'auto'
-                            ? 'auto'
-                            : diagramTheme === 'light'
-                              ? 'light'
-                              : 'dark'}
+                        Diagram: {diagramTheme}
                     </button>
                     <button
                         type="button"
@@ -305,38 +305,13 @@ export default function MermaidPlayground(): ReactNode {
                 </p>
             ) : null}
 
-            <div
+            <Tabs
                 className={styles.mobileTabs}
-                role="tablist"
-                aria-label="Mobile panes"
-            >
-                <button
-                    type="button"
-                    role="tab"
-                    aria-selected={mobilePane === 'workspace'}
-                    className={
-                        mobilePane === 'workspace'
-                            ? styles.chipActive
-                            : styles.chip
-                    }
-                    onClick={() => setMobilePane('workspace')}
-                >
-                    Edit
-                </button>
-                <button
-                    type="button"
-                    role="tab"
-                    aria-selected={mobilePane === 'preview'}
-                    className={
-                        mobilePane === 'preview'
-                            ? styles.chipActive
-                            : styles.chip
-                    }
-                    onClick={() => setMobilePane('preview')}
-                >
-                    Preview
-                </button>
-            </div>
+                label="Mobile panes"
+                tabs={MOBILE_TABS}
+                active={mobilePane}
+                onSelect={setMobilePane}
+            />
 
             <div
                 className={styles.layout}
@@ -355,35 +330,13 @@ export default function MermaidPlayground(): ReactNode {
                     }
                     aria-label="Editor workspace"
                 >
-                    <div
+                    <Tabs
                         className={styles.workspaceTabs}
-                        role="tablist"
-                        aria-label="Workspace tools"
-                    >
-                        {(
-                            [
-                                ['editor', 'Editor'],
-                                ['builder', 'Build'],
-                                ['gallery', 'Gallery'],
-                                ['drafts', 'Drafts'],
-                            ] as const
-                        ).map(([id, label]) => (
-                            <button
-                                key={id}
-                                type="button"
-                                role="tab"
-                                aria-selected={tab === id}
-                                className={
-                                    tab === id
-                                        ? styles.chipActive
-                                        : styles.chip
-                                }
-                                onClick={() => setTab(id)}
-                            >
-                                {label}
-                            </button>
-                        ))}
-                    </div>
+                        label="Workspace tools"
+                        tabs={WORKSPACE_TABS}
+                        active={tab}
+                        onSelect={setTab}
+                    />
 
                     {tab === 'editor' ? (
                         <MermaidEditor
@@ -409,8 +362,7 @@ export default function MermaidPlayground(): ReactNode {
                             source={source}
                             onLoad={(next) => {
                                 commit(next)
-                                setTab('editor')
-                                setMobilePane('preview')
+                                showEditor()
                             }}
                         />
                     ) : null}
@@ -427,18 +379,13 @@ export default function MermaidPlayground(): ReactNode {
                     tabIndex={0}
                     onPointerDown={(event) => {
                         event.preventDefault()
-                        draggingRef.current = true
-                        document.body.classList.add('mp-splitting')
-                        ;(event.target as HTMLElement).setPointerCapture(
-                            event.pointerId,
-                        )
+                        startSplitDrag()
+                        event.currentTarget.setPointerCapture(event.pointerId)
                     }}
                     onKeyDown={(event) => {
-                        if (event.key === 'ArrowLeft') {
-                            setSplitPct((value) => Math.max(28, value - 2))
-                        } else if (event.key === 'ArrowRight') {
-                            setSplitPct((value) => Math.min(72, value + 2))
-                        }
+                        const delta =
+                            event.key === 'ArrowLeft' ? -2 : event.key === 'ArrowRight' ? 2 : 0
+                        if (delta) setSplitPct((value) => clampSplit(value + delta))
                     }}
                 />
 
