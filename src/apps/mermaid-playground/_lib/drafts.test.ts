@@ -36,4 +36,17 @@ describe('named drafts and fail-soft storage', () => {
         assert.equal(deleteNamedDraft('missing'), false)
         failWrites = false
     })
+
+    it('refuses a 13th draft instead of evicting an existing one', () => {
+        data.clear()
+        failWrites = false
+        for (let i = 0; i < 12; i += 1) {
+            assert.ok(saveNamedDraft(`Draft ${i}`, `flowchart LR\n  A${i} --> B`))
+        }
+        assert.equal(saveNamedDraft('Overflow', 'flowchart LR\n  X --> Y'), null)
+        const names = listNamedDrafts().map((draft) => draft.name).sort()
+        assert.equal(names.length, 12)
+        assert.ok(names.includes('Draft 0'))
+        assert.ok(!names.includes('Overflow'))
+    })
 })
