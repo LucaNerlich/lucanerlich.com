@@ -8,11 +8,11 @@ globals.window = window
 globals.document = window.document
 globals.IS_REACT_ACT_ENVIRONMENT = true
 
-const {act, createElement, Suspense} = await import('react')
+const {act, createElement} = await import('react')
 const {createRoot} = await import('react-dom/client')
-const {createRetryableLazy} = await import('./retryableLazy.ts')
+const {lazyComponent} = await import('../components/LazyComponent.tsx')
 
-describe('createRetryableLazy', () => {
+describe('lazyComponent', () => {
     it('drops a rejected import so a fresh lazy component can load on retry', async () => {
         let failures = 0
         const loader = async () => {
@@ -24,16 +24,14 @@ describe('createRetryableLazy', () => {
                 default: () => createElement('div', null, 'palette loaded'),
             }
         }
-        const retryable = createRetryableLazy(loader)
-        await assert.rejects(() => retryable.load(), /chunk missing/)
-
-        const Lazy = retryable.create()
+        const {Lazy, load} = lazyComponent(loader)
+        await assert.rejects(() => load(), /chunk missing/)
         const container = window.document.createElement('div')
         window.document.body.appendChild(container)
         const root = createRoot(container)
         await act(async () => {
             root.render(
-                createElement(Suspense, {fallback: null}, createElement(Lazy)),
+                createElement(Lazy, {props: {}}),
             )
         })
         await act(async () => {

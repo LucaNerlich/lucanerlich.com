@@ -73,11 +73,11 @@ describe('optimizeImageFile', () => {
             })
             assert.equal(encoded, null, 'emitted bytes are already optimized')
 
-            const variant = [...assets.variants.entries()][0]
+            const variant = [...assets.files.entries()].find(([name]) => name.endsWith('.lightbox.webp'))
             assert.ok(variant, 'lightbox variant registered')
             const [variantName, variantSource] = variant
             const variantHash = createHash('sha256')
-                .update(variantSource.source)
+                .update(variantSource)
                 .digest('hex')
                 .slice(0, 10)
             assert.ok(variantName.includes(`-${variantHash}.lightbox.webp`))

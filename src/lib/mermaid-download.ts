@@ -15,13 +15,6 @@ import { triggerDownload } from './download'
 
 export { triggerDownload }
 
-const ENHANCED = 'data-mermaid-download'
-const BAR_CLASS = 'mermaid-download-bar'
-const MENU_CLASS = 'mermaid-export-menu'
-const TRIGGER_CLASS = 'mermaid-download'
-const PANEL_CLASS = 'mermaid-export-panel'
-const ITEM_CLASS = 'mermaid-export-item'
-
 const THEME_VARS = [
     '--pele-bg',
     '--pele-fg',
@@ -38,94 +31,6 @@ const THEME_VARS = [
     '--pele-fg-on-dark',
 ] as const
 
-const DOWNLOAD_ICON =
-    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>'
-
-const COPY_ICON =
-    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
-
-const CHEVRON_ICON =
-    '<svg class="mermaid-export-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>'
-
-type ExportAction = {
-    label: string
-    ariaLabel: string
-    run: (figure: HTMLElement, index: number) => void | Promise<void>
-}
-
-type ExportMenu = {
-    id: string
-    label: string
-    ariaLabel: string
-    icon: string
-    items: ExportAction[]
-}
-
-/** One bar with Download + Copy menus (not a flat row of format buttons). */
-function articleMenus(figure: HTMLElement): ExportMenu[] {
-    const source = readMermaidSource(figure)
-
-    const downloadItems: ExportAction[] = [
-        {
-            label: 'PNG',
-            ariaLabel: 'Download diagram as PNG',
-            run: (target, index) => downloadMermaidPng(target, index),
-        },
-        {
-            label: 'SVG',
-            ariaLabel: 'Download diagram as SVG',
-            run: (target, index) => downloadMermaidSvg(target, index),
-        },
-    ]
-    if (source !== null) {
-        downloadItems.push({
-            label: '.mmd',
-            ariaLabel: 'Download Mermaid source',
-            run: (_target, index) => downloadMermaidSource(source, index),
-        })
-    }
-
-    const copyItems: ExportAction[] = []
-    if (source !== null) {
-        copyItems.push({
-            label: 'Mermaid',
-            ariaLabel: 'Copy Mermaid source to clipboard',
-            run: async () => {
-                await copyMermaidSource(source)
-            },
-        })
-    }
-    copyItems.push(
-        {
-            label: 'SVG',
-            ariaLabel: 'Copy diagram SVG to clipboard',
-            run: (target) => copyMermaidSvg(target),
-        },
-        {
-            label: 'PNG',
-            ariaLabel: 'Copy diagram PNG to clipboard',
-            run: (target) => copyMermaidPng(target),
-        },
-    )
-
-    return [
-        {
-            id: 'download',
-            label: 'Download',
-            ariaLabel: 'Download diagram',
-            icon: DOWNLOAD_ICON,
-            items: downloadItems,
-        },
-        {
-            id: 'copy',
-            label: 'Copy',
-            ariaLabel: 'Copy diagram',
-            icon: COPY_ICON,
-            items: copyItems,
-        },
-    ]
-}
-
 /**
  * Pin a menu panel with `position: fixed` so ancestor `overflow` (e.g.
  * `.mermaid-diagram { overflow-x: auto }`) cannot clip it. Flips above the
@@ -135,12 +40,6 @@ export function placeMermaidExportPanel(
     trigger: HTMLElement,
     panel: HTMLElement,
 ): void {
-    panel.style.position = 'fixed'
-    panel.style.right = 'auto'
-    panel.style.bottom = 'auto'
-    panel.style.zIndex = '1000'
-
-    // Measure after making the panel layout-visible (caller removes `hidden`).
     const triggerRect = trigger.getBoundingClientRect()
     const panelRect = panel.getBoundingClientRect()
     const gap = 4
@@ -162,185 +61,6 @@ export function placeMermaidExportPanel(
 
     panel.style.top = `${Math.round(top)}px`
     panel.style.left = `${Math.round(left)}px`
-}
-
-/** Clear inline placement set by `placeMermaidExportPanel`. */
-export function clearMermaidExportPanel(panel: HTMLElement): void {
-    panel.style.position = ''
-    panel.style.top = ''
-    panel.style.left = ''
-    panel.style.right = ''
-    panel.style.bottom = ''
-    panel.style.zIndex = ''
-}
-
-function setMenuOpen(
-    menu: HTMLElement,
-    trigger: HTMLButtonElement,
-    panel: HTMLElement,
-    open: boolean,
-): void {
-    menu.classList.toggle('is-open', open)
-    trigger.setAttribute('aria-expanded', open ? 'true' : 'false')
-    if (open) {
-        panel.removeAttribute('hidden')
-        placeMermaidExportPanel(trigger, panel)
-    } else {
-        panel.setAttribute('hidden', '')
-        clearMermaidExportPanel(panel)
-    }
-}
-
-function closeMenusInBar(bar: HTMLElement, except?: HTMLElement): void {
-    for (const menu of bar.querySelectorAll<HTMLElement>(`.${MENU_CLASS}`)) {
-        if (except && menu === except) continue
-        const trigger = menu.querySelector<HTMLButtonElement>(`.${TRIGGER_CLASS}`)
-        const panel = menu.querySelector<HTMLElement>(`.${PANEL_CLASS}`)
-        if (trigger && panel) setMenuOpen(menu, trigger, panel, false)
-    }
-}
-
-function mountExportMenu(
-    bar: HTMLElement,
-    figure: HTMLElement,
-    index: number,
-    menuDef: ExportMenu,
-): () => void {
-    const doc = figure.ownerDocument
-    const menu = doc.createElement('div')
-    menu.className = MENU_CLASS
-    menu.dataset.menu = menuDef.id
-
-    const trigger = doc.createElement('button')
-    trigger.type = 'button'
-    trigger.className = TRIGGER_CLASS
-    trigger.setAttribute('aria-haspopup', 'menu')
-    trigger.setAttribute('aria-expanded', 'false')
-    trigger.setAttribute('aria-label', menuDef.ariaLabel)
-    trigger.title = menuDef.label
-    trigger.innerHTML = `${menuDef.icon}<span class="mermaid-download-label">${menuDef.label}</span>${CHEVRON_ICON}`
-
-    const panel = doc.createElement('div')
-    panel.className = PANEL_CLASS
-    panel.setAttribute('role', 'menu')
-    panel.setAttribute('aria-label', menuDef.ariaLabel)
-    panel.setAttribute('hidden', '')
-
-    const itemCleanups: Array<() => void> = []
-    for (const action of menuDef.items) {
-        const item = doc.createElement('button')
-        item.type = 'button'
-        item.className = ITEM_CLASS
-        item.setAttribute('role', 'menuitem')
-        item.setAttribute('aria-label', action.ariaLabel)
-        item.textContent = action.label
-
-        const onItemClick = (event: Event) => {
-            event.preventDefault()
-            event.stopPropagation()
-            setMenuOpen(menu, trigger, panel, false)
-            void Promise.resolve()
-                .then(() => action.run(figure, index))
-                .catch((error) => {
-                    console.error('[mermaid-download]', error)
-                    trigger.setAttribute('aria-invalid', 'true')
-                    window.setTimeout(() => trigger.removeAttribute('aria-invalid'), 2000)
-                })
-        }
-
-        item.addEventListener('click', onItemClick)
-        panel.append(item)
-        itemCleanups.push(() => {
-            item.removeEventListener('click', onItemClick)
-            item.remove()
-        })
-    }
-
-    const onTriggerClick = (event: Event) => {
-        event.preventDefault()
-        event.stopPropagation()
-        const willOpen = trigger.getAttribute('aria-expanded') !== 'true'
-        closeMenusInBar(bar, menu)
-        setMenuOpen(menu, trigger, panel, willOpen)
-    }
-
-    trigger.addEventListener('click', onTriggerClick)
-    menu.append(trigger, panel)
-    bar.append(menu)
-
-    return () => {
-        trigger.removeEventListener('click', onTriggerClick)
-        for (const dispose of itemCleanups) dispose()
-        menu.remove()
-    }
-}
-
-// ------------------------------------------------------------------
-// Public API
-// ------------------------------------------------------------------
-
-/**
- * Find `.mermaid-diagram` figures under `root` and attach export controls
- * to each. Idempotent. Returns a disposer that removes the controls.
- */
-export function enhanceMermaidDiagrams(root: ParentNode): () => void {
-    const figures = root.querySelectorAll<HTMLElement>('figure.mermaid-diagram')
-    const cleanups: Array<() => void> = []
-
-    figures.forEach((figure, index) => {
-        if (figure.hasAttribute(ENHANCED)) return
-        const svg = figure.querySelector(':scope > svg.pele, :scope > svg')
-        if (!(svg instanceof SVGSVGElement)) return
-
-        figure.setAttribute(ENHANCED, '')
-        if (getComputedStyle(figure).position === 'static') {
-            figure.style.position = 'relative'
-        }
-
-        const bar = figure.ownerDocument.createElement('div')
-        bar.className = BAR_CLASS
-        bar.setAttribute('role', 'group')
-        bar.setAttribute('aria-label', 'Diagram export')
-
-        const menuCleanups = articleMenus(figure).map((menuDef) =>
-            mountExportMenu(bar, figure, index, menuDef),
-        )
-
-        const onDocumentPointer = (event: Event) => {
-            const target = event.target
-            if (!(target instanceof Node) || bar.contains(target)) return
-            closeMenusInBar(bar)
-        }
-        const onDocumentKeydown = (event: Event) => {
-            if (!(event instanceof KeyboardEvent) || event.key !== 'Escape') return
-            closeMenusInBar(bar)
-        }
-        // Fixed panels track the viewport; close on scroll/resize so they
-        // never float detached from the trigger after layout moves.
-        const onViewportChange = () => closeMenusInBar(bar)
-        figure.ownerDocument.addEventListener('pointerdown', onDocumentPointer)
-        figure.ownerDocument.addEventListener('keydown', onDocumentKeydown)
-        figure.ownerDocument.defaultView?.addEventListener('resize', onViewportChange)
-        figure.ownerDocument.addEventListener('scroll', onViewportChange, true)
-
-        // After the SVG (and optional source script) so Pele zoom still
-        // sees svg as firstElementChild.
-        figure.append(bar)
-
-        cleanups.push(() => {
-            figure.ownerDocument.removeEventListener('pointerdown', onDocumentPointer)
-            figure.ownerDocument.removeEventListener('keydown', onDocumentKeydown)
-            figure.ownerDocument.defaultView?.removeEventListener('resize', onViewportChange)
-            figure.ownerDocument.removeEventListener('scroll', onViewportChange, true)
-            for (const dispose of menuCleanups) dispose()
-            bar.remove()
-            figure.removeAttribute(ENHANCED)
-        })
-    })
-
-    return () => {
-        for (const dispose of cleanups) dispose()
-    }
 }
 
 function requireDiagramSvg(figure: HTMLElement): SVGSVGElement {
@@ -527,8 +247,6 @@ export async function svgToPngBlob(
         URL.revokeObjectURL(url)
     }
 }
-
-
 
 // ------------------------------------------------------------------
 // Internals

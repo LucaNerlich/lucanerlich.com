@@ -17,8 +17,6 @@ export interface DocsPage {
   html?: string
   headings: TocHeading[]
   breadcrumb: Breadcrumb[]
-  source: string
-  hidden: boolean
 }
 
 export interface NavPage {
@@ -48,12 +46,6 @@ export type NavNode = NavPage | NavFolder
 export interface SiteConfig {
   title: string
   description: string
-}
-
-export interface DocsData {
-  site: SiteConfig
-  nav: NavNode[]
-  pageMap: Record<string, DocsPage>
 }
 
 export interface SearchItem {

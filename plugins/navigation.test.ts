@@ -15,27 +15,19 @@ function page(rel: string, title: string): Pages[number] {
       : '/'
     : `/${segments.join('/')}`
   return {
-    raw: {
-      absPath: `/docs/${rel}`,
-      rel,
-      route,
-      segments,
-      folderSegments,
-      isIndex,
-      title,
-      description: '',
-      order: 1000,
-      draft: false,
-      hidden: false,
-      searchable: true,
-      body: '',
-      markdown: '',
-      anchors: [],
-    },
-    html: '',
-    headings: [],
-    chunks: [],
+    rel,
+    route,
+    folderSegments,
+    isIndex,
+    title,
     description: '',
+    order: 1000,
+    draft: false,
+    hidden: false,
+    searchable: true,
+    body: '',
+    markdown: '',
+    anchors: [],
   }
 }
 

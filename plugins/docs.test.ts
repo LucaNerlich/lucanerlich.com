@@ -54,7 +54,7 @@ describe('draft index links', () => {
         '---\ntitle: Other\n---\n\n[Guides](guides/)\n\n[Published](published/)\n',
       )
       const warnings: string[] = []
-      const model = await buildDocs(root, {}, {warn: (message) => warnings.push(message)}, '/', null)
+      const model = await buildDocs(root, {warn: (message) => warnings.push(message)}, '/', null)
       assert.ok(
         warnings.some((warning) =>
           warning.includes('other.md: link points to a draft page (guides/)'),

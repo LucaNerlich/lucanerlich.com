@@ -1,50 +1,27 @@
-import { Component, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { createElement, type ComponentType } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { nav, pageMap, site } from 'virtual:docs'
 import ContentLightbox from './components/ContentLightbox'
-import Sidebar from './components/Sidebar'; import { createNavSequence } from './lib/navSequence'
+import { lazyComponent } from './components/LazyComponent'
+import SearchDialog, { SearchStatus } from './components/SearchDialog'
+import Sidebar from './components/Sidebar'
 import SiteFooter from './components/SiteFooter'
-import SearchLoading from './components/SearchLoading'
 import Toc from './components/Toc'
 import Topbar from './components/Topbar'
 import { ArrowIcon, HomeIcon } from './components/Icons'
-import { demoLoaders, isDemoName } from './demos/registry'
-import { mountIslands } from './lib/mountIslands'
+import { enhanceMermaidDiagrams } from './components/MermaidExportBar'
+import { loadDemo } from './demos/load'
+import { isDemoName } from './demos/registry'
 import type { DocsPage, NavPage } from './lib/content'
 import { flattenNav } from './lib/nav'
-import { planPopState } from './lib/popstate'
-import { enhanceMermaidDiagrams } from './lib/mermaid-download'
 import { ensurePageHtml, resolvePageHtml } from './lib/page-html'
 import { normalizePath } from './lib/path'
-import { createRetryableLazy } from './lib/retryableLazy'
-import { useModalFocus } from './lib/useModalFocus'
 import { getStorage, setStorage } from './lib/storage'
 import { trackUmamiPageview } from './umami.ts'
 
-const paletteLoader = createRetryableLazy(() => import('./components/SearchPalette'))
-const createLazySearchPalette = paletteLoader.create
-
-interface PaletteErrorBoundaryProps {
-  onError: () => void
-  children: ReactNode
-}
-
-class PaletteErrorBoundary extends Component<PaletteErrorBoundaryProps, { failed: boolean }> {
-  state = { failed: false }
-
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-
-  componentDidCatch() {
-    this.props.onError()
-  }
-
-  render() {
-    return this.state.failed ? null : this.props.children
-  }
-}
+const { Lazy: SearchPalette, prefetch: prefetchSearchPalette } = lazyComponent(
+  () => import('./components/SearchPalette'),
+)
 
 const flatPages = flattenNav(nav)
 
@@ -60,31 +37,19 @@ interface RouteState {
 export default function App({ initialPath }: AppProps) {
   const [route, setRoute] = useState<RouteState>(() => initialRoute(initialPath))
   const routeRef = useRef(route)
-  const navSeq = useRef(createNavSequence())
-  const applyRoute = useCallback((next: RouteState) => {
+  const navSeq = useRef(0)
+  const applyRoute = (next: RouteState) => {
     routeRef.current = next
     setRoute(next)
-  }, [])
+  }
   const [searchOpen, setSearchOpen] = useState(false)
-  const [SearchPalette, setSearchPalette] = useState(createLazySearchPalette)
-  const [paletteError, setPaletteError] = useState(false)
-  const palettePanelRef = useRef<HTMLDivElement>(null)
-  useModalFocus(searchOpen && paletteError, palettePanelRef, () =>
-    setSearchOpen(false),
-  )
-  const openSearch = useCallback(() => {
-    setPaletteError(false)
-    setSearchOpen(true)
-  }, [])
-  const prefetchSearchPalette = useCallback(() => {
-    void paletteLoader.load().catch(() => {})
-  }, [])
+  const closeSearch = () => setSearchOpen(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [scheme, setScheme] = useState<'light' | 'dark'>('light')
 
   const page = pageMap[route.pathname]
 
-  const navigate = useCallback((to: string) => {
+  const navigate = (to: string) => {
     if (typeof window === 'undefined') return
 
     const url = new URL(to, window.location.href)
@@ -95,7 +60,7 @@ export default function App({ initialPath }: AppProps) {
 
     const pathname = normalizePath(url.pathname)
     const currentPath = normalizePath(window.location.pathname)
-    const seq = navSeq.current.next()
+    const seq = ++navSeq.current
     const finish = () => {
       window.history.pushState(null, '', `${pathname}${url.search}${url.hash}`)
       applyRoute({ pathname, hash: url.hash })
@@ -112,10 +77,10 @@ export default function App({ initialPath }: AppProps) {
     if (pageMap[pathname]) {
       void ensurePageHtml(pathname)
         .then(() => {
-          if (navSeq.current.isCurrent(seq)) finish()
+          if (seq === navSeq.current) finish()
         })
         .catch(() => {
-          if (navSeq.current.isCurrent(seq)) {
+          if (seq === navSeq.current) {
             window.location.assign(`${pathname}${url.search}${url.hash}`)
           }
         })
@@ -123,7 +88,7 @@ export default function App({ initialPath }: AppProps) {
     }
 
     finish()
-  }, [applyRoute])
+  }
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -142,25 +107,20 @@ export default function App({ initialPath }: AppProps) {
     const onPopState = () => {
       const pathname = normalizePath(window.location.pathname)
       const hash = window.location.hash
-      const plan = planPopState(
-        routeRef.current,
-        pathname,
-        hash,
-        Boolean(pageMap[pathname]),
-      )
-      const seq = navSeq.current.next()
-      if (plan.kind === 'same') {
-        if (plan.nextHash !== null) applyRoute({ pathname, hash })
+      const seq = ++navSeq.current
+      const current = routeRef.current
+      if (current.pathname === pathname) {
+        if (current.hash !== hash) applyRoute({ pathname, hash })
         setSidebarOpen(false)
         return
       }
-      if (plan.kind === 'fetch') {
+      if (pageMap[pathname]) {
         void ensurePageHtml(pathname)
           .catch(() => {
             // Keep the route update even if content reload fails.
           })
           .finally(() => {
-            if (!navSeq.current.isCurrent(seq)) return
+            if (seq !== navSeq.current) return
             applyRoute({ pathname, hash })
             setSidebarOpen(false)
           })
@@ -172,7 +132,7 @@ export default function App({ initialPath }: AppProps) {
     }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
-  }, [applyRoute])
+  }, [])
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -187,6 +147,8 @@ export default function App({ initialPath }: AppProps) {
     }
     window.scrollTo(0, 0)
   }, [route])
+
+  const onLinkClick = useEffectEvent(navigate)
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
@@ -216,12 +178,12 @@ export default function App({ initialPath }: AppProps) {
       if (!pageMap[normalizePath(url.pathname)]) return
 
       event.preventDefault()
-      navigate(`${url.pathname}${url.search}${url.hash}`)
+      onLinkClick(`${url.pathname}${url.search}${url.hash}`)
     }
 
     document.addEventListener('click', onClick)
     return () => document.removeEventListener('click', onClick)
-  }, [navigate])
+  }, [])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -232,25 +194,19 @@ export default function App({ initialPath }: AppProps) {
 
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
-        if (searchOpen) setSearchOpen(false)
-        else openSearch()
+        setSearchOpen((open) => !open)
         return
       }
 
       if (!editable && event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey) {
         event.preventDefault()
-        openSearch()
-      }
-
-      if (searchOpen && paletteError && event.key === 'Escape') {
-        event.preventDefault()
-        setSearchOpen(false)
+        setSearchOpen(true)
       }
     }
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [searchOpen, paletteError, openSearch])
+  }, [])
 
   useEffect(() => {
     if (!searchOpen && !sidebarOpen) return
@@ -282,7 +238,6 @@ export default function App({ initialPath }: AppProps) {
     // stored preference after hydration.
     setScheme(next)
     document.documentElement.dataset.theme = next
-    document.documentElement.dataset.colorScheme = next
   }, [])
 
   useEffect(() => {
@@ -299,11 +254,9 @@ export default function App({ initialPath }: AppProps) {
   }, [route.pathname])
 
   const toggleScheme = () => {
-
     setScheme((current) => {
       const next = current === 'dark' ? 'light' : 'dark'
       document.documentElement.dataset.theme = next
-      document.documentElement.dataset.colorScheme = next
       setStorage('docs-color-scheme', next)
       return next
     })
@@ -320,15 +273,12 @@ export default function App({ initialPath }: AppProps) {
   const showToc = Boolean(page?.headings.length) && !appsRoute
 
   return (
-    <div
-      className={`docs-shell${appsRoute ? ' is-apps' : ''}`}
-      data-color-scheme={scheme}
-    >
+    <div className={`docs-shell${appsRoute ? ' is-apps' : ''}`}>
       <Topbar
         siteTitle={site.title}
         scheme={scheme}
         onOpenSidebar={() => setSidebarOpen(true)}
-        onOpenSearch={openSearch}
+        onOpenSearch={() => setSearchOpen(true)}
         onPrefetchSearch={prefetchSearchPalette}
         onToggleScheme={toggleScheme}
       />
@@ -360,57 +310,15 @@ export default function App({ initialPath }: AppProps) {
 
       <SiteFooter />
 
-      {searchOpen && paletteError ? (
-        <div className={`search-overlay${showToc ? ' has-toc' : ''}`}>
-          <div
-            ref={palettePanelRef}
-            className="search-palette"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Search documentation"
-          >
-            <div className="search-palette-body">
-              <p className="search-message" role="alert">
-                Search couldn't be loaded. Check your connection and try again.
-              </p>
-              <button
-                type="button"
-                autoFocus
-                onClick={() => setSearchOpen(false)}
-              >
-                Close
-              </button>
-              <button type="button" onClick={() => window.location.reload()}>
-                Reload
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : searchOpen ? (
-        <PaletteErrorBoundary
-          onError={() => {
-            setPaletteError(true)
-            setSearchPalette(() => createLazySearchPalette())
-          }}
-        >
-          <Suspense
-            fallback={
-              <SearchLoading
-                showToc={showToc}
-                onClose={() => setSearchOpen(false)}
-              />
-            }
-          >
-            <SearchPalette
-              open={searchOpen}
-              nav={nav}
-              hasToc={showToc}
-              onClose={() => setSearchOpen(false)}
-              navigate={navigate}
-            />
-          </Suspense>
-        </PaletteErrorBoundary>
-      ) : null}
+      {searchOpen && (
+        <SearchDialog hasToc={showToc} onClose={closeSearch}>
+          <SearchPalette
+            props={{ nav, onClose: closeSearch, navigate }}
+            fallback={<SearchStatus onClose={closeSearch} />}
+            error={<SearchStatus failed onClose={closeSearch} />}
+          />
+        </SearchDialog>
+      )}
     </div>
   )
 }
@@ -456,24 +364,21 @@ function Article({ page, previous, next, appsLayout = false }: ArticleProps) {
     const roots: Root[] = []
     const disposeMermaid = enhanceMermaidDiagrams(container)
 
-    const items = Array.from(container.querySelectorAll<HTMLElement>('[data-demo]'))
-      .map((element) => ({ element, name: element.dataset.demo }))
-      .filter(
-        (item): item is { element: HTMLElement; name: string } =>
-          Boolean(item.name && isDemoName(item.name)),
-      )
-    void mountIslands(items, {
-      load: (name) => demoLoaders[name as keyof typeof demoLoaders](),
-      shouldCancel: () => cancelled,
-      mount: ({ element }, Component) => {
-        const root = createRoot(element)
-        roots.push(root)
-        root.render(createElement(Component as ComponentType))
-      },
-      onError: (name, error) => {
-        console.error(`[docs] Failed to mount demo "${name}"`, error)
-      },
-    })
+    void (async () => {
+      for (const element of container.querySelectorAll<HTMLElement>('[data-demo]')) {
+        const name = element.dataset.demo
+        if (!name || !isDemoName(name)) continue
+        try {
+          const Component = await loadDemo(name)
+          if (cancelled) return
+          const root = createRoot(element)
+          roots.push(root)
+          root.render(<Component />)
+        } catch (error) {
+          console.error(`[docs] Failed to mount demo "${name}"`, error)
+        }
+      }
+    })()
 
     return () => {
       cancelled = true

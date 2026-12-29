@@ -1,5 +1,5 @@
 /** Escape text for safe interpolation into HTML markup. */
-export function escapeHtml(value) {
+export function escapeHtml(value: unknown): string {
   return String(value)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')

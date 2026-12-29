@@ -32,15 +32,18 @@ export function allFolderIds(nodes: NavNode[]): string[] {
 }
 
 /**
- * Folder ids to open for a folder index route: the folder itself plus every
- * ancestor folder, so its landing page is visible in the sidebar.
+ * Folder ids to open for a route: every ancestor folder, plus the folder
+ * itself when the route is a folder index page.
  */
 export function folderIdsForRoute(nodes: NavNode[], route: string): string[] {
   if (!route) return []
 
   const walk = (items: NavNode[], ancestors: string[]): string[] | null => {
     for (const node of items) {
-      if (node.type !== 'folder') continue
+      if (node.type === 'page') {
+        if (node.route === route) return ancestors
+        continue
+      }
       const path = [...ancestors, node.id]
       if (node.route === route) return path
       const found = walk(node.children, path)
@@ -50,26 +53,6 @@ export function folderIdsForRoute(nodes: NavNode[], route: string): string[] {
   }
 
   return walk(nodes, []) ?? []
-}
-
-export function ancestorFolderIds(nodes: NavNode[], route: string): string[] {
-  const result: string[] = []
-
-  const walk = (items: NavNode[]): boolean => {
-    for (const node of items) {
-      if (node.type === 'page' && node.route === route) return true
-      if (node.type === 'folder') {
-        if (walk(node.children)) {
-          result.unshift(node.id)
-          return true
-        }
-      }
-    }
-    return false
-  }
-
-  walk(nodes)
-  return result
 }
 
 /** Folder ids marked `expanded: true` in their config.yaml. */
@@ -93,7 +76,6 @@ export function defaultExpandedFolderIds(nodes: NavNode[]): string[] {
  */
 export function initialCollapsedFolders(nodes: NavNode[], route: string): Set<string> {
   const open = new Set([
-    ...ancestorFolderIds(nodes, route),
     ...folderIdsForRoute(nodes, route),
     ...defaultExpandedFolderIds(nodes),
   ])

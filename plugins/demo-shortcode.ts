@@ -1,7 +1,7 @@
 import { toString as mdastToString } from 'mdast-util-to-string'
 import { visit } from 'unist-util-visit'
 import type { Html, Paragraph, Root, Text } from 'mdast'
-import { DEMO_NAMES } from '../src/demos/names.ts'
+import { DEMO_MODULES } from '../src/demos/registry.ts'
 
 /** Sole-paragraph form: `{{demo:CounterDemo}}` */
 export const DEMO_SHORTCODE_RE = /^\{\{demo:([A-Za-z][A-Za-z0-9]*)\}\}$/
@@ -10,7 +10,7 @@ export const DEMO_SHORTCODE_RE = /^\{\{demo:([A-Za-z][A-Za-z0-9]*)\}\}$/
 export const DEMO_SHORTCODE_ANY_RE = /\{\{demo:([A-Za-z][A-Za-z0-9]*)\}\}/
 
 export function knownDemoNames(): ReadonlySet<string> {
-  return new Set<string>(DEMO_NAMES)
+  return new Set(Object.keys(DEMO_MODULES))
 }
 
 export function demoPlaceholderHtml(name: string): string {

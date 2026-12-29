@@ -5,8 +5,8 @@ import {
   CHROME_SIDEBAR_PATH,
   CHROME_TOPBAR_PATH,
   replaceChromeWithIncludes,
-} from './chrome-ssi.mjs'
-import { inject } from './prerender-inject.mjs'
+} from './chrome-ssi.ts'
+import { inject } from './prerender-inject.ts'
 
 const root = process.cwd()
 const distDir = path.resolve(root, process.env.DOCS_DIST_DIR ?? 'dist')
@@ -70,7 +70,3 @@ console.log(
   `Prerendered ${written} documentation pages to ${path.relative(root, distDir)}/ ` +
     `(shared chrome → assets/chrome/)`,
 )
-
-
-
-

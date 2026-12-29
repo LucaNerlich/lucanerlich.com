@@ -9,7 +9,7 @@ export const CHROME_SIDEBAR_INCLUDE = `<!--#include virtual="${CHROME_SIDEBAR_PA
  * Replace exact shared chrome markup with SSI include directives.
  * Throws if the page body does not contain the shared fragments (hydrate/SSR drift).
  */
-export function replaceChromeWithIncludes(body, chrome) {
+export function replaceChromeWithIncludes(body: string, chrome: { topbar: string; sidebar: string }): string {
   if (!body.includes(chrome.topbar)) {
     throw new Error('Prerender body is missing shared topbar chrome; cannot emit SSI include')
   }
@@ -23,7 +23,7 @@ export function replaceChromeWithIncludes(body, chrome) {
 }
 
 /** Expand nginx-style `<!--#include virtual="..." -->` using a file reader. */
-export async function expandSsiIncludes(html, readVirtual) {
+export async function expandSsiIncludes(html: string, readVirtual: (virtual: string) => Promise<string>): Promise<string> {
   const pattern = /<!--#include\s+virtual="([^"]+)"\s*-->/g
   let result = html
   let guard = 0
@@ -35,7 +35,7 @@ export async function expandSsiIncludes(html, readVirtual) {
       throw new Error('SSI include expansion exceeded depth limit')
     }
 
-    const parts = []
+    const parts: string[] = []
     let lastIndex = 0
     for (const match of result.matchAll(pattern)) {
       const virtual = match[1]

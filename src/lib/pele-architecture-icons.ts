@@ -31,9 +31,6 @@ export const PELE_ARCHITECTURE_ICON_NAMES = [
     'blank',
 ] as const
 
-export type PeleArchitectureIconName =
-    (typeof PELE_ARCHITECTURE_ICON_NAMES)[number]
-
 /** Trusted SVG markup for a Pele architecture icon name, or null if unknown. */
 export function peleArchitectureIcon(
     name: string,

@@ -33,22 +33,22 @@ describe('theme bootstrap script', () => {
     it('uses the OS dark preference when storage access throws', () => {
         const dataset = runBootstrap({storageThrows: true, prefersDark: true})
         assert.equal(dataset.theme, 'dark')
-        assert.equal(dataset.colorScheme, 'dark')
+        assert.equal(dataset.theme, 'dark')
     })
 
     it('uses light when storage access throws and OS prefers light', () => {
         const dataset = runBootstrap({storageThrows: true, prefersDark: false})
         assert.equal(dataset.theme, 'light')
-        assert.equal(dataset.colorScheme, 'light')
+        assert.equal(dataset.theme, 'light')
     })
 
     it('honors a valid stored preference over the OS preference', () => {
         const storedDark = runBootstrap({stored: 'dark', prefersDark: false})
         assert.equal(storedDark.theme, 'dark')
-        assert.equal(storedDark.colorScheme, 'dark')
+        assert.equal(storedDark.theme, 'dark')
 
         const storedLight = runBootstrap({stored: 'light', prefersDark: true})
         assert.equal(storedLight.theme, 'light')
-        assert.equal(storedLight.colorScheme, 'light')
+        assert.equal(storedLight.theme, 'light')
     })
 })

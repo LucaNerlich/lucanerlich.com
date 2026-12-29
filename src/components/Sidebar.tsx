@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { NavNode } from '../lib/content'
-import {
-  ancestorFolderIds,
-  folderIdsForRoute,
-  initialCollapsedFolders,
-} from '../lib/nav'
+import { folderIdsForRoute, initialCollapsedFolders } from '../lib/nav'
 import { getStorage, setStorage } from '../lib/storage'
 import { useModalFocus } from '../lib/useModalFocus'
 import { ChevronIcon, CloseIcon } from './Icons'
@@ -64,10 +60,7 @@ export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarPro
       // Ignore malformed storage.
     }
 
-    for (const id of [
-      ...ancestorFolderIds(nav, currentRoute),
-      ...folderIdsForRoute(nav, currentRoute),
-    ]) {
+    for (const id of folderIdsForRoute(nav, currentRoute)) {
       next.delete(id)
     }
     setCollapsed(next)
@@ -85,12 +78,7 @@ export default function Sidebar({ nav, currentRoute, open, onClose }: SidebarPro
   }
 
   const activeRoute = personalized ? currentRoute : ''
-  const activeFolders = personalized
-    ? new Set([
-        ...ancestorFolderIds(nav, currentRoute),
-        ...folderIdsForRoute(nav, currentRoute),
-      ])
-    : new Set<string>()
+  const activeFolders = new Set(folderIdsForRoute(nav, activeRoute))
 
   return (
     <>

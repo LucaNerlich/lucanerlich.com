@@ -33,13 +33,13 @@ Includes (since `54d518a`):
 Site-specific (not from upstream): `SiteFooter`, Umami, demos/apps, redirects, content,
 symlinked-Markdown support in `plugins/docs.ts` (`docs/changelog.md` → root `CHANGELOG.md`),
 Pele architecture-beta icons (`peleArchitectureIcon` in Mermaid render + `.pele-icon` CSS),
-and Coolify `docker/coolify-nginx.conf` assembly (`scripts/assemble-coolify-nginx.mjs`) which
+and Coolify `docker/coolify-nginx.conf` assembly (`scripts/assemble-coolify-nginx.ts`) which
 mirrors upstream `docker/nginx.conf` Markdown maps + trailing-slash canonicalize for the
 paste-into-Coolify path.
 
 Callouts now come from vendored `plugins/obsidian.ts` (local `plugins/callouts.ts` extract removed).
 
-Kept in sync manually for now (copy of `plugins/`, `scripts/prerender.mjs` + chrome SSI,
+Kept in sync manually for now (copy of `plugins/`, `scripts/prerender.ts` + chrome SSI,
 app shell under `src/`, `vite.config.ts`).
 
 **Deploy:** Coolify **static** publish of `dist/` with pasted `docker/coolify-nginx.conf`

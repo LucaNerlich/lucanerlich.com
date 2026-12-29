@@ -112,7 +112,7 @@ Styles: Microsoft, write-good, Vale built-ins. Applied to `*.md`.
 vite.config.ts           # Vite + docsPlugin
 redirects.ts             # Redirect inventory → dist/nginx-redirects.conf
 plugins/                 # docs-renderer build plugins (docs, redirects, routes, demos)
-scripts/prerender.mjs    # Static HTML prerender
+scripts/prerender.ts    # Static HTML prerender
 docker/coolify-nginx.conf  # Paste into Coolify Custom Nginx (301s + static)
 docs/                    # Markdown content (one top-level dir per category)
 src/                     # React app shell, demos registry, apps (splitter)

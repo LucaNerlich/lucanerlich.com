@@ -16,7 +16,7 @@ globals.IS_REACT_ACT_ENVIRONMENT = true
 
 const {act, createElement} = await import('react')
 const {createRoot} = await import('react-dom/client')
-const {default: SearchLoading} = await import('../components/SearchLoading.ts')
+const {default: SearchDialog, SearchStatus} = await import('../components/SearchDialog.tsx')
 
 describe('SearchLoading dialog', () => {
     it('renders a visible loading dialog and closes from the Close button and Escape', async () => {
@@ -26,11 +26,12 @@ describe('SearchLoading dialog', () => {
         let closed = 0
 
         await act(async () => {
-            root.render(createElement(SearchLoading, {showToc: false, onClose: () => { closed += 1 }}))
+            const onClose = () => { closed += 1 }
+            root.render(createElement(SearchDialog, {hasToc: false, onClose, children: createElement(SearchStatus, {onClose})}))
         })
         const dialog = container.querySelector('[role="dialog"]')
         assert.ok(dialog, 'loading dialog is visible')
-        assert.equal(dialog?.getAttribute('aria-busy'), 'true')
+        assert.equal(dialog?.querySelector('[aria-busy]')?.getAttribute('aria-busy'), 'true')
         assert.match(container.textContent ?? '', /Loading search/)
 
         const closeButton = container.querySelector('button')

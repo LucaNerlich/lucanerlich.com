@@ -1,16 +1,7 @@
-import {useEffect, useEffectEvent, useLayoutEffect, useRef, useState} from 'react'
+import {useEffect, useEffectEvent, useRef, useState} from 'react'
 import type {ReactNode} from 'react'
 import type {Mounted} from 'pele'
-import {
-    clearMermaidExportPanel,
-    copyMermaidPng,
-    copyMermaidSource,
-    copyMermaidSvg,
-    downloadMermaidPng,
-    downloadMermaidSource,
-    downloadMermaidSvg,
-    placeMermaidExportPanel,
-} from '../../../lib/mermaid-download'
+import {MermaidExportBar, type MermaidExportAction} from '../../../components/MermaidExportBar'
 import {peleArchitectureIcon} from '../../../lib/pele-architecture-icons'
 import {parseErrorInfo, type ParseErrorInfo} from '../_lib/parseError'
 import styles from '../mermaid-playground.module.css'
@@ -23,17 +14,6 @@ type PreviewPaneProps = {
     onDownloadError?: (message: string) => void
     onCopyStatus?: (message: string | null) => void
     onParseError?: (info: ParseErrorInfo | null) => void
-}
-
-type ExportMenuId = 'download' | 'copy'
-
-type ExportMenuItem = {
-    id: string
-    label: string
-    title: string
-    disabled?: boolean
-    run: () => void | Promise<void>
-    successMessage?: string
 }
 
 const LIGHT_THEME: Record<string, string> = {
@@ -88,13 +68,7 @@ export default function PreviewPane({
     const mountedRef = useRef<Mounted | null>(null)
     const [ready, setReady] = useState(false)
     const [error, setError] = useState<string | null>(null)
-    const [busy, setBusy] = useState<string | null>(null)
-    const [openMenu, setOpenMenu] = useState<ExportMenuId | null>(null)
-    const exportGroupRef = useRef<HTMLDivElement>(null)
-    const downloadTriggerRef = useRef<HTMLButtonElement>(null)
-    const copyTriggerRef = useRef<HTMLButtonElement>(null)
-    const downloadPanelRef = useRef<HTMLDivElement>(null)
-    const copyPanelRef = useRef<HTMLDivElement>(null)
+    const [busy, setBusy] = useState(false)
     const [zoomLabel, setZoomLabel] = useState('—')
 
     const reportError = useEffectEvent((info: ParseErrorInfo | null) => {
@@ -169,55 +143,6 @@ export default function PreviewPane({
         refreshZoomLabel()
     }, [diagramTheme, ready])
 
-    useLayoutEffect(() => {
-        const trigger =
-            openMenu === 'download'
-                ? downloadTriggerRef.current
-                : openMenu === 'copy'
-                  ? copyTriggerRef.current
-                  : null
-        const panel =
-            openMenu === 'download'
-                ? downloadPanelRef.current
-                : openMenu === 'copy'
-                  ? copyPanelRef.current
-                  : null
-
-        if (trigger && panel) {
-            placeMermaidExportPanel(trigger, panel)
-            return () => clearMermaidExportPanel(panel)
-        }
-
-        if (downloadPanelRef.current) clearMermaidExportPanel(downloadPanelRef.current)
-        if (copyPanelRef.current) clearMermaidExportPanel(copyPanelRef.current)
-        return undefined
-    }, [openMenu])
-
-    useEffect(() => {
-        if (!openMenu) return
-        const onPointerDown = (event: PointerEvent) => {
-            const root = exportGroupRef.current
-            if (!root || !(event.target instanceof Node) || root.contains(event.target)) {
-                return
-            }
-            setOpenMenu(null)
-        }
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') setOpenMenu(null)
-        }
-        const onViewportChange = () => setOpenMenu(null)
-        document.addEventListener('pointerdown', onPointerDown)
-        document.addEventListener('keydown', onKeyDown)
-        window.addEventListener('resize', onViewportChange)
-        document.addEventListener('scroll', onViewportChange, true)
-        return () => {
-            document.removeEventListener('pointerdown', onPointerDown)
-            document.removeEventListener('keydown', onKeyDown)
-            window.removeEventListener('resize', onViewportChange)
-            document.removeEventListener('scroll', onViewportChange, true)
-        }
-    }, [openMenu])
-
     const withZoom = (fn: (zoom: NonNullable<Mounted['zoom']>) => void) => {
         const zoom = mountedRef.current?.zoom
         if (!zoom) return
@@ -225,156 +150,19 @@ export default function PreviewPane({
         refreshZoomLabel()
     }
 
-    const exportDisabled = !ready || Boolean(error) || Boolean(busy)
-    const sourceReady = Boolean(source.trim()) && !busy
-
-    const runExport = async (
-        label: string,
-        action: () => void | Promise<void>,
-        successMessage?: string,
-    ) => {
-        setOpenMenu(null)
-        setBusy(label)
+    const runExport = async (action: MermaidExportAction) => {
+        setBusy(true)
         onCopyStatus?.(null)
         try {
-            await action()
-            if (successMessage) onCopyStatus?.(successMessage)
+            await action.run()
+            if (action.menu === 'copy') onCopyStatus?.(`${action.label} copied`)
         } catch (err) {
             const message =
-                err instanceof Error ? err.message : `${label} export failed`
+                err instanceof Error ? err.message : `${action.label} export failed`
             onDownloadError?.(message)
         } finally {
-            setBusy(null)
+            setBusy(false)
         }
-    }
-
-    const requireFigure = (): HTMLElement => {
-        const figure = figureRef.current
-        if (!figure) throw new Error('No diagram')
-        return figure
-    }
-
-    const downloadItems: ExportMenuItem[] = [
-        {
-            id: 'png',
-            label: 'PNG',
-            title: 'Download PNG',
-            disabled: exportDisabled,
-            run: async () => {
-                await downloadMermaidPng(requireFigure(), 0)
-            },
-        },
-        {
-            id: 'svg',
-            label: 'SVG',
-            title: 'Download SVG',
-            disabled: exportDisabled,
-            run: () => {
-                downloadMermaidSvg(requireFigure(), 0)
-            },
-        },
-        {
-            id: 'mmd',
-            label: '.mmd',
-            title: 'Download Mermaid source (.mmd)',
-            disabled: !sourceReady,
-            run: () => {
-                downloadMermaidSource(source, 0)
-            },
-        },
-    ]
-
-    const copyItems: ExportMenuItem[] = [
-        {
-            id: 'copy-mermaid',
-            label: 'Mermaid',
-            title: 'Copy Mermaid source to clipboard',
-            disabled: !sourceReady,
-            run: async () => {
-                await copyMermaidSource(source)
-            },
-            successMessage: 'Mermaid copied',
-        },
-        {
-            id: 'copy-svg',
-            label: 'SVG',
-            title: 'Copy SVG to clipboard',
-            disabled: exportDisabled,
-            run: async () => {
-                await copyMermaidSvg(requireFigure())
-            },
-            successMessage: 'SVG copied',
-        },
-        {
-            id: 'copy-png',
-            label: 'PNG',
-            title: 'Copy PNG to clipboard',
-            disabled: exportDisabled,
-            run: async () => {
-                await copyMermaidPng(requireFigure())
-            },
-            successMessage: 'PNG copied',
-        },
-    ]
-
-    const renderExportMenu = (
-        id: ExportMenuId,
-        label: string,
-        items: ExportMenuItem[],
-    ): ReactNode => {
-        const isOpen = openMenu === id
-        const triggerRef = id === 'download' ? downloadTriggerRef : copyTriggerRef
-        const panelRef = id === 'download' ? downloadPanelRef : copyPanelRef
-        return (
-            <div
-                className={`${styles.exportMenu}${isOpen ? ` ${styles.exportMenuOpen}` : ''}`}
-            >
-                <button
-                    ref={triggerRef}
-                    type="button"
-                    className={styles.exportButton}
-                    aria-haspopup="menu"
-                    aria-expanded={isOpen}
-                    aria-label={label}
-                    title={label}
-                    disabled={Boolean(busy)}
-                    onClick={() => setOpenMenu(isOpen ? null : id)}
-                >
-                    <span>{busy && openMenu === id ? '…' : label}</span>
-                    <span className={styles.exportChevron} aria-hidden="true">
-                        ▾
-                    </span>
-                </button>
-                {isOpen ? (
-                    <div
-                        ref={panelRef}
-                        className={styles.exportPanel}
-                        role="menu"
-                        aria-label={label}
-                    >
-                        {items.map((item) => (
-                            <button
-                                key={item.id}
-                                type="button"
-                                role="menuitem"
-                                className={styles.exportMenuItem}
-                                title={item.title}
-                                disabled={item.disabled || Boolean(busy)}
-                                onClick={() =>
-                                    void runExport(
-                                        item.id,
-                                        item.run,
-                                        item.successMessage,
-                                    )
-                                }
-                            >
-                                {busy === item.id ? '…' : item.label}
-                            </button>
-                        ))}
-                    </div>
-                ) : null}
-            </div>
-        )
     }
 
     return (
@@ -425,14 +213,15 @@ export default function PreviewPane({
                             {zoomLabel}
                         </span>
                     </div>
-                    <div
-                        ref={exportGroupRef}
-                        className={styles.exportGroup}
-                        role="group"
-                        aria-label="Export"
-                    >
-                        {renderExportMenu('download', 'Download', downloadItems)}
-                        {renderExportMenu('copy', 'Copy', copyItems)}
+                    <div className={styles.exportGroup} role="group" aria-label="Export">
+                        <MermaidExportBar
+                            figure={() => figureRef.current!}
+                            source={source}
+                            disabled={busy}
+                            diagramDisabled={!ready || Boolean(error) || busy}
+                            sourceDisabled={!source.trim() || busy}
+                            onExport={(action) => void runExport(action)}
+                        />
                     </div>
                 </div>
             </div>

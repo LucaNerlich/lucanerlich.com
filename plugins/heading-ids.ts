@@ -12,7 +12,7 @@ type HeadingData = {
   [key: string]: unknown
 }
 
-/** Read an id previously applied by `applyHeadingIds` / `remarkHeadingIds`. */
+/** Read an id previously applied by `applyHeadingIds`. */
 export function readHeadingId(node: Heading): string | undefined {
   const data = node.data as HeadingData | undefined
   const id = data?.hProperties?.id
@@ -74,13 +74,6 @@ export function applyHeadingIds(tree: Root): void {
     if (!id) return
     setHeadingId(node, id)
   })
-}
-
-/** Remark plugin: apply before TOC extract and rehype-slug. */
-export function remarkHeadingIds() {
-  return (tree: Root) => {
-    applyHeadingIds(tree)
-  }
 }
 
 function takeTrailingHeadingId(node: Heading): string | undefined {

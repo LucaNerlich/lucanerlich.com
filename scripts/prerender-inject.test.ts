@@ -1,6 +1,6 @@
 import {describe, it} from 'node:test'
 import assert from 'node:assert/strict'
-import {inject} from './prerender-inject.mjs'
+import {inject} from './prerender-inject.ts'
 
 const template =
   '<!doctype html><html lang="en"><head><title>Old</title><meta name="description" content="old" /></head><body><div id="root"></div></body></html>'

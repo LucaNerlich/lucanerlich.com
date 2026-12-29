@@ -645,15 +645,61 @@
   flex: none;
 }
 
-/* One focus ring: drop the native input outline inside Spectrum's field and
-   draw the site focus token on the rounded field group instead. */
-.search-palette-input input:focus-visible {
+.search-field {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.search-field:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.search-field-icon {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.search-field input {
+  min-width: 0;
+  flex: 1;
+  padding: var(--space-xs) 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-strong);
+  font: inherit;
+  appearance: none;
+}
+
+.search-field input:focus-visible {
   outline: none;
 }
 
-.search-palette-input [role="group"]:focus-within {
-  outline: var(--focus-ring);
-  outline-offset: 2px;
+.search-field input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-field-clear {
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: var(--space-2xs);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.search-field-clear:hover {
+  color: var(--text-strong);
 }
 
 .search-palette-body {

@@ -3,7 +3,6 @@ import { describe, it } from 'node:test'
 import type { NavNode } from './content.ts'
 import {
   allFolderIds,
-  ancestorFolderIds,
   defaultExpandedFolderIds,
   flattenNav,
   folderIdsForRoute,
@@ -119,7 +118,7 @@ describe('initialCollapsedFolders', () => {
   })
 
   it('finds ancestor folder ids through nested folders', () => {
-    assert.deepEqual(ancestorFolderIds(nav, '/algebra/advanced/matrix'), [
+    assert.deepEqual(folderIdsForRoute(nav, '/algebra/advanced/matrix'), [
       'folder:algebra',
       'folder:algebra/advanced',
     ])

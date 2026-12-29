@@ -22,7 +22,6 @@ Object.defineProperty(globalThis, 'navigator', {
 })
 
 const {
-    enhanceMermaidDiagrams,
     bakeThemeIntoSvg,
     downloadMermaidSvg,
     downloadMermaidSource,
@@ -30,11 +29,13 @@ const {
     copyMermaidSource,
     mermaidSvgMarkup,
     placeMermaidExportPanel,
-    clearMermaidExportPanel,
 } = await import('./mermaid-download.ts')
+const { enhanceMermaidDiagrams } = await import('../components/MermaidExportBar.tsx')
+const { act } = await import('react')
+globals.IS_REACT_ACT_ENVIRONMENT = true
 
-describe('enhanceMermaidDiagrams', () => {
-    it('appends Download + Copy menus after the SVG and stays idempotent', () => {
+describe('enhanceMermaidDiagrams', async () => {
+    it('appends Download + Copy menus after the SVG and stays idempotent', async () => {
         const root = document.createElement('div')
         root.innerHTML = `
             <figure class="mermaid-diagram" style="--pele-bg:#fff;--pele-fg:#111">
@@ -43,7 +44,8 @@ describe('enhanceMermaidDiagrams', () => {
         `
         document.body.append(root)
 
-        const dispose = enhanceMermaidDiagrams(root)
+        let dispose = () => {}
+        await act(async () => { dispose = enhanceMermaidDiagrams(root) })
         const figure = root.querySelector('figure.mermaid-diagram')
         assert.ok(figure)
         assert.equal(figure.firstElementChild?.localName, 'svg')
@@ -79,7 +81,7 @@ describe('enhanceMermaidDiagrams', () => {
         )
         assert.equal(figure.lastElementChild, bar)
 
-        enhanceMermaidDiagrams(root)
+        await act(async () => { enhanceMermaidDiagrams(root) })
         assert.equal(figure.querySelectorAll('.mermaid-download-bar').length, 1)
         assert.equal(figure.querySelectorAll('button.mermaid-download').length, 2)
 
@@ -88,7 +90,7 @@ describe('enhanceMermaidDiagrams', () => {
         root.remove()
     })
 
-    it('adds .mmd + Mermaid copy items when figure carries source JSON', () => {
+    it('adds .mmd + Mermaid copy items when figure carries source JSON', async () => {
         const root = document.createElement('div')
         root.innerHTML = `
             <figure class="mermaid-diagram">
@@ -98,7 +100,7 @@ describe('enhanceMermaidDiagrams', () => {
         `
         document.body.append(root)
 
-        enhanceMermaidDiagrams(root)
+        await act(async () => { enhanceMermaidDiagrams(root) })
         const figure = root.querySelector('figure.mermaid-diagram')
         assert.ok(figure)
         assert.equal(figure.firstElementChild?.localName, 'svg')
@@ -127,10 +129,10 @@ describe('enhanceMermaidDiagrams', () => {
         root.remove()
     })
 
-    it('skips figures without an SVG child', () => {
+    it('skips figures without an SVG child', async () => {
         const root = document.createElement('div')
         root.innerHTML = `<figure class="mermaid-diagram"><pre>broken</pre></figure>`
-        enhanceMermaidDiagrams(root)
+        await act(async () => { enhanceMermaidDiagrams(root) })
         assert.equal(root.querySelectorAll('button.mermaid-download').length, 0)
     })
 
@@ -142,7 +144,8 @@ describe('enhanceMermaidDiagrams', () => {
             </figure>
         `
         document.body.append(root)
-        const dispose = enhanceMermaidDiagrams(root)
+        let dispose = () => {}
+        await act(async () => { dispose = enhanceMermaidDiagrams(root) })
         const figure = root.querySelector('figure.mermaid-diagram')
         assert.ok(figure)
         figure.querySelector('svg')?.remove()
@@ -161,10 +164,11 @@ describe('enhanceMermaidDiagrams', () => {
             errors.push(args)
         }
         window.setTimeout = (() => 0) as typeof window.setTimeout
+        const panel = figure.querySelector<HTMLElement>('[data-menu="download"] .mermaid-export-panel')
+        if (panel) panel.hidePopover = () => {}
         try {
             item.click()
-            await Promise.resolve()
-            await Promise.resolve()
+            await act(async () => {})
             assert.equal(trigger.getAttribute('aria-invalid'), 'true')
             assert.ok(errors.length >= 1)
         } finally {
@@ -175,7 +179,7 @@ describe('enhanceMermaidDiagrams', () => {
         }
     })
 
-    it('opens menus with position:fixed so overflow ancestors cannot clip them', () => {
+    it('opens menus with position:fixed so overflow ancestors cannot clip them', async () => {
         const root = document.createElement('div')
         root.innerHTML = `
             <figure class="mermaid-diagram" style="overflow-x:auto;height:80px">
@@ -184,7 +188,7 @@ describe('enhanceMermaidDiagrams', () => {
         `
         document.body.append(root)
 
-        enhanceMermaidDiagrams(root)
+        await act(async () => { enhanceMermaidDiagrams(root) })
         const trigger = root.querySelector<HTMLButtonElement>(
             '[data-menu="download"] > button.mermaid-download',
         )
@@ -193,24 +197,31 @@ describe('enhanceMermaidDiagrams', () => {
         )
         assert.ok(trigger)
         assert.ok(panel)
-        assert.equal(panel.hasAttribute('hidden'), true)
+        assert.equal(panel.getAttribute('popover'), 'auto')
+        assert.equal(trigger.getAttribute('popovertarget'), panel.id)
 
-        trigger.click()
-        assert.equal(panel.hasAttribute('hidden'), false)
-        assert.equal(panel.style.position, 'fixed')
+        const toggle = (type: string, newState: string) => {
+            const event = new window.Event(type)
+            Object.assign(event, { newState })
+            panel.dispatchEvent(event as unknown as Event)
+        }
+        await act(async () => {
+            toggle('beforetoggle', 'open')
+            toggle('toggle', 'open')
+        })
+        assert.equal(trigger.getAttribute('aria-expanded'), 'true')
         assert.ok(panel.style.top)
         assert.ok(panel.style.left)
 
-        trigger.click()
-        assert.equal(panel.hasAttribute('hidden'), true)
-        assert.equal(panel.style.position, '')
+        await act(async () => toggle('toggle', 'closed'))
+        assert.equal(trigger.getAttribute('aria-expanded'), 'false')
 
         root.remove()
     })
 })
 
 describe('placeMermaidExportPanel', () => {
-    it('pins the panel in the viewport and clear restores styles', () => {
+    it('pins the panel in the viewport', () => {
         const trigger = document.createElement('button')
         trigger.style.position = 'fixed'
         trigger.style.top = '40px'
@@ -223,16 +234,8 @@ describe('placeMermaidExportPanel', () => {
         document.body.append(trigger, panel)
 
         placeMermaidExportPanel(trigger, panel)
-        assert.equal(panel.style.position, 'fixed')
         assert.ok(panel.style.top)
         assert.ok(panel.style.left)
-        assert.equal(panel.style.zIndex, '1000')
-
-        clearMermaidExportPanel(panel)
-        assert.equal(panel.style.position, '')
-        assert.equal(panel.style.top, '')
-        assert.equal(panel.style.left, '')
-        assert.equal(panel.style.zIndex, '')
 
         trigger.remove()
         panel.remove()
