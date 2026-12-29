@@ -1,5 +1,5 @@
 import type {CSSProperties, ReactNode} from 'react';
-import {useId, useState} from 'react';
+import {useState} from 'react';
 
 import DemoShell, {demoShellStyles as shell, RangeControl, SelectControl} from '../DemoShell';
 import styles from './FlexboxDemo.module.css';
@@ -10,14 +10,6 @@ const ALIGN = ['stretch', 'flex-start', 'center', 'flex-end', 'baseline'] as con
 const WRAP = ['nowrap', 'wrap', 'wrap-reverse'] as const;
 
 export default function FlexboxDemo(): ReactNode {
-    const ids = {
-        direction: useId(),
-        justify: useId(),
-        align: useId(),
-        wrap: useId(),
-        gap: useId(),
-        grow: useId(),
-    };
     const [direction, setDirection] = useState<(typeof DIRECTIONS)[number]>('row');
     const [justify, setJustify] = useState<(typeof JUSTIFY)[number]>('flex-start');
     const [align, setAlign] = useState<(typeof ALIGN)[number]>('stretch');
@@ -41,35 +33,30 @@ export default function FlexboxDemo(): ReactNode {
             controls={
                 <>
                     <SelectControl
-                            id={ids.direction}
                             label="flex-direction"
                             value={direction}
-                            options={DIRECTIONS.map((option) => ({value: option, label: option}))}
-                            onChange={(next) => setDirection(next as typeof direction)}
+                            options={DIRECTIONS}
+                            onChange={setDirection}
                         />
                     <SelectControl
-                            id={ids.justify}
                             label="justify-content"
                             value={justify}
-                            options={JUSTIFY.map((option) => ({value: option, label: option}))}
-                            onChange={(next) => setJustify(next as typeof justify)}
+                            options={JUSTIFY}
+                            onChange={setJustify}
                         />
                     <SelectControl
-                            id={ids.align}
                             label="align-items"
                             value={align}
-                            options={ALIGN.map((option) => ({value: option, label: option}))}
-                            onChange={(next) => setAlign(next as typeof align)}
+                            options={ALIGN}
+                            onChange={setAlign}
                         />
                     <SelectControl
-                            id={ids.wrap}
                             label="flex-wrap"
                             value={wrap}
-                            options={WRAP.map((option) => ({value: option, label: option}))}
-                            onChange={(next) => setWrap(next as typeof wrap)}
+                            options={WRAP}
+                            onChange={setWrap}
                         />
                     <RangeControl
-                            id={ids.gap}
                             label="gap"
                             min={0}
                             max={40}
@@ -77,9 +64,8 @@ export default function FlexboxDemo(): ReactNode {
                             unit="px"
                             onChange={setGap}
                         />
-                    <label className={`${shell.control} ${shell.checkboxLabel}`} htmlFor={ids.grow}>
+                    <label className={`${shell.control} ${shell.checkboxLabel}`}>
                         <input
-                            id={ids.grow}
                             type="checkbox"
                             checked={growSecond}
                             onChange={(event) => setGrowSecond(event.target.checked)}

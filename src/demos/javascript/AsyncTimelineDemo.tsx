@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react';
-import {useEffect, useId, useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 
 import DemoShell, {demoShellStyles as shell, RangeControl, SelectControl} from '../DemoShell';
 import styles from './AsyncTimelineDemo.module.css';
@@ -12,12 +12,6 @@ type Bar = {
 };
 
 export default function AsyncTimelineDemo(): ReactNode {
-    const ids = {
-        mode: useId(),
-        a: useId(),
-        b: useId(),
-        c: useId(),
-    };
     const [mode, setMode] = useState<Mode>('sequential');
     const [delayA, setDelayA] = useState(800);
     const [delayB, setDelayB] = useState(500);
@@ -134,7 +128,6 @@ export default function AsyncTimelineDemo(): ReactNode {
             controls={
                 <>
                     <SelectControl
-                        id={ids.mode}
                         label="mode"
                         value={mode}
                         disabled={running}
@@ -143,10 +136,9 @@ export default function AsyncTimelineDemo(): ReactNode {
                             {value: 'all', label: 'Promise.all'},
                             {value: 'race', label: 'Promise.race'},
                         ]}
-                        onChange={(next) => setMode(next as Mode)}
+                        onChange={setMode}
                     />
                     <RangeControl
-                        id={ids.a}
                         label="task A delay"
                         min={100}
                         max={1500}
@@ -157,7 +149,6 @@ export default function AsyncTimelineDemo(): ReactNode {
                         onChange={setDelayA}
                     />
                     <RangeControl
-                        id={ids.b}
                         label="task B delay"
                         min={100}
                         max={1500}
@@ -168,7 +159,6 @@ export default function AsyncTimelineDemo(): ReactNode {
                         onChange={setDelayB}
                     />
                     <RangeControl
-                        id={ids.c}
                         label="task C delay"
                         min={100}
                         max={1500}

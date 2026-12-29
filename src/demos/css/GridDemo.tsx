@@ -1,5 +1,5 @@
 import type {CSSProperties, ReactNode} from 'react';
-import {useId, useState} from 'react';
+import {useState} from 'react';
 
 import DemoShell, {RangeControl, SelectControl} from '../DemoShell';
 import styles from './GridDemo.module.css';
@@ -12,11 +12,6 @@ const TEMPLATES = [
 ] as const;
 
 export default function GridDemo(): ReactNode {
-    const ids = {
-        template: useId(),
-        gap: useId(),
-        width: useId(),
-    };
     const [template, setTemplate] = useState<(typeof TEMPLATES)[number]>('1fr 1fr 1fr');
     const [gap, setGap] = useState(12);
     const [width, setWidth] = useState(100);
@@ -35,14 +30,12 @@ export default function GridDemo(): ReactNode {
             controls={
                 <>
                     <SelectControl
-                            id={ids.template}
                             label="grid-template-columns"
                             value={template}
-                            options={TEMPLATES.map((option) => ({value: option, label: option}))}
-                            onChange={(next) => setTemplate(next as typeof template)}
+                            options={TEMPLATES}
+                            onChange={setTemplate}
                         />
                     <RangeControl
-                            id={ids.gap}
                             label="gap"
                             min={0}
                             max={32}
@@ -51,7 +44,6 @@ export default function GridDemo(): ReactNode {
                             onChange={setGap}
                         />
                     <RangeControl
-                            id={ids.width}
                             label="container width"
                             min={40}
                             max={100}

@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react';
-import {useId, useRef, useState} from 'react';
+import {useRef, useState} from 'react';
 
 import DemoShell, {demoShellStyles as shell} from '../DemoShell';
 import styles from './EventBubblingDemo.module.css';
@@ -10,7 +10,6 @@ type PhaseLog = {
 };
 
 export default function EventBubblingDemo(): ReactNode {
-    const stopId = useId();
     const [logs, setLogs] = useState<PhaseLog[]>([]);
     const [stopOnButton, setStopOnButton] = useState(false);
     const nextIdRef = useRef(0);
@@ -28,9 +27,8 @@ export default function EventBubblingDemo(): ReactNode {
             footer="Toggle stopPropagation on the button to prevent parent handlers from running."
             controls={
                 <>
-                    <label className={`${shell.control} ${shell.checkboxLabel}`} htmlFor={stopId}>
+                    <label className={`${shell.control} ${shell.checkboxLabel}`}>
                         <input
-                            id={stopId}
                             type="checkbox"
                             checked={stopOnButton}
                             onChange={(event) => setStopOnButton(event.target.checked)}

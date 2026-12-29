@@ -1,5 +1,5 @@
 import type {CSSProperties, ReactNode} from 'react';
-import {useId, useState} from 'react';
+import {useState} from 'react';
 
 import DemoShell, {RangeControl, SelectControl} from '../DemoShell';
 import styles from './PositionDemo.module.css';
@@ -7,12 +7,6 @@ import styles from './PositionDemo.module.css';
 const POSITIONS = ['static', 'relative', 'absolute', 'sticky'] as const;
 
 export default function PositionDemo(): ReactNode {
-    const ids = {
-        position: useId(),
-        top: useId(),
-        left: useId(),
-        z: useId(),
-    };
     const [position, setPosition] = useState<(typeof POSITIONS)[number]>('relative');
     const [top, setTop] = useState(24);
     const [left, setLeft] = useState(24);
@@ -33,14 +27,12 @@ export default function PositionDemo(): ReactNode {
             controls={
                 <>
                     <SelectControl
-                            id={ids.position}
                             label="position"
                             value={position}
-                            options={POSITIONS.map((option) => ({value: option, label: option}))}
-                            onChange={(next) => setPosition(next as typeof position)}
+                            options={POSITIONS}
+                            onChange={setPosition}
                         />
                     <RangeControl
-                            id={ids.top}
                             label="top"
                             min={0}
                             max={120}
@@ -50,7 +42,6 @@ export default function PositionDemo(): ReactNode {
                             onChange={setTop}
                         />
                     <RangeControl
-                            id={ids.left}
                             label="left"
                             min={0}
                             max={160}
@@ -60,12 +51,10 @@ export default function PositionDemo(): ReactNode {
                             onChange={setLeft}
                         />
                     <RangeControl
-                            id={ids.z}
                             label="z-index"
                             min={0}
                             max={5}
                             value={zIndex}
-                            unit=""
                             onChange={setZIndex}
                         />
                 </>
